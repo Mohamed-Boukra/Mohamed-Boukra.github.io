@@ -1,0 +1,240 @@
+{
+  "ensia": {
+    "title": "Diplôme d'ingénieur en Intelligence Artificielle",
+    "summary": "École Nationale Supérieure en Intelligence Artificielle (ENSIA), Alger. Étudiant en 3e année (diplôme prévu en juin 2029).",
+    "bullets": [
+      "Enseignements : Structures de données et algorithmes (DSA1/DSA2), Programmation orientée objet, Administration systèmes Linux, Structures discrètes, Mathématiques avancées (algèbre, analyse, probabilités et statistiques), Bases de données, Logique mathématique, Développement web."
+    ]
+  },
+  "bac": {
+    "title": "Baccalauréat algérien — Série Mathématiques",
+    "summary": "Obtenu avec mention — 18,53/20."
+  },
+  "amo-external-relations": {
+    "title": "Responsable du département des relations extérieures",
+    "summary": "Algerian Mathematical Olympiad."
+  },
+  "amo-coach": {
+    "title": "Entraîneur et membre du staff (auparavant membre de l'équipe)",
+    "summary": "Entraîneur et membre du staff à l'Algerian Mathematical Olympiad (juin 2024 – présent) ; auparavant membre de l'équipe nationale (fév. 2023 – juin 2024).",
+    "bullets": [
+      {
+        "text": "Entraînement de plus de 100 lycéens pour les compétitions nationales et internationales de mathématiques.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "aoi": {
+    "title": "Membre de l'équipe et entraîneur — Olympiade Algérienne d'Informatique",
+    "summary": "Membre de l'équipe (sept. 2023 – présent) et entraîneur (oct. 2024 – présent), Algerian Olympiad in Informatics.",
+    "bullets": [
+      {
+        "text": "Encadrement et entraînement de plus de 50 élèves en algorithmique, structures de données et résolution de problèmes.",
+        "status": "self-reported",
+        "source": "owner"
+      },
+      {
+        "text": "Coordination des tests de sélection sur site et des stages d'entraînement.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "a2sv": {
+    "title": "Stagiaire en informatique (temps partiel)",
+    "summary": "A2SV (Africa to Silicon Valley) — organisation à but non lucratif offrant une formation gratuite en génie logiciel aux étudiants africains, axée sur l'algorithmique, les structures de données et la résolution de problèmes. Technologies : C++, Structures de données.",
+    "bullets": [
+      {
+        "text": "Classé régulièrement 2e de mon groupe lors des concours hebdomadaires.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "almo-2025": {
+    "title": "Algerian Mathematical Olympiad — 2e édition",
+    "summary": "Organisateur, correcteur, membre du comité de sélection des problèmes et entraîneur (21 juin – 8 juillet 2025 ; quatre attestations du ministère de l'Éducation nationale, 6 juillet 2025).",
+    "bullets": [
+      {
+        "text": "Finales nationales réunissant plus de 200 participants.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "aoa-trainer": {
+    "title": "Formateur — Programme en ligne Rising Stars 2025",
+    "summary": "African Olympiad Academy (mars – juillet 2025, à distance).",
+    "bullets": [
+      {
+        "text": "Élèves issus de plus de 10 pays africains.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "naoi-2025": {
+    "title": "1re North African Olympiad in Informatics",
+    "summary": "Membre du comité de sélection des problèmes et surveillant (19 avril 2025 ; deux attestations)."
+  },
+  "naoi-2025-organizer-tester": {
+    "title": "1re North African Olympiad in Informatics — Organisateur et testeur",
+    "summary": "Mentionné sur un ancien CV ; en attente de justificatif."
+  },
+  "ofm-2026-observer": {
+    "title": "7e Olympiade Francophone de Mathématiques (Senior)",
+    "summary": "Observateur, 28–29 mars 2026 (attestation ADAM-Maths)."
+  },
+  "almo-2025-committee-ledger": {
+    "title": "Algerian Mathematical Olympiad — 2e édition",
+    "summary": "Membre du comité de sélection des problèmes, 21 juin – 8 juillet 2025."
+  },
+  "almo-2025-coach-ledger": {
+    "title": "Algerian Mathematical Olympiad — 2e édition",
+    "summary": "Entraîneur, 21 juin – 8 juillet 2025."
+  },
+  "almo-2025-organizer-ledger": {
+    "title": "Algerian Mathematical Olympiad — 2e édition",
+    "summary": "Organisateur, 21 juin – 8 juillet 2025."
+  },
+  "almo-2025-corrector-ledger": {
+    "title": "Algerian Mathematical Olympiad — 2e édition",
+    "summary": "Correcteur, 21 juin – 8 juillet 2025."
+  },
+  "naoi-2025-committee-ledger": {
+    "title": "1re North African Olympiad in Informatics",
+    "summary": "Membre du comité de sélection des problèmes, 19 avril 2025."
+  },
+  "naoi-2025-invigilator-ledger": {
+    "title": "1re North African Olympiad in Informatics",
+    "summary": "Surveillant, 19 avril 2025."
+  },
+  "bmo-2024": {
+    "title": "Balkan Mathematical Olympiad 2024",
+    "summary": "Candidat (2024)."
+  },
+  "ofm-2024": {
+    "title": "5e Olympiade Francophone de Mathématiques (Senior)",
+    "summary": "Candidat pour l'Algérie, 23–24 mars 2024."
+  },
+  "emc-2023": {
+    "title": "12e European Mathematical Cup (Senior)",
+    "summary": "Candidat, 9–17 décembre 2023."
+  },
+  "igo-2023": {
+    "title": "10e Iranian Geometry Olympiad",
+    "summary": "Candidat, 20 octobre 2023."
+  },
+  "almo-contestant": {
+    "title": "Algerian Mathematical Olympiad",
+    "summary": "Classé parmi les meilleurs participants au tour national."
+  },
+  "bea-kyc": {
+    "title": "BEA Digital KYC — Vérification d'identité biométrique par IA",
+    "highlight": "2e place à TechnoCraft 2026",
+    "summary": "Solution mobile complète de KYC et d'authentification biométrique réalisée par une équipe de quatre personnes lors de TechnoCraft 2026 (2e édition, GDG On Campus ENSIA & Banque Extérieure d'Algérie, 26–28 nov. 2026) pour l'entrée en relation à distance avec la carte nationale biométrique algérienne.",
+    "bullets": [
+      "Architecture « zero-trust » : le client Android (Flutter et Google ML Kit) sert uniquement d'assistant de capture guidée ; un backend FastAPI accéléré par CUDA exécute un pipeline en 7 étapes à court-circuit (défi à usage unique, contrôle qualité, détection de vivacité active aléatoire, réflexion d'écran, ensemble anti-usurpation passif, cohérence intra-session, appariement ArcFace 1:1 et détection de doublons 1:N).",
+      "Sur l'appareil : lecteur de carte d'identité avec détection de falsification, analyseur MRZ ICAO 9303 avec validation des chiffres de contrôle et machine à états pour le selfie en direct.",
+      "Confidentialité et lutte contre la fraude : selfies traités uniquement en mémoire vive puis effacés ; gabarits faciaux chiffrés en AES-256-GCM liés à l'utilisateur ; escalade par paliers avec délais et revue humaine ; vue télémétrique « AI X-Ray » ; interface en arabe (RTL), français et anglais.",
+      {
+        "text": "Métriques du dossier d'équipe : précision LFW (10 plis) 99,83 % ± 0,20 %, EER 0,30 %, 0,00 % de fausse acceptation au seuil cosinus 0,45, latence GPU moyenne de 11,8 ms par image.",
+        "status": "self-reported",
+        "source": "team brief"
+      }
+    ]
+  },
+  "exam-scheduler": {
+    "title": "Système intelligent de planification des examens universitaires",
+    "summary": "Projet du module Introduction à l'IA à l'ENSIA (printemps 2026, équipe de 6). Réalisation des solveurs CSP et Algorithme Génétique, collecte du jeu de données de l'ENSIA et développement du backend web.",
+    "bullets": [
+      "Évaluation de quatre solveurs dans un cadre unifié : Glouton (constructif par degré), CSP (MRV et forward checking), A* et Algorithme Génétique (croisement PMX, élitisme, sélection par tournoi).",
+      "Jeu de données local ENSIA : 780 étudiants, 29 examens (semestre 1) et 26 (semestre 2), 3 salles, 10 créneaux (~22 % de densité de conflits), complété par 20 benchmarks externes (11 Toronto, 2 Melbourne, 7 synthétiques).",
+      "Backend FastAPI diffusant l'avancement via Server-Sent Events vers une application web en JavaScript natif dotée d'une grille d'emploi du temps et de trois cartes de chaleur des conflits.",
+      "Les quatre solveurs ont atteint 100 % de couverture sans aucune violation de contrainte stricte sur les deux semestres ; le glouton était le plus rapide et le plus doux sur la charge journalière, CSP et AG ont convergé vers une qualité quasi identique, et A* a concentré les examens sur les premiers jours."
+    ]
+  },
+  "notibac": {
+    "title": "NotiBac",
+    "summary": "Application Flutter affichant des cartes mémoire interactives par-dessus n'importe quelle application Android pour aider les lycéens à mémoriser les dates d'histoire du baccalauréat (licence MIT, APK sur GitHub Releases).",
+    "bullets": [
+      "Listes personnalisables, position de la fenêtre, fréquence (de 5 min à 2 h), plage « Ne pas déranger », accueil interactif en 7 étapes et trois unités d'histoire du programme du baccalauréat incluses.",
+      "Couche native Kotlin utilisant WindowManager en superposition système, un service au premier plan et un planificateur lisant directement le fichier SharedPreferences de Flutter afin que les rappels fonctionnent même lorsque le moteur Flutter est arrêté."
+    ]
+  },
+  "afrah": {
+    "title": "Afrah",
+    "summary": "Place de marché mobile multiplateforme dédiée aux mariages en Algérie (projet du module Développement Mobile à l'ENSIA), mettant en relation les couples avec des salles et prestataires.",
+    "bullets": [
+      "Navigation sans compte dès l'ouverture ; filtrage par wilaya, commune, capacité d'accueil, budget et disponibilité ; calendriers, aperçus cartographiques, favoris et contact direct par téléphone ou WhatsApp.",
+      "Portail authentifié pour les professionnels permettant de publier et gérer leurs annonces, galeries photos et disponibilités.",
+      "Architecture modulaire Flutter avec navigation par shell, gestion d'état Provider, easy_localization (arabe RTL, anglais, français), Firebase Auth, Cloud Firestore, Firebase Storage et url_launcher."
+    ]
+  },
+  "jibli-m3ak": {
+    "title": "JibliM3ak",
+    "summary": "Plateforme reliant des acheteurs en Algérie à des voyageurs à l'international pour transporter des articles de manière sûre et transparente (équipe front-end de 4). Réalisation du tableau de bord et des pages d'annonce de trajet et de demande d'article.",
+    "bullets": [
+      "Fonctionnalités de la plateforme : inscription/connexion avec validation, complétion de profil, tableau de bord avec recherche et filtres, annonces de trajets et de demandes, messagerie, historique des transactions et mode sombre."
+    ]
+  },
+  "library-management": {
+    "title": "Système de gestion de bibliothèque",
+    "summary": "Application de bureau de gestion de bibliothèque en C++ avec interface graphique Qt (en cours de développement)."
+  },
+  "bac-world": {
+    "title": "Cofondateur, BAC World",
+    "summary": "Communauté académique pour les élèves algériens du baccalauréat (2024–2026).",
+    "bullets": [
+      {
+        "text": "Plus de 1 000 membres.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "academic-horizon-hub": {
+    "title": "Copropriétaire et parmi les premiers co-gestionnaires, Academic Horizon Hub",
+    "summary": "Communauté académique de partage d'opportunités et d'orientation (2024–2026).",
+    "bullets": [
+      {
+        "text": "Plus de 1 000 membres.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "amo-discord": {
+    "title": "Contributeur, serveur Discord de l'AMO",
+    "summary": "Contribution au serveur Discord de l'Algerian Mathematical Olympiad (2026)."
+  },
+  "repo-ludolho": {
+    "title": "LudoLho",
+    "summary": "Dépôt Dart sur GitHub."
+  },
+  "repo-dragonpedia": {
+    "title": "dragonpedia",
+    "summary": "Dépôt Dart sur GitHub."
+  },
+  "repo-mobile-backend-flask": {
+    "title": "mobile-backend-flask",
+    "summary": "Dépôt Python sur GitHub."
+  },
+  "repo-oop-ensia-labs": {
+    "title": "OOP-ENSIA-Labs",
+    "summary": "Dépôt C++ sur GitHub."
+  },
+  "repo-ensia-math-sols": {
+    "title": "ensia-math-sols",
+    "summary": "Dépôt TeX sur GitHub."
+  },
+  "repo-ensia-linear-algebra-sols": {
+    "title": "ensia-linear-algebra-sols",
+    "summary": "Dépôt TeX sur GitHub."
+  },
+  "repo-a2sv-problems": {
+    "title": "A2SV_Problems",
+    "summary": "Dépôt Python sur GitHub."
+  }
+}

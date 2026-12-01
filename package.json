@@ -1,0 +1,40 @@
+{
+  "name": "portfolio",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "tsx scripts/validate-data.ts && tsx scripts/generate-fr-review.ts && tsx scripts/generate-og.ts && astro build",
+    "preview": "astro preview",
+    "validate": "tsx scripts/validate-data.ts",
+    "fr-review": "tsx scripts/generate-fr-review.ts",
+    "cv": "tsx scripts/generate-cv.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "astro check && tsc --noEmit",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "astro": "^7.3.8",
+    "katex": "^0.19.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/katex": "^0.16.8",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

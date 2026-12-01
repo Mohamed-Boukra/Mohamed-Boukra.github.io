@@ -1,0 +1,58 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+%%BABEL%%
+\usepackage[a4paper,margin=1.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{parskip}
+
+\hypersetup{
+  colorlinks=true,
+  urlcolor=black,
+  linkcolor=black
+}
+
+\pagestyle{empty}
+\setlist[itemize]{noitemsep, topsep=2pt, leftmargin=1.4em}
+
+\newcommand{\cvsection}[1]{%
+  \vspace{6pt}
+  {\noindent\ttfamily\bfseries\MakeUppercase{#1}}
+  \vspace{2pt}\hrule\vspace{4pt}
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries %%NAME%%}\\[3pt]
+  {\small\ttfamily %%LOCATION%% \quad|\quad \href{mailto:%%EMAIL%%}{%%EMAIL%%} \quad|\quad %%PHONE%%}\\[2pt]
+  {\small\ttfamily \href{%%GITHUB%%}{GitHub} \quad|\quad \href{%%LINKEDIN%%}{LinkedIn} \quad|\quad \href{%%SITE_URL%%}{%%SITE_URL%%}}
+\end{center}
+
+\vspace{4pt}
+\noindent %%SUMMARY%%
+
+\cvsection{%%SEC_EDUCATION%%}
+%%EDUCATION_ITEMS%%
+
+\cvsection{%%SEC_EXPERIENCE%%}
+%%EXPERIENCE_ITEMS%%
+
+\cvsection{%%SEC_COMPETITIONS%%}
+%%COMPETITIONS_ITEMS%%
+
+\cvsection{%%SEC_PROJECTS%%}
+%%PROJECTS_ITEMS%%
+
+\cvsection{%%SEC_SKILLS%%}
+%%SKILLS_ITEMS%%
+
+\cvsection{%%SEC_LANGUAGES%%}
+\noindent %%LANGUAGES_LINE%%
+
+\vfill
+\noindent\rule{\linewidth}{0.4pt}\\[2pt]
+{\footnotesize\ttfamily $\dagger$ %%DAGGER_NOTE%% \hfill %%FOOTER_GENERATED%%}
+
+\end{document}

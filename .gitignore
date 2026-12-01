@@ -1,0 +1,34 @@
+# Raw owner source files (never push to GitHub)
+source-materials/
+
+# Node & Astro build outputs
+node_modules/
+dist/
+.astro/
+npm-debug.log*
+
+# Environment files
+.env
+.env.*
+
+# LaTeX temporary build files (keep *.pdf tracked)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Playwright test artifacts
+playwright-report/
+test-results/
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+MASTER_PROMPT_portfolio.md
+OPEN_QUESTIONS.md

@@ -1,0 +1,71 @@
+---
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/newsreader';
+import '../styles/tokens.css';
+import '../styles/manpage.css';
+import '../styles/print.css';
+import type { Locale } from '../lib/data';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  canonicalPath: string;
+  jsonLd?: string;
+}
+
+const { lang, title, description, canonicalPath, jsonLd } = Astro.props;
+const site = Astro.site?.toString().replace(/\/$/, '') ?? 'https://mohamed-boukra.github.io';
+const canonicalUrl = `${site}${canonicalPath}`;
+const enUrl = `${site}/en/`;
+const frUrl = `${site}/fr/`;
+const ogImageUrl = `${site}/og-${lang}.png`;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="paper">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="fr" href={frUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <meta name="theme-color" content="#F4F2EC" />
+
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = saved === 'ink' || saved === 'paper' ? saved : (prefersDark ? 'ink' : 'paper');
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'ink' ? '#0B1018' : '#F4F2EC');
+        } catch (e) {}
+      })();
+    </script>
+
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+  </head>
+  <body data-lang={lang}>
+    <slot />
+  </body>
+</html>

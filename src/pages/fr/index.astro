@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ManPage from '../../components/ManPage.astro';
+import { getUi } from '../../lib/data';
+import { buildPersonJsonLd } from '../../lib/seo';
+
+const lang = 'fr' as const;
+const ui = getUi(lang);
+const site = Astro.site?.toString() ?? 'https://mohamed-boukra.github.io';
+const jsonLd = buildPersonJsonLd(lang, site);
+---
+
+<BaseLayout
+  lang={lang}
+  title={ui.meta.title}
+  description={ui.meta.description}
+  canonicalPath="/fr/"
+  jsonLd={jsonLd}
+>
+  <ManPage lang={lang} />
+  <script>
+    import { initApp } from '../../scripts/app';
+    initApp('fr');
+  </script>
+</BaseLayout>

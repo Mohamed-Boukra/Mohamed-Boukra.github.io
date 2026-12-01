@@ -1,0 +1,240 @@
+{
+  "ensia": {
+    "title": "Engineer's Degree in Artificial Intelligence",
+    "summary": "École Nationale Supérieure en Intelligence Artificielle (ENSIA), Algiers. Third-year student (expected June 2029).",
+    "bullets": [
+      "Coursework: Data Structures & Algorithms (DSA1/DSA2), Object-Oriented Programming, Linux Systems Administration, Discrete Structures, Advanced Mathematics (Algebra, Analysis, Statistics & Probability), Databases, Mathematical Logic, Web Development."
+    ]
+  },
+  "bac": {
+    "title": "Algerian Baccalaureate in Mathematics",
+    "summary": "Graduated with honors — 18.53/20."
+  },
+  "amo-external-relations": {
+    "title": "Head of External Relations Department",
+    "summary": "Algerian Mathematical Olympiad."
+  },
+  "amo-coach": {
+    "title": "Math Olympiad Coach & Staff (earlier Team Member)",
+    "summary": "Math Olympiad Coach and Staff (Jun 2024 – present); earlier Math Olympiad Team Member (Feb 2023 – Jun 2024).",
+    "bullets": [
+      {
+        "text": "Coached 100+ high school students for national and international mathematics competitions.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "aoi": {
+    "title": "Informatics Olympiad Team Member & Coach",
+    "summary": "Team Member (Sep 2023 – present) and Coach (Oct 2024 – present), Algerian Olympiad in Informatics.",
+    "bullets": [
+      {
+        "text": "Mentored and coached 50+ students in algorithms, data structures and problem-solving techniques.",
+        "status": "self-reported",
+        "source": "owner"
+      },
+      {
+        "text": "Coordinated on-site selection tests and training camps.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "a2sv": {
+    "title": "Computer Science Trainee (part-time)",
+    "summary": "A2SV (Africa to Silicon Valley) — non-profit providing free software-engineering training to African students, focused on algorithms, data structures and competitive problem solving. Stack: C++, Data Structures.",
+    "bullets": [
+      {
+        "text": "Consistently ranked 2nd in my group in the weekly contests.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "almo-2025": {
+    "title": "Algerian Mathematical Olympiad — 2nd Edition",
+    "summary": "Served as organizer, corrector, problem-selection committee member and coach (21 June – 8 July 2025; four certificates issued by the Ministry of National Education, 6 July 2025).",
+    "bullets": [
+      {
+        "text": "National finals with 200+ participants.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "aoa-trainer": {
+    "title": "Trainer, 2025 Rising Stars Online Training Program",
+    "summary": "African Olympiad Academy (March – July 2025, remote).",
+    "bullets": [
+      {
+        "text": "Students from 10+ African countries.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "naoi-2025": {
+    "title": "1st North African Olympiad in Informatics",
+    "summary": "Problem-selection committee member and invigilator (19 April 2025; two certificates)."
+  },
+  "naoi-2025-organizer-tester": {
+    "title": "1st North African Olympiad in Informatics — Organizer & Problem Tester",
+    "summary": "Listed on an earlier CV; awaiting supporting certificate details."
+  },
+  "ofm-2026-observer": {
+    "title": "7th Olympiade Francophone de Mathématiques (Senior)",
+    "summary": "Observer, 28–29 March 2026 (ADAM-Maths certificate)."
+  },
+  "almo-2025-committee-ledger": {
+    "title": "Algerian Mathematical Olympiad — 2nd Edition",
+    "summary": "Problem-selection committee member, 21 June – 8 July 2025."
+  },
+  "almo-2025-coach-ledger": {
+    "title": "Algerian Mathematical Olympiad — 2nd Edition",
+    "summary": "Coach, 21 June – 8 July 2025."
+  },
+  "almo-2025-organizer-ledger": {
+    "title": "Algerian Mathematical Olympiad — 2nd Edition",
+    "summary": "Organizer, 21 June – 8 July 2025."
+  },
+  "almo-2025-corrector-ledger": {
+    "title": "Algerian Mathematical Olympiad — 2nd Edition",
+    "summary": "Corrector, 21 June – 8 July 2025."
+  },
+  "naoi-2025-committee-ledger": {
+    "title": "1st North African Olympiad in Informatics",
+    "summary": "Problem-selection committee member, 19 April 2025."
+  },
+  "naoi-2025-invigilator-ledger": {
+    "title": "1st North African Olympiad in Informatics",
+    "summary": "Invigilator, 19 April 2025."
+  },
+  "bmo-2024": {
+    "title": "Balkan Mathematical Olympiad 2024",
+    "summary": "Contestant (2024)."
+  },
+  "ofm-2024": {
+    "title": "5th Olympiade Francophone de Mathématiques (Senior)",
+    "summary": "Contestant for Algeria, 23–24 March 2024."
+  },
+  "emc-2023": {
+    "title": "12th European Mathematical Cup (Senior)",
+    "summary": "Contestant, 9–17 December 2023."
+  },
+  "igo-2023": {
+    "title": "10th Iranian Geometry Olympiad",
+    "summary": "Contestant, 20 October 2023."
+  },
+  "almo-contestant": {
+    "title": "Algerian Mathematical Olympiad",
+    "summary": "Ranked among the top participants in the national round."
+  },
+  "bea-kyc": {
+    "title": "BEA Digital KYC — Zero-Trust AI Biometric Onboarding",
+    "highlight": "2nd place (runner-up) at TechnoCraft 2026",
+    "summary": "End-to-end mobile KYC and biometric authentication built by a team of four at TechnoCraft 2026 (2nd edition, GDG On Campus ENSIA & Banque Extérieure d'Algérie, 26–28 Nov 2026) for remote onboarding against the Algerian biometric ID card.",
+    "bullets": [
+      "Zero-trust split: Android client (Flutter & Google ML Kit) acts purely as a guided capture assistant; a CUDA-accelerated FastAPI backend runs a 7-stage short-circuiting pipeline (single-use challenge, quality gate, randomized active liveness, screen-flash reflection check, passive anti-spoofing ensemble, same-session consistency, 1:1 ArcFace match + 1:N duplicate detection).",
+      "On-device: ID-card scanner with anti-tampering checks, ICAO 9303 MRZ parser with check-digit validation, and a live-selfie state machine.",
+      "Privacy & fraud controls: selfies processed in RAM only and purged; face templates encrypted with AES-256-GCM bound to the user; tiered escalation with cooldowns and human review; live AI X-Ray telemetry view; Arabic (RTL), French and English UI.",
+      {
+        "text": "Team brief metrics: LFW 10-fold accuracy 99.83% ± 0.20%, EER 0.30%, 0.00% false acceptance at 0.45 cosine threshold, 11.8 ms mean GPU latency per image.",
+        "status": "self-reported",
+        "source": "team brief"
+      }
+    ]
+  },
+  "exam-scheduler": {
+    "title": "Intelligent University Exam Scheduling System",
+    "summary": "ENSIA Introduction to AI course project (Spring 2026, team of 6). Built the CSP and Genetic Algorithm solvers, collected the ENSIA dataset, and implemented the website backend.",
+    "bullets": [
+      "Evaluated four solvers under one framework: Greedy (degree-ordered constructive), CSP (MRV & forward checking), A*, and Genetic Algorithm (PMX crossover, elitism, tournament selection).",
+      "Locally built ENSIA dataset: 780 students, 29 exams (Semester 1) and 26 (Semester 2), 3 rooms, 10 timeslots (~22% conflict density), plus 20 external benchmarks (11 Toronto, 2 Melbourne, 7 synthetic).",
+      "FastAPI backend streaming progress via Server-Sent Events to a vanilla-JS SPA with a Master Schedule grid and three student-conflict heatmaps.",
+      "All four solvers achieved 100% coverage with zero hard-constraint violations on both semesters; Greedy was fastest and gentlest on student day-load, CSP and GA converged to near-identical fitness, and A* packed exams into early days."
+    ]
+  },
+  "notibac": {
+    "title": "NotiBac",
+    "summary": "Flutter app that pops interactive flip-card flashcards over any Android app to help baccalaureate students memorize history dates (MIT license, APK on GitHub Releases).",
+    "bullets": [
+      "Customizable lists, popup position, frequency (5 min to 2 h), Do-Not-Disturb hours, 7-step interactive onboarding, and three default Baccalaureate history units.",
+      "Native Kotlin layer using WindowManager system overlay, a foreground service and scheduler reading Flutter's shared-preferences file directly so popups work even when the Flutter engine is not running."
+    ]
+  },
+  "afrah": {
+    "title": "Afrah",
+    "summary": "Cross-platform mobile marketplace for weddings in Algeria (ENSIA Mobile Development course project), connecting couples with venues and service providers.",
+    "bullets": [
+      "Guest-first browsing without an account; filter by wilaya, commune, guest capacity, price range and date availability; availability calendars, map previews, favorites, and one-tap phone or WhatsApp contact.",
+      "Authenticated business portal for publishing and managing multi-step listings, photo galleries and availability.",
+      "Built with Flutter modular shell navigation, Provider state management, easy_localization (Arabic RTL, English, French), Firebase Auth, Cloud Firestore, Firebase Storage, and url_launcher."
+    ]
+  },
+  "jibli-m3ak": {
+    "title": "JibliM3ak",
+    "summary": "Platform connecting buyers in Algeria with travelers worldwide to transport items safely and transparently (front-end team of 4). Built the dashboard, trip-announcement and item-request pages.",
+    "bullets": [
+      "Platform features: validated sign-up/login, profile completion, searchable & filterable dashboard, trip and item-request announcements, messaging, transaction history, and dark mode."
+    ]
+  },
+  "library-management": {
+    "title": "Library Management System",
+    "summary": "Desktop library management application in C++ with a Qt GUI (in development)."
+  },
+  "bac-world": {
+    "title": "Co-founder, BAC World",
+    "summary": "Academic community for Algerian baccalaureate students (2024–2026).",
+    "bullets": [
+      {
+        "text": "1,000+ members.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "academic-horizon-hub": {
+    "title": "Co-owner & early co-manager, Academic Horizon Hub",
+    "summary": "Academic community sharing opportunities and guidance (2024–2026).",
+    "bullets": [
+      {
+        "text": "1,000+ members.",
+        "status": "self-reported",
+        "source": "owner"
+      }
+    ]
+  },
+  "amo-discord": {
+    "title": "Contributor, AMO Discord Server",
+    "summary": "Helped with the Algerian Mathematical Olympiad's Discord server (2026)."
+  },
+  "repo-ludolho": {
+    "title": "LudoLho",
+    "summary": "Dart repository on GitHub."
+  },
+  "repo-dragonpedia": {
+    "title": "dragonpedia",
+    "summary": "Dart repository on GitHub."
+  },
+  "repo-mobile-backend-flask": {
+    "title": "mobile-backend-flask",
+    "summary": "Python repository on GitHub."
+  },
+  "repo-oop-ensia-labs": {
+    "title": "OOP-ENSIA-Labs",
+    "summary": "C++ repository on GitHub."
+  },
+  "repo-ensia-math-sols": {
+    "title": "ensia-math-sols",
+    "summary": "TeX repository on GitHub."
+  },
+  "repo-ensia-linear-algebra-sols": {
+    "title": "ensia-linear-algebra-sols",
+    "summary": "TeX repository on GitHub."
+  },
+  "repo-a2sv-problems": {
+    "title": "A2SV_Problems",
+    "summary": "Python repository on GitHub."
+  }
+}

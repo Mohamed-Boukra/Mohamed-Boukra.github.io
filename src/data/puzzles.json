@@ -1,0 +1,95 @@
+[
+  {
+    "id": 1,
+    "source": "classic",
+    "answer": "45",
+    "en": {
+      "title": "Trailing zeros of n!",
+      "statement": "Find the smallest positive integer n such that n! ends in exactly 10 zeros.",
+      "statementKatex": "Find the smallest positive integer $n$ such that $n!$ ends in exactly $10$ zeros.",
+      "hints": [
+        "A trailing zero requires a factor of 2 and a factor of 5.",
+        "Factors of 2 are plentiful in n!, so count the factors of 5 instead.",
+        "Use Legendre's formula: v_5(n!) = floor(n/5) + floor(n/25) + ... and find when the count first reaches 10."
+      ],
+      "solution": "For n = 45, floor(45/5) + floor(45/25) = 9 + 1 = 10. For n = 44, it is 8 + 1 = 9. Thus n = 45 is the smallest.",
+      "solutionKatex": "For $n = 45$, $\\lfloor 45/5 \\rfloor + \\lfloor 45/25 \\rfloor = 9 + 1 = 10$. For $n = 44$, it is $8 + 1 = 9$. Thus $n = 45$ is the smallest.",
+      "coachNote": "Notice how every multiple of 25 contributes an extra factor of 5—that is why n! jumps from 9 zeros at 44 to 10 at 45, and why some zero counts (like 5) are skipped entirely."
+    },
+    "fr": {
+      "title": "Zéros terminaux de n!",
+      "statement": "Trouver le plus petit entier positif n tel que n! se termine par exactement 10 zéros.",
+      "statementKatex": "Trouver le plus petit entier positif $n$ tel que $n!$ se termine par exactement $10$ zéros.",
+      "hints": [
+        "Un zéro terminal nécessite un facteur 2 et un facteur 5.",
+        "Les facteurs 2 sont abondants dans n!, il suffit donc de compter les facteurs 5.",
+        "Utilisez la formule de Legendre : v_5(n!) = floor(n/5) + floor(n/25) + ... et cherchez quand la somme atteint 10."
+      ],
+      "solution": "Pour n = 45, floor(45/5) + floor(45/25) = 9 + 1 = 10. Pour n = 44, on obtient 8 + 1 = 9. Donc n = 45 est le plus petit.",
+      "solutionKatex": "Pour $n = 45$, $\\lfloor 45/5 \\rfloor + \\lfloor 45/25 \\rfloor = 9 + 1 = 10$. Pour $n = 44$, on obtient $8 + 1 = 9$. Donc $n = 45$ est le plus petit.",
+      "coachNote": "Remarquez que chaque multiple de 25 apporte un facteur 5 supplémentaire : c'est pour cela que n! passe de 9 zéros à 44 à 10 zéros à 45, et que certains nombres de zéros (comme 5) sont impossibles."
+    }
+  },
+  {
+    "id": 2,
+    "source": "classic",
+    "answer": "24",
+    "en": {
+      "title": "Ordered factor pairs of 360",
+      "statement": "How many ordered pairs (a, b) of positive integers satisfy ab = 360?",
+      "statementKatex": "How many ordered pairs $(a, b)$ of positive integers satisfy $ab = 360$?",
+      "hints": [
+        "Factorize 360 into primes: 360 = 2^3 * 3^2 * 5.",
+        "Each positive divisor a of 360 uniquely fixes b = 360 / a.",
+        "Count the divisors from the exponents: (3 + 1)(2 + 1)(1 + 1)."
+      ],
+      "solution": "Since 360 = 2^3 * 3^2 * 5^1, the number of positive divisors is (3+1)(2+1)(1+1) = 4 * 3 * 2 = 24. Each divisor gives one ordered pair (a, 360/a).",
+      "solutionKatex": "Since $360 = 2^3 \\cdot 3^2 \\cdot 5^1$, the number of positive divisors is $(3+1)(2+1)(1+1) = 4 \\cdot 3 \\cdot 2 = 24$. Each divisor gives one ordered pair $(a, 360/a)$.",
+      "coachNote": "Always check whether the problem asks for ordered pairs (a, b) or unordered pairs {a, b}. Ordered pairs equal the divisor count d(n); unordered pairs would halve it."
+    },
+    "fr": {
+      "title": "Couples d'entiers de produit 360",
+      "statement": "Combien de couples ordonnés (a, b) d'entiers positifs vérifient ab = 360 ?",
+      "statementKatex": "Combien de couples ordonnés $(a, b)$ d'entiers positifs vérifient $ab = 360$ ?",
+      "hints": [
+        "Décomposez 360 en facteurs premiers : 360 = 2^3 * 3^2 * 5.",
+        "Chaque diviseur positif a de 360 détermine uniquement b = 360 / a.",
+        "Comptez les diviseurs à partir des exposants : (3 + 1)(2 + 1)(1 + 1)."
+      ],
+      "solution": "Comme 360 = 2^3 * 3^2 * 5^1, le nombre de diviseurs positifs est (3+1)(2+1)(1+1) = 4 * 3 * 2 = 24. Chaque diviseur donne un couple ordonné (a, 360/a).",
+      "solutionKatex": "Comme $360 = 2^3 \\cdot 3^2 \\cdot 5^1$, le nombre de diviseurs positifs est $(3+1)(2+1)(1+1) = 4 \\cdot 3 \\cdot 2 = 24$. Chaque diviseur donne un couple ordonné $(a, 360/a)$.",
+      "coachNote": "Vérifiez toujours si l'énoncé demande des couples ordonnés (a, b) ou non ordonnés {a, b}. Pour des couples ordonnés, c'est exactement le nombre de diviseurs d(n)."
+    }
+  },
+  {
+    "id": 3,
+    "source": "classic",
+    "answer": "10",
+    "en": {
+      "title": "Nine-point circle and circumradius",
+      "statement": "In a triangle, the nine-point circle has radius 5. What is the circumradius?",
+      "statementKatex": "In a triangle, the nine-point circle has radius $5$. What is the circumradius $R$?",
+      "hints": [
+        "The nine-point circle passes through the midpoints of the three sides.",
+        "Consider the homothety centered at the centroid G with ratio -1/2: it sends A, B, C to the opposite side midpoints.",
+        "Therefore it maps the circumcircle to the nine-point circle, so the nine-point radius is R/2."
+      ],
+      "solution": "The homothety centered at the centroid G with ratio -1/2 maps the circumcircle of radius R to the nine-point circle of radius R/2. Since R/2 = 5, we get R = 10.",
+      "solutionKatex": "The homothety centered at the centroid $G$ with ratio $-1/2$ maps the circumcircle of radius $R$ to the nine-point circle of radius $R/2$. Since $R/2 = 5$, we get $R = 10$.",
+      "coachNote": "You can also see this live in the interactive geometry construction on the home page (or via `geo`): drag any vertex and watch the nine-point radius stay locked at R/2."
+    },
+    "fr": {
+      "title": "Cercle d'Euler et rayon circonscrit",
+      "statement": "Dans un triangle, le cercle des neuf points (cercle d'Euler) a pour rayon 5. Quel est le rayon du cercle circonscrit ?",
+      "statementKatex": "Dans un triangle, le cercle des neuf points a pour rayon $5$. Quel est le rayon $R$ du cercle circonscrit ?",
+      "hints": [
+        "Le cercle des neuf points passe par les milieux des trois côtés.",
+        "Considérez l'homothétie de centre le centre de gravité G et de rapport -1/2 : elle envoie A, B, C sur les milieux des côtés opposés.",
+        "Elle envoie donc le cercle circonscrit sur le cercle des neuf points, dont le rayon vaut R/2."
+      ],
+      "solution": "L'homothétie de centre G et de rapport -1/2 transforme le cercle circonscrit de rayon R en le cercle des neuf points de rayon R/2. Comme R/2 = 5, on obtient R = 10.",
+      "solutionKatex": "L'homothétie de centre $G$ et de rapport $-1/2$ transforme le cercle circonscrit de rayon $R$ en le cercle des neuf points de rayon $R/2$. Comme $R/2 = 5$, on obtient $R = 10$.",
+      "coachNote": "Vous pouvez vérifier cela en direct dans la construction géométrique interactive en haut de page (ou avec `geo`) : déplacez un sommet et observez le rayon du cercle d'Euler rester égal à R/2."
+    }
+  }
+]

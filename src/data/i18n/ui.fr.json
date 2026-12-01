@@ -1,0 +1,209 @@
+{
+  "meta": {
+    "title": "mohamed(1) — Mohamed Boukra | Étudiant en IA & Entraîneur d'Olympiades",
+    "description": "Portfolio personnel de Mohamed Boukra, étudiant en 3e année d'ingénierie en IA à l'ENSIA (Alger), entraîneur d'olympiades, organisateur et membre de comités de sélection.",
+    "skipToContent": "Aller à la page de manuel"
+  },
+  "header": {
+    "manualTitle": "MOHAMED(1)",
+    "manualLeft": "mohamed(1)",
+    "cliToggle": ">_ CLI",
+    "guiToggle": "⊞ GUI",
+    "themeLight": "☀",
+    "themeDark": "☾",
+    "themeLabel": "Changer le thème de couleur",
+    "modeLabel": "Basculer le terminal CLI",
+    "langLabel": "Passer le site en anglais",
+    "paletteHint": "Cmd/Ctrl+K"
+  },
+  "sections": {
+    "name": "NOM",
+    "synopsis": "SYNOPSIS",
+    "description": "DESCRIPTION",
+    "education": "FORMATION",
+    "experience": "EXPÉRIENCE",
+    "competitions": "COMPÉTITIONS",
+    "projects": "PROJETS",
+    "skills": "COMPÉTENCES",
+    "interests": "CENTRES D'INTÉRÊT",
+    "seeAlso": "VOIR AUSSI",
+    "author": "AUTEUR"
+  },
+  "hero": {
+    "tagline": "mohamed — étudiant en ingénierie IA, entraîneur et organisateur d'olympiades",
+    "subtitle": "Étudiant en 3e année d'ingénierie en Intelligence Artificielle à l'ENSIA (Alger). Parcours en mathématiques de compétition ; entre mathématiques et machines.",
+    "stats": {
+      "certs": "attestations archivées",
+      "roles": "rôles distincts exercés",
+      "years": "ans dans l'équipe olympique",
+      "editions": "éditions olympiques encadrées"
+    },
+    "geometry": {
+      "title": "géométrie en direct · droite d'Euler et cercle des 9 points",
+      "ariaLabel": "Construction interactive de géométrie euclidienne du triangle ABC avec son cercle circonscrit, le cercle des neuf points, la droite d'Euler, le centre de gravité, l'orthocentre et le centre circonscrit. Déplacez les sommets ou utilisez les flèches.",
+      "description": "Triangle ABC à sommets déplaçables. Le cercle des neuf points passe par les milieux des côtés et a pour rayon R/2.",
+      "readoutPrefix": "R =",
+      "readoutMid": "rayon des 9 points = R/2 =",
+      "reset": "Réinitialiser"
+    }
+  },
+  "synopsis": {
+    "email": "--email",
+    "cv": "--cv",
+    "github": "--github",
+    "linkedin": "--linkedin",
+    "cvLabel": "Télécharger le CV (PDF)"
+  },
+  "description": [
+    "Étudiant en 3e année d'ingénierie en Intelligence Artificielle à l'ENSIA (Alger), avec un parcours en mathématiques de compétition : inégalités, théorie des nombres, combinatoire et géométrie euclidienne.",
+    "Actif dans la communauté olympique algérienne depuis 2023 : d'abord membre des équipes nationales de mathématiques et d'informatique, aujourd'hui entraîneur, organisateur, membre de comités de sélection des problèmes et responsable des relations extérieures à l'Algerian Mathematical Olympiad.",
+    "Construit entre les mathématiques et les machines : développement mobile et backend, IA appliquée et intérêt de longue date pour les fondements mathématiques de l'IA."
+  ],
+  "labels": {
+    "selfReported": "déclaré",
+    "needsDetails": "à préciser",
+    "certificate": "Attestation",
+    "certificates": "Attestations",
+    "present": "présent",
+    "allRoles": "Tous",
+    "filterByRole": "Filtrer par rôle",
+    "featuredProjects": "Projets logiciels phares",
+    "communityProjects": "Communauté",
+    "alsoOnGithub": "Également sur GitHub",
+    "timelineView": "Historique git du parcours",
+    "copyEmail": "copier l'e-mail",
+    "copied": "copié !",
+    "showPhone": "afficher le téléphone",
+    "phoneLabel": "Téléphone",
+    "emailLabel": "E-mail",
+    "locationLabel": "Localisation",
+    "languagesLabel": "Langues",
+    "skillGroups": {
+      "languages": "Langages",
+      "mobileAndBackend": "Mobile et Backend",
+      "tools": "Outils",
+      "systems": "Systèmes",
+      "familiar": "Notions (en apprentissage)"
+    },
+    "tocTitle": "SOMMAIRE"
+  },
+  "roles": {
+    "contestant": "candidat",
+    "observer": "observateur",
+    "organizer": "organisateur",
+    "committee": "comité",
+    "coach": "entraîneur",
+    "corrector": "correcteur",
+    "trainer": "formateur",
+    "invigilator": "surveillant",
+    "participant": "participant",
+    "founder": "cofondateur",
+    "manager": "co-gestionnaire",
+    "contributor": "contributeur"
+  },
+  "statusBar": {
+    "guiMode": "-- GUI --",
+    "shellMode": "-- SHELL --",
+    "lineCol": "Ln {line}, Col 1",
+    "encoding": "UTF-8 · LF · FR",
+    "found": "{count}/{total} découvertes"
+  },
+  "palette": {
+    "placeholder": "Tapez une commande ou allez à une section...",
+    "empty": "Aucune commande ou section correspondante.",
+    "sectionsGroup": "Sections",
+    "commandsGroup": "Commandes du terminal"
+  },
+  "shell": {
+    "welcome": "Terminal interactif mohamed(1) — tapez 'help' ou touchez une commande ci-dessous. Appuyez sur Échap ou ~ pour revenir au mode GUI.",
+    "prompt": "guest@mohamed:~$",
+    "inputLabel": "Entrée de commande du terminal",
+    "unknownCommand": "Commande inconnue : '{cmd}'. Vouliez-vous dire '{suggestion}' ? Tapez 'help' pour la liste.",
+    "unknownNoSuggestion": "Commande inconnue : '{cmd}'. Tapez 'help' pour voir les commandes disponibles.",
+    "missingArg": "Argument manquant. Essayez : {usage}",
+    "notFound": "{path} : Aucun fichier ou dossier de ce type",
+    "isDirectory": "{path} : Est un dossier",
+    "notDirectory": "{path} : N'est pas un dossier",
+    "exitHint": "Utilisez 'gui' (ou appuyez sur Échap / ~) pour revenir à la page de manuel.",
+    "themeChanged": "Thème changé en '{theme}'.",
+    "themeList": "Thèmes disponibles : paper (clair), ink (sombre). Actuel : {current}.",
+    "langSwitching": "Passage de la langue vers {lang}...",
+    "copiedEmail": "E-mail copié dans le presse-papiers : {email}",
+    "copiedPhone": "Téléphone copié dans le presse-papiers : {phone}",
+    "downloadingCv": "Ouverture du CV PDF ({lang})...",
+    "opening": "Ouverture de {target}...",
+    "geoHint": "Construction géométrique interactive ouverte. Déplacez A, B ou C (ou utilisez les flèches sur les sommets). Appuyez sur Échap ou tapez 'gui' pour fermer.",
+    "sudo": "mohamed ne figure pas dans le fichier sudoers. Cet incident sera signalé au Comité de Sélection des Problèmes.",
+    "rmRf": "système de fichiers en lecture seule. De plus : les entraîneurs ne suppriment rien, ils donnent des indices.",
+    "easterEggs": {
+      "vim": "Vous êtes déjà dans une interface modale. (Astuce : appuyez sur Échap pour quitter le terminal, pas besoin de :wq!.)",
+      "emacs": "M-x butterfly : bien joué, même s'il s'agit d'un terminal en TypeScript pur.",
+      "whoami": "guest — bienvenue, recruteur, chercheur ou passionné d'olympiades.",
+      "coffee": "418 Je suis une théière. Essayez plutôt `solve 1`.",
+      "42": "42 est la réponse à tout, sauf à l'énigme 1 (45), l'énigme 2 (24) et l'énigme 3 (10).",
+      "manMan": "MAN(1) — Vous avez trouvé le manuel caché ! Chaque section du mode GUI reflète ce système de fichiers virtuel. Tapez 'found' pour voir vos découvertes."
+    },
+    "foundTitle": "Découvertes ({count}/{total}) :",
+    "foundItems": {
+      "neofetch": "Exécuter `neofetch`",
+      "git-log": "Exécuter `git log --career`",
+      "puzzle": "Résoudre une énigme (`solve 1` -> `answer`)",
+      "geo": "Interagir avec la géométrie euclidienne",
+      "theme": "Changer le thème de couleur",
+      "secrets": "Explorer les fichiers cachés (`ls -a`)",
+      "sudo": "Essayer `sudo`",
+      "man-man": "Lire `man man`"
+    },
+    "puzzle": {
+      "listHeader": "Énigmes disponibles (source : classique). Utilisez `solve <n>` pour commencer :",
+      "started": "Énigme #{id} : {title}",
+      "noActive": "Aucune énigme active. Lancez d'abord `solve 1`, `solve 2` ou `solve 3`.",
+      "hintLabel": "Indice {n}/3 :",
+      "noMoreHints": "Les 3 indices ont déjà été révélés. Essayez `answer <valeur>` ou `reveal`.",
+      "correct": "Exact ! ({answer}) — Bravo.",
+      "incorrect": "Pas tout à fait '{value}'. Essayez `hint` pour un indice, ou `reveal` pour la solution complète.",
+      "solutionLabel": "Solution :",
+      "coachNoteLabel": "Note de l'entraîneur :"
+    },
+    "helpHeader": "Commandes disponibles (utilisez `<cmd> --help` pour les détails) :",
+    "helpCommands": {
+      "help": "Afficher les commandes disponibles",
+      "ls": "Lister le contenu du dossier (`ls -a` inclut les fichiers cachés)",
+      "cd": "Changer de dossier courant",
+      "pwd": "Afficher le dossier courant",
+      "cat": "Afficher le contenu d'un fichier",
+      "tree": "Afficher l'arborescence virtuelle",
+      "clear": "Effacer le terminal (Ctrl+L)",
+      "whoami": "Afficher l'utilisateur courant",
+      "neofetch": "Afficher le résumé système et olympiades",
+      "man": "Aller à ou lire une section du manuel",
+      "competitions": "Lister les compétitions (`--role`, `--year`, `--sort year`)",
+      "experience": "Lister les expériences",
+      "projects": "Lister les projets phares (`--tech <nom>`)",
+      "skills": "Lister les compétences groupées",
+      "contact": "Afficher les coordonnées (`--copy`)",
+      "cv": "Télécharger le CV PDF (`--download`, `--lang en|fr`)",
+      "open": "Ouvrir une attestation ou une URL",
+      "theme": "Changer le thème (`paper`, `ink`, `list`)",
+      "lang": "Changer la langue (`en`, `fr`)",
+      "gui": "Revenir au mode page de manuel (GUI)",
+      "git": "Exécuter `git log --career` pour l'historique ASCII",
+      "geo": "Ouvrir la géométrie interactive en plein écran",
+      "solve": "Lancer une énigme mathématique classique (`solve [1|2|3]`)",
+      "hint": "Révéler l'indice suivant pour l'énigme active",
+      "answer": "Soumettre une réponse (`answer <valeur>`)",
+      "reveal": "Afficher la solution complète et la note de l'entraîneur",
+      "history": "Afficher l'historique des commandes",
+      "echo": "Afficher les arguments",
+      "sudo": "Exécuter en superutilisateur",
+      "exit": "Quitter le terminal (retour au GUI)",
+      "found": "Afficher les découvertes"
+    }
+  },
+  "rootRedirect": {
+    "title": "Mohamed Boukra — Portfolio",
+    "choosing": "Sélection de la langue...",
+    "enLink": "English (/en/)",
+    "frLink": "Français (/fr/)"
+  }
+}

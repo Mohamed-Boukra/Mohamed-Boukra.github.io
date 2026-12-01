@@ -1,0 +1,487 @@
+[
+  {
+    "id": "ensia",
+    "kind": "education",
+    "org": "ENSIA",
+    "start": "2024-09",
+    "end": "2029-06",
+    "location": "Algiers, Algeria",
+    "status": "verified",
+    "source": "CV & LinkedIn",
+    "cv": true
+  },
+  {
+    "id": "bac",
+    "kind": "education",
+    "org": "Algerian Ministry of National Education",
+    "start": "2024",
+    "end": "2024",
+    "location": "Algeria",
+    "status": "verified",
+    "source": "CV",
+    "cv": true
+  },
+  {
+    "id": "amo-external-relations",
+    "kind": "experience",
+    "org": "Algerian Mathematical Olympiad",
+    "role": "organizer",
+    "start": "2026-09",
+    "end": "present",
+    "location": "Algeria",
+    "status": "verified",
+    "source": "LinkedIn export",
+    "cv": true
+  },
+  {
+    "id": "amo-coach",
+    "kind": "experience",
+    "org": "Algerian Mathematical Olympiad",
+    "role": "coach",
+    "start": "2023-02",
+    "end": "present",
+    "location": "Algeria",
+    "status": "verified",
+    "source": "LinkedIn export",
+    "cv": true
+  },
+  {
+    "id": "aoi",
+    "kind": "experience",
+    "org": "Algerian Olympiad in Informatics",
+    "role": "coach",
+    "start": "2023-09",
+    "end": "present",
+    "location": "Algeria",
+    "status": "verified",
+    "source": "LinkedIn export",
+    "cv": true
+  },
+  {
+    "id": "a2sv",
+    "kind": "experience",
+    "org": "A2SV (Africa to Silicon Valley)",
+    "role": "participant",
+    "start": "2026-01",
+    "end": "2026-08",
+    "location": "Remote",
+    "tags": ["C++", "Data Structures"],
+    "links": [
+      {
+        "label": "A2SV_Problems",
+        "url": "https://github.com/Mohamed-Boukra/A2SV_Problems"
+      }
+    ],
+    "status": "verified",
+    "source": "LinkedIn export",
+    "cv": true
+  },
+  {
+    "id": "almo-2025",
+    "kind": "experience",
+    "org": "Algerian Mathematical Olympiad (2nd edition)",
+    "role": "committee",
+    "roles": ["organizer", "corrector", "committee", "coach"],
+    "start": "2025-06",
+    "end": "2025-07",
+    "location": "Algiers, Algeria",
+    "evidence": [
+      "certs/almo-2025-organizer.pdf",
+      "certs/almo-2025-corrector.pdf",
+      "certs/almo-2025-committee.pdf",
+      "certs/almo-2025-coach.pdf"
+    ],
+    "status": "verified",
+    "source": "Four certificates, Ministry of National Education, 6 July 2025",
+    "cv": true,
+    "editionYear": 2025
+  },
+  {
+    "id": "aoa-trainer",
+    "kind": "experience",
+    "org": "African Olympiad Academy",
+    "role": "trainer",
+    "start": "2025-03",
+    "end": "2025-07",
+    "location": "Remote",
+    "evidence": ["certs/aoa-2025-trainer.pdf"],
+    "status": "verified",
+    "source": "AOA Rising Stars certificate",
+    "cv": true,
+    "editionYear": 2025
+  },
+  {
+    "id": "naoi-2025",
+    "kind": "experience",
+    "org": "1st North African Olympiad in Informatics",
+    "role": "committee",
+    "roles": ["committee", "invigilator"],
+    "start": "2025-04",
+    "end": "2025-04",
+    "location": "Algiers, Algeria",
+    "evidence": [
+      "certs/naoi-2025-committee.pdf",
+      "certs/naoi-2025-invigilator.pdf"
+    ],
+    "status": "verified",
+    "source": "Two NAOI certificates, April 2025",
+    "cv": true,
+    "editionYear": 2025
+  },
+  {
+    "id": "naoi-2025-organizer-tester",
+    "kind": "experience",
+    "org": "1st North African Olympiad in Informatics",
+    "role": "organizer",
+    "start": "2025-04",
+    "end": "2025-04",
+    "status": "needs-details",
+    "source": "Old CV (unverified organizer/tester claim)",
+    "cv": false
+  },
+  {
+    "id": "ofm-2026-observer",
+    "kind": "competition",
+    "org": "ADAM-Maths",
+    "role": "observer",
+    "start": "2026-03",
+    "end": "2026-03",
+    "evidence": ["certs/ofm-2026-observer.png"],
+    "status": "verified",
+    "source": "OFM 2026 observer certificate",
+    "cv": true,
+    "editionYear": 2026
+  },
+  {
+    "id": "almo-2025-committee-ledger",
+    "kind": "competition",
+    "org": "Ministry of National Education",
+    "role": "committee",
+    "start": "2025-06",
+    "end": "2025-07",
+    "evidence": ["certs/almo-2025-committee.pdf"],
+    "status": "verified",
+    "source": "ALMO 2025 certificate (6 July 2025)",
+    "cv": true,
+    "editionYear": 2025
+  },
+  {
+    "id": "almo-2025-coach-ledger",
+    "kind": "competition",
+    "org": "Ministry of National Education",
+    "role": "coach",
+    "start": "2025-06",
+    "end": "2025-07",
+    "evidence": ["certs/almo-2025-coach.pdf"],
+    "status": "verified",
+    "source": "ALMO 2025 certificate (6 July 2025)",
+    "cv": true,
+    "editionYear": 2025
+  },
+  {
+    "id": "almo-2025-organizer-ledger",
+    "kind": "competition",
+    "org": "Ministry of National Education",
+    "role": "organizer",
+    "start": "2025-06",
+    "end": "2025-07",
+    "evidence": ["certs/almo-2025-organizer.pdf"],
+    "status": "verified",
+    "source": "ALMO 2025 certificate (6 July 2025)",
+    "cv": true,
+    "editionYear": 2025
+  },
+  {
+    "id": "almo-2025-corrector-ledger",
+    "kind": "competition",
+    "org": "Ministry of National Education",
+    "role": "corrector",
+    "start": "2025-06",
+    "end": "2025-07",
+    "evidence": ["certs/almo-2025-corrector.pdf"],
+    "status": "verified",
+    "source": "ALMO 2025 certificate (6 July 2025)",
+    "cv": true,
+    "editionYear": 2025
+  },
+  {
+    "id": "naoi-2025-committee-ledger",
+    "kind": "competition",
+    "org": "North African Olympiad in Informatics",
+    "role": "committee",
+    "start": "2025-04",
+    "end": "2025-04",
+    "evidence": ["certs/naoi-2025-committee.pdf"],
+    "status": "verified",
+    "source": "NAOI 2025 committee certificate",
+    "cv": true,
+    "editionYear": 2025
+  },
+  {
+    "id": "naoi-2025-invigilator-ledger",
+    "kind": "competition",
+    "org": "North African Olympiad in Informatics",
+    "role": "invigilator",
+    "start": "2025-04",
+    "end": "2025-04",
+    "evidence": ["certs/naoi-2025-invigilator.pdf"],
+    "status": "verified",
+    "source": "NAOI 2025 invigilator certificate",
+    "cv": true,
+    "editionYear": 2025
+  },
+  {
+    "id": "bmo-2024",
+    "kind": "competition",
+    "org": "Balkan Mathematical Olympiad",
+    "role": "contestant",
+    "start": "2024",
+    "end": "2024",
+    "evidenceSlot": "certs/bmo-2024.pdf",
+    "status": "self-reported",
+    "source": "Owner & LinkedIn listing",
+    "cv": true,
+    "editionYear": 2024
+  },
+  {
+    "id": "ofm-2024",
+    "kind": "competition",
+    "org": "Olympiade Francophone de Mathématiques",
+    "role": "contestant",
+    "start": "2024-03",
+    "end": "2024-03",
+    "evidence": ["certs/ofm-2024.pdf"],
+    "status": "verified",
+    "source": "OFM 2024 participation diploma",
+    "cv": true,
+    "editionYear": 2024
+  },
+  {
+    "id": "emc-2023",
+    "kind": "competition",
+    "org": "European Mathematical Cup",
+    "role": "contestant",
+    "start": "2023-12",
+    "end": "2023-12",
+    "evidence": ["certs/emc-2023.pdf"],
+    "status": "verified",
+    "source": "EMC 2023 certificate of attendance",
+    "cv": true,
+    "editionYear": 2023
+  },
+  {
+    "id": "igo-2023",
+    "kind": "competition",
+    "org": "Iranian Geometry Olympiad",
+    "role": "contestant",
+    "start": "2023-10",
+    "end": "2023-10",
+    "evidence": ["certs/igo-2023.pdf"],
+    "status": "verified",
+    "source": "10th IGO certificate",
+    "cv": true,
+    "editionYear": 2023
+  },
+  {
+    "id": "almo-contestant",
+    "kind": "competition",
+    "org": "Algerian Mathematical Olympiad",
+    "role": "contestant",
+    "status": "self-reported",
+    "source": "Owner",
+    "cv": true
+  },
+  {
+    "id": "bea-kyc",
+    "kind": "project",
+    "org": "TechnoCraft 2026 (GDG On Campus ENSIA)",
+    "start": "2026-11",
+    "end": "2026-11",
+    "location": "ENSIA, Algiers",
+    "tags": [
+      "Flutter",
+      "Dart",
+      "Google ML Kit",
+      "FastAPI",
+      "ONNX Runtime (CUDA)",
+      "InsightFace",
+      "MediaPipe",
+      "MiniFASNet",
+      "Supabase"
+    ],
+    "evidence": ["certs/technocraft-2026.jpg"],
+    "featured": true,
+    "highlightStatus": "self-reported",
+    "status": "verified",
+    "source": "TechnoCraft 2026 certificate & team brief",
+    "cv": true
+  },
+  {
+    "id": "exam-scheduler",
+    "kind": "project",
+    "org": "ENSIA",
+    "start": "2026-03",
+    "end": "2026-06",
+    "location": "Algiers",
+    "tags": ["Python", "FastAPI", "Pydantic", "SSE", "JavaScript", "Genetic Algorithms", "CSP", "A*"],
+    "featured": true,
+    "status": "verified",
+    "source": "ENSIA Introduction to AI project report",
+    "cv": true
+  },
+  {
+    "id": "notibac",
+    "kind": "project",
+    "org": "Personal",
+    "tags": ["Flutter", "Dart", "Kotlin", "Android"],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Mohamed-Boukra/NotiBac"
+      }
+    ],
+    "featured": true,
+    "status": "verified",
+    "source": "GitHub README",
+    "cv": true
+  },
+  {
+    "id": "afrah",
+    "kind": "project",
+    "org": "ENSIA",
+    "tags": ["Flutter", "Dart", "Firebase", "Provider", "easy_localization"],
+    "featured": true,
+    "status": "verified",
+    "source": "Owner project description",
+    "cv": true
+  },
+  {
+    "id": "jibli-m3ak",
+    "kind": "project",
+    "org": "ENSIA",
+    "tags": ["HTML", "CSS", "Tailwind CSS", "JavaScript", "Leaflet", "flatpickr"],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Mohamed-Boukra/JibliM3ak"
+      }
+    ],
+    "featured": true,
+    "status": "verified",
+    "source": "GitHub README",
+    "cv": false
+  },
+  {
+    "id": "library-management",
+    "kind": "project",
+    "org": "Personal",
+    "tags": ["C++", "Qt"],
+    "featured": false,
+    "status": "needs-details",
+    "source": "Candidate project",
+    "cv": false
+  },
+  {
+    "id": "bac-world",
+    "kind": "community",
+    "org": "BAC World",
+    "role": "founder",
+    "start": "2024",
+    "end": "2026",
+    "status": "self-reported",
+    "source": "Owner",
+    "cv": false
+  },
+  {
+    "id": "academic-horizon-hub",
+    "kind": "community",
+    "org": "Academic Horizon Hub",
+    "role": "manager",
+    "start": "2024",
+    "end": "2026",
+    "status": "self-reported",
+    "source": "Owner",
+    "cv": false
+  },
+  {
+    "id": "amo-discord",
+    "kind": "community",
+    "org": "Algerian Mathematical Olympiad",
+    "role": "contributor",
+    "start": "2026",
+    "end": "2026",
+    "status": "self-reported",
+    "source": "Owner",
+    "cv": false
+  },
+  {
+    "id": "repo-ludolho",
+    "kind": "repo",
+    "org": "GitHub",
+    "tags": ["Dart"],
+    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/LudoLho" }],
+    "status": "verified",
+    "source": "GitHub repo list",
+    "cv": false
+  },
+  {
+    "id": "repo-dragonpedia",
+    "kind": "repo",
+    "org": "GitHub",
+    "tags": ["Dart"],
+    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/dragonpedia" }],
+    "status": "verified",
+    "source": "GitHub repo list",
+    "cv": false
+  },
+  {
+    "id": "repo-mobile-backend-flask",
+    "kind": "repo",
+    "org": "GitHub",
+    "tags": ["Python"],
+    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/mobile-backend-flask" }],
+    "status": "verified",
+    "source": "GitHub repo list",
+    "cv": false
+  },
+  {
+    "id": "repo-oop-ensia-labs",
+    "kind": "repo",
+    "org": "GitHub",
+    "tags": ["C++"],
+    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/OOP-ENSIA-Labs" }],
+    "status": "verified",
+    "source": "GitHub repo list",
+    "cv": false
+  },
+  {
+    "id": "repo-ensia-math-sols",
+    "kind": "repo",
+    "org": "GitHub",
+    "tags": ["TeX"],
+    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/ensia-math-sols" }],
+    "status": "verified",
+    "source": "GitHub repo list",
+    "cv": false
+  },
+  {
+    "id": "repo-ensia-linear-algebra-sols",
+    "kind": "repo",
+    "org": "GitHub",
+    "tags": ["TeX"],
+    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/ensia-linear-algebra-sols" }],
+    "status": "verified",
+    "source": "GitHub repo list",
+    "cv": false
+  },
+  {
+    "id": "repo-a2sv-problems",
+    "kind": "repo",
+    "org": "GitHub",
+    "tags": ["Python"],
+    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/A2SV_Problems" }],
+    "status": "verified",
+    "source": "GitHub repo list",
+    "cv": false
+  }
+]

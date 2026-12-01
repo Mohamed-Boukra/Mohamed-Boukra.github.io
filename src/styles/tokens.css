@@ -1,0 +1,47 @@
+:root,
+[data-theme='paper'] {
+  --bg: #F4F2EC;
+  --surface: #ECE9E1;
+  --ink: #16181C;
+  --muted: #5B606A;
+  --line: #CFCABD;
+  --accent: #0B6E55;
+  --accent-ink: #F4F2EC;
+  --grid: rgba(22, 24, 28, 0.06);
+
+  /* Terminal & status tokens (WCAG AA on paper) */
+  --term-cmd: #0B6E55;
+  --term-path: #16181C;
+  --term-ok: #0E6B47;
+  --term-warn: #8A5300;
+  --term-err: #A12622;
+}
+
+[data-theme='ink'] {
+  --bg: #0B1018;
+  --surface: #121925;
+  --ink: #E7EAF0;
+  --muted: #8B93A3;
+  --line: #243044;
+  --accent: #F2B33D;
+  --accent-ink: #0B1018;
+  --grid: rgba(231, 234, 240, 0.07);
+
+  /* Terminal & status tokens (WCAG AA on blueprint ink) */
+  --term-cmd: #F2B33D;
+  --term-path: #E7EAF0;
+  --term-ok: #4ADE80;
+  --term-warn: #F2B33D;
+  --term-err: #F87171;
+}
+
+:root {
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-serif: 'Newsreader Variable', 'Newsreader', Georgia, 'Times New Roman', serif;
+  --radius: 2px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-shell: 180ms;
+  --header-h: 52px;
+  --statusbar-h: 34px;
+}

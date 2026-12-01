@@ -1,0 +1,598 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  getViewModel,
+  SECTIONS,
+  formatEntryDate,
+} from '../lib/viewModel';
+import { getPuzzles, getResolvedEntries, type Locale } from '../lib/data';
+import type { Bullet } from '../data/schema';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const vm = getViewModel(lang);
+const { ui, identity, stats } = vm;
+const otherLang: Locale = lang === 'en' ? 'fr' : 'en';
+const cvHref = `/Mohamed_Boukra_CV_${lang}.pdf`;
+const neofetchArt = fs.readFileSync(path.resolve(process.cwd(), 'src/data/ascii/neofetch.txt'), 'utf8').trimEnd();
+const shellPayload = JSON.stringify({
+  lang,
+  ui,
+  identity,
+  entries: getResolvedEntries(lang),
+  puzzles: getPuzzles(),
+  stats,
+  neofetchArt,
+});
+
+function renderBulletText(b: Bullet): { text: string; selfReported: boolean } {
+  if (typeof b === 'string') return { text: b, selfReported: false };
+  return { text: b.text, selfReported: b.status === 'self-reported' };
+}
+
+const allCerts = Array.from(
+  new Map(
+    vm.competitions
+      .concat(vm.experience, vm.projectsFeatured)
+      .flatMap((e) => e.resolvedEvidence.map((url) => [url, e.text.title] as const))
+  ).entries()
+);
+---
+
+<a class="skip-link" href="#main-content">{ui.meta.skipToContent}</a>
+
+<header class="top-bar" role="banner">
+  <div class="top-bar-left">
+    <span class="man-id">{ui.header.manualLeft}</span>
+  </div>
+  <span class="man-center-label" aria-hidden="true">{ui.header.manualTitle}</span>
+  <div class="top-bar-actions">
+    <button
+      type="button"
+      id="palette-btn"
+      class="chrome-btn palette-trigger"
+      title={ui.palette.placeholder}
+    >
+      {ui.header.paletteHint}
+    </button>
+    <button
+      type="button"
+      id="mode-toggle"
+      class="chrome-btn"
+      aria-pressed="false"
+      aria-label={ui.header.modeLabel}
+      data-cli-label={ui.header.cliToggle}
+      data-gui-label={ui.header.guiToggle}
+    >
+      {ui.header.cliToggle}
+    </button>
+    <button
+      type="button"
+      id="theme-toggle"
+      class="chrome-btn"
+      aria-label={ui.header.themeLabel}
+      data-light-icon={ui.header.themeLight}
+      data-dark-icon={ui.header.themeDark}
+    >
+      {ui.header.themeDark}
+    </button>
+    <a
+      id="lang-toggle"
+      class="chrome-link"
+      href={`/${otherLang}/`}
+      hreflang={otherLang}
+      title={ui.header.langLabel}
+      data-target-lang={otherLang}
+    >
+      {lang === 'en' ? 'EN | FR' : 'FR | EN'}
+    </a>
+  </div>
+</header>
+
+<div class="man-shell-layout">
+  <nav class="toc-rail" aria-label={ui.labels.tocTitle}>
+    <p class="toc-title">{ui.labels.tocTitle}</p>
+    <ul class="toc-list">
+      {SECTIONS.map((sec) => (
+        <li>
+          <a class="toc-link" href={`#/${sec.id}`} data-section-link={sec.id}>
+            {ui.sections[sec.key]}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <main id="main-content" class="man-doc">
+    <!-- 1. NAME / HERO -->
+    <section id="name" class="man-section" data-line="1" aria-labelledby="h-name">
+      <div class="gutter-col" aria-hidden="true">1</div>
+      <div class="section-body">
+        <h2 id="h-name" class="section-heading" data-vt={`heading-name`}>{ui.sections.name}</h2>
+        <div class="hero-grid">
+          <div>
+            <h1 class="hero-h1" data-vt="hero-title">{ui.hero.tagline}</h1>
+            <p class="hero-ar" lang="ar" dir="rtl">{identity.name} · {identity.nameAr}</p>
+            <p class="hero-subtitle">{ui.hero.subtitle}</p>
+            <div class="stats-strip" aria-label="Verified statistics">
+              <div class="stat-card">
+                <span class="stat-num">{stats.certsCount}</span>
+                <span class="stat-label">{ui.hero.stats.certs}</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-num">{stats.rolesCount}</span>
+                <span class="stat-label">{ui.hero.stats.roles}</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-num">{stats.yearsActive}+</span>
+                <span class="stat-label">{ui.hero.stats.years}</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-num">{stats.editionsServed}</span>
+                <span class="stat-label">{ui.hero.stats.editions}</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="geo-box" aria-label={ui.hero.geometry.title}>
+            <div class="geo-header">
+              <span>{ui.hero.geometry.title}</span>
+              <button type="button" id="hero-geo-reset" class="geo-reset-btn">
+                {ui.hero.geometry.reset}
+              </button>
+            </div>
+            <div class="geo-canvas-wrap">
+              <svg
+                id="hero-geo-svg"
+                viewBox="0 0 360 270"
+                width="100%"
+                height="100%"
+                role="group"
+                aria-label={ui.hero.geometry.ariaLabel}
+              >
+                <title>{ui.hero.geometry.title}</title>
+                <desc>{ui.hero.geometry.description}</desc>
+              </svg>
+            </div>
+            <div class="geo-readout">
+              <span id="hero-geo-readout" class="mono">
+                {ui.hero.geometry.readoutPrefix} — · {ui.hero.geometry.readoutMid} —
+              </span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SYNOPSIS -->
+    <section id="synopsis" class="man-section" data-line="14" aria-labelledby="h-synopsis">
+      <div class="gutter-col" aria-hidden="true">14</div>
+      <div class="section-body">
+        <h2 id="h-synopsis" class="section-heading" data-vt="heading-synopsis">{ui.sections.synopsis}</h2>
+        <div class="synopsis-row">
+          <span class="synopsis-cmd">mohamed</span>
+          <a class="flag-link" href={`mailto:${identity.email}`}>{ui.synopsis.email}</a>
+          <a class="flag-link primary" href={cvHref} download>
+            {ui.synopsis.cv} ({lang.toUpperCase()})
+          </a>
+          <a class="flag-link" href={identity.github} target="_blank" rel="noopener noreferrer">
+            {ui.synopsis.github}
+          </a>
+          <a class="flag-link" href={identity.linkedin} target="_blank" rel="noopener noreferrer">
+            {ui.synopsis.linkedin}
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DESCRIPTION -->
+    <section id="description" class="man-section" data-line="20" aria-labelledby="h-description">
+      <div class="gutter-col" aria-hidden="true">20</div>
+      <div class="section-body">
+        <h2 id="h-description" class="section-heading" data-vt="heading-description">{ui.sections.description}</h2>
+        {ui.description.map((para) => (
+          <p>{para}</p>
+        ))}
+      </div>
+    </section>
+
+    <!-- 4. EDUCATION -->
+    <section id="education" class="man-section" data-line="34" aria-labelledby="h-education">
+      <div class="gutter-col" aria-hidden="true">34</div>
+      <div class="section-body">
+        <h2 id="h-education" class="section-heading" data-vt="heading-education">{ui.sections.education}</h2>
+        <div class="entry-list">
+          {vm.education.map((entry) => (
+            <article class="entry-item">
+              <div class="entry-header">
+                <h3 class="entry-title">{entry.text.title}</h3>
+                <span class="entry-meta">{formatEntryDate(entry, lang)}</span>
+              </div>
+              <p class="entry-org">{entry.org}{entry.location ? ` · ${entry.location}` : ''}</p>
+              <p class="entry-summary">{entry.text.summary}</p>
+              {entry.text.bullets && (
+                <ul class="entry-bullets">
+                  {entry.text.bullets.map((b) => {
+                    const item = renderBulletText(b);
+                    return (
+                      <li>
+                        {item.text}{' '}
+                        {item.selfReported && <span class="badge">{ui.labels.selfReported}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EXPERIENCE -->
+    <section id="experience" class="man-section" data-line="48" aria-labelledby="h-experience">
+      <div class="gutter-col" aria-hidden="true">48</div>
+      <div class="section-body">
+        <h2 id="h-experience" class="section-heading" data-vt="heading-experience">{ui.sections.experience}</h2>
+        <div class="entry-list">
+          {vm.experience.map((entry) => (
+            <article class="entry-item">
+              <div class="entry-header">
+                <h3 class="entry-title">
+                  {entry.text.title}
+                  {entry.status === 'self-reported' && (
+                    <span class="badge">{ui.labels.selfReported}</span>
+                  )}
+                </h3>
+                <span class="entry-meta">{formatEntryDate(entry, lang)}</span>
+              </div>
+              <p class="entry-org">
+                {entry.org}
+                {entry.location ? ` · ${entry.location}` : ''}
+              </p>
+              <p class="entry-summary">{entry.text.summary}</p>
+              {entry.text.bullets && (
+                <ul class="entry-bullets">
+                  {entry.text.bullets.map((b) => {
+                    const item = renderBulletText(b);
+                    return (
+                      <li>
+                        {item.text}{' '}
+                        {item.selfReported && <span class="badge">{ui.labels.selfReported}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {(entry.resolvedEvidence.length > 0 || (entry.links && entry.links.length > 0)) && (
+                <div class="tag-row">
+                  {entry.resolvedEvidence.map((ev, idx) => (
+                    <a class="tech-tag" href={ev} target="_blank" rel="noopener noreferrer">
+                      {ui.labels.certificate} {entry.resolvedEvidence.length > 1 ? `#${idx + 1}` : ''}
+                    </a>
+                  ))}
+                  {entry.links?.map((lnk) => (
+                    <a class="tech-tag" href={lnk.url} target="_blank" rel="noopener noreferrer">
+                      {lnk.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+
+        <details class="timeline-details">
+          <summary>{ui.labels.timelineView}</summary>
+          <pre class="git-graph-pre">{vm.careerGitLog.join('\n')}</pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- 6. COMPETITIONS -->
+    <section id="competitions" class="man-section" data-line="84" aria-labelledby="h-competitions">
+      <div class="gutter-col" aria-hidden="true">84</div>
+      <div class="section-body">
+        <h2 id="h-competitions" class="section-heading" data-vt="heading-competitions">{ui.sections.competitions}</h2>
+
+        <div class="filter-bar" role="group" aria-label={ui.labels.filterByRole}>
+          <button type="button" class="filter-pill" data-role-filter="all" aria-pressed="true">
+            {ui.labels.allRoles}
+          </button>
+          {vm.competitionRoles.map((role) => (
+            <button type="button" class="filter-pill" data-role-filter={role} aria-pressed="false">
+              [{ui.roles[role]}]
+            </button>
+          ))}
+        </div>
+
+        <div class="ledger-table" id="competitions-ledger">
+          {vm.competitions.map((entry) => (
+            <div class="ledger-row" data-role={entry.role} data-vt={`ledger-${entry.id}`}>
+              <span class="ledger-date">{formatEntryDate(entry, lang) || '—'}</span>
+              <div>
+                <strong>{entry.text.title}</strong>{' '}
+                {entry.role && (
+                  <span class="badge badge-role">[{ui.roles[entry.role]}]</span>
+                )}{' '}
+                {entry.status === 'self-reported' && (
+                  <span class="badge">{ui.labels.selfReported}</span>
+                )}
+                <div class="entry-summary">{entry.text.summary}</div>
+              </div>
+              <div class="ledger-links">
+                {entry.resolvedEvidence.map((ev) => (
+                  <a href={ev} target="_blank" rel="noopener noreferrer">
+                    {ui.labels.certificate}
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PROJECTS -->
+    <section id="projects" class="man-section" data-line="118" aria-labelledby="h-projects">
+      <div class="gutter-col" aria-hidden="true">118</div>
+      <div class="section-body">
+        <h2 id="h-projects" class="section-heading" data-vt="heading-projects">{ui.sections.projects}</h2>
+
+        <h3 class="subgroup-title">{ui.labels.featuredProjects}</h3>
+        <div class="entry-list">
+          {vm.projectsFeatured.map((entry) => (
+            <article class="entry-item">
+              <div class="entry-header">
+                <h4 class="entry-title">
+                  {entry.text.title}
+                  {entry.text.highlight && (
+                    <>
+                      {' '}
+                      <span class="badge badge-highlight">{entry.text.highlight}</span>
+                      {entry.highlightStatus === 'self-reported' && (
+                        <>
+                          {' '}
+                          <span class="badge">{ui.labels.selfReported}</span>
+                        </>
+                      )}
+                    </>
+                  )}
+                </h4>
+                <span class="entry-meta">{formatEntryDate(entry, lang)}</span>
+              </div>
+              <p class="entry-org">{entry.org}{entry.location ? ` · ${entry.location}` : ''}</p>
+              <p class="entry-summary">{entry.text.summary}</p>
+              {entry.text.bullets && (
+                <ul class="entry-bullets">
+                  {entry.text.bullets.map((b) => {
+                    const item = renderBulletText(b);
+                    return (
+                      <li>
+                        {item.text}{' '}
+                        {item.selfReported && <span class="badge">{ui.labels.selfReported}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <div class="tag-row">
+                {entry.tags?.map((t) => (
+                  <span class="tech-tag">{t}</span>
+                ))}
+                {entry.resolvedEvidence.map((ev) => (
+                  <a class="tech-tag" href={ev} target="_blank" rel="noopener noreferrer">
+                    {ui.labels.certificate}
+                  </a>
+                ))}
+                {entry.links?.map((lnk) => (
+                  <a class="tech-tag" href={lnk.url} target="_blank" rel="noopener noreferrer">
+                    {lnk.label}
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <h3 class="subgroup-title">{ui.labels.communityProjects}</h3>
+        <div class="entry-list">
+          {vm.projectsCommunity.map((entry) => (
+            <article class="entry-item">
+              <div class="entry-header">
+                <h4 class="entry-title">
+                  {entry.text.title}{' '}
+                  {entry.status === 'self-reported' && (
+                    <span class="badge">{ui.labels.selfReported}</span>
+                  )}
+                </h4>
+                <span class="entry-meta">{formatEntryDate(entry, lang)}</span>
+              </div>
+              <p class="entry-summary">{entry.text.summary}</p>
+              {entry.text.bullets && (
+                <ul class="entry-bullets">
+                  {entry.text.bullets.map((b) => {
+                    const item = renderBulletText(b);
+                    return (
+                      <li>
+                        {item.text}{' '}
+                        {item.selfReported && <span class="badge">{ui.labels.selfReported}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </article>
+          ))}
+        </div>
+
+        <h3 class="subgroup-title">{ui.labels.alsoOnGithub}</h3>
+        <div class="repo-grid">
+          {vm.projectsRepos.map((repo) => (
+            <a
+              class="repo-card"
+              href={repo.links?.[0]?.url ?? identity.github}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>{repo.text.title}</span>
+              <span class="badge">{repo.tags?.[0] ?? ''}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. SKILLS -->
+    <section id="skills" class="man-section" data-line="172" aria-labelledby="h-skills">
+      <div class="gutter-col" aria-hidden="true">172</div>
+      <div class="section-body">
+        <h2 id="h-skills" class="section-heading" data-vt="heading-skills">{ui.sections.skills}</h2>
+        <div class="skills-grid">
+          <div class="skill-group">
+            <h3 class="skill-group-title">{ui.labels.skillGroups.languages}</h3>
+            <div class="tag-row">
+              {identity.skills.languages.map((s) => <span class="tech-tag">{s}</span>)}
+            </div>
+          </div>
+          <div class="skill-group">
+            <h3 class="skill-group-title">{ui.labels.skillGroups.mobileAndBackend}</h3>
+            <div class="tag-row">
+              {identity.skills.mobileAndBackend.map((s) => <span class="tech-tag">{s}</span>)}
+            </div>
+          </div>
+          <div class="skill-group">
+            <h3 class="skill-group-title">{ui.labels.skillGroups.tools}</h3>
+            <div class="tag-row">
+              {identity.skills.tools.map((s) => <span class="tech-tag">{s}</span>)}
+            </div>
+          </div>
+          <div class="skill-group">
+            <h3 class="skill-group-title">{ui.labels.skillGroups.systems}</h3>
+            <div class="tag-row">
+              {identity.skills.systems.map((s) => <span class="tech-tag">{s}</span>)}
+            </div>
+          </div>
+          <div class="skill-group">
+            <h3 class="skill-group-title">{ui.labels.skillGroups.familiar}</h3>
+            <div class="tag-row">
+              {identity.skills.familiar.map((s) => <span class="tech-tag">{s}</span>)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. INTERESTS -->
+    <section id="interests" class="man-section" data-line="194" aria-labelledby="h-interests">
+      <div class="gutter-col" aria-hidden="true">194</div>
+      <div class="section-body">
+        <h2 id="h-interests" class="section-heading" data-vt="heading-interests">{ui.sections.interests}</h2>
+        <ul class="entry-bullets">
+          {identity.interests[lang].map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 10. SEE ALSO -->
+    <section id="see-also" class="man-section" data-line="204" aria-labelledby="h-see-also">
+      <div class="gutter-col" aria-hidden="true">204</div>
+      <div class="section-body">
+        <h2 id="h-see-also" class="section-heading" data-vt="heading-see-also">{ui.sections.seeAlso}</h2>
+        <div class="tag-row">
+          <a class="flag-link" href={identity.github} target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+          <a class="flag-link" href={identity.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn
+          </a>
+          <a class="flag-link" href={cvHref} download>
+            {ui.synopsis.cvLabel}
+          </a>
+        </div>
+        <details class="timeline-details">
+          <summary>{ui.labels.certificates} ({allCerts.length})</summary>
+          <ul class="entry-bullets">
+            {allCerts.map(([url, label]) => (
+              <li>
+                <a href={url} target="_blank" rel="noopener noreferrer">{url.replace('/certs/', '')}</a>
+                {' — '}{label}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- 11. AUTHOR -->
+    <section id="author" class="man-section" data-line="214" aria-labelledby="h-author">
+      <div class="gutter-col" aria-hidden="true">214</div>
+      <div class="section-body">
+        <h2 id="h-author" class="section-heading" data-vt="heading-author">{ui.sections.author}</h2>
+        <div class="contact-grid">
+          <div class="contact-row">
+            <strong>{identity.name}</strong>
+            <span lang="ar" dir="rtl">({identity.nameAr})</span>
+            <span>· {identity.location[lang]}</span>
+          </div>
+          <div class="contact-row">
+            <span>{ui.labels.emailLabel}:</span>
+            <a href={`mailto:${identity.email}`}>{identity.email}</a>
+            <button
+              type="button"
+              id="copy-email-btn"
+              class="inline-action-btn"
+              data-email={identity.email}
+              data-default-label={ui.labels.copyEmail}
+              data-copied-label={ui.labels.copied}
+            >
+              [ {ui.labels.copyEmail} ]
+            </button>
+          </div>
+          <div class="contact-row">
+            <span>{ui.labels.phoneLabel}:</span>
+            <span id="phone-slot">
+              <button
+                type="button"
+                id="reveal-phone-btn"
+                class="inline-action-btn"
+                data-phone-b64={identity.phoneB64}
+              >
+                [ {ui.labels.showPhone} ]
+              </button>
+            </span>
+          </div>
+          <div class="contact-row">
+            <span>{ui.labels.languagesLabel}:</span>
+            <span>
+              {identity.languagesSpoken[lang].map((l) => `${l.name} (${l.level})`).join(' · ')}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="status-bar" role="contentinfo">
+  <span id="status-mode" class="status-mode" data-gui={ui.statusBar.guiMode} data-shell={ui.statusBar.shellMode}>
+    {ui.statusBar.guiMode}
+  </span>
+  <div class="status-right">
+    <span id="status-line" data-template={ui.statusBar.lineCol}>
+      {ui.statusBar.lineCol.replace('{line}', '1')}
+    </span>
+    <span class="status-hide-sm">{ui.statusBar.encoding}</span>
+    <span id="status-found" data-template={ui.statusBar.found}>
+      {ui.statusBar.found.replace('{count}', '0').replace('{total}', '8')}
+    </span>
+  </div>
+</footer>
+
+<script type="application/json" id="shell-data" set:html={shellPayload} />

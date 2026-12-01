@@ -1,0 +1,60 @@
+---
+import { getUi } from '../lib/data';
+const ui = getUi('en');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{ui.rootRedirect.title}</title>
+    <link rel="canonical" href="https://mohamed-boukra.github.io/en/" />
+    <link rel="alternate" hreflang="en" href="https://mohamed-boukra.github.io/en/" />
+    <link rel="alternate" hreflang="fr" href="https://mohamed-boukra.github.io/fr/" />
+    <link rel="alternate" hreflang="x-default" href="https://mohamed-boukra.github.io/en/" />
+    <meta http-equiv="refresh" content="0;url=/en/" />
+    <style>
+      body {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        background: #F4F2EC;
+        color: #16181C;
+        display: grid;
+        place-items: center;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 24px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { background: #0B1018; color: #E7EAF0; }
+        a { color: #F2B33D; }
+      }
+      main { text-align: center; }
+      nav { display: flex; gap: 16px; justify-content: center; margin-top: 12px; }
+      a { color: #0B6E55; font-weight: 600; }
+    </style>
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('lang');
+          var nav = (navigator.language || '').toLowerCase();
+          var target = saved === 'fr' || saved === 'en' ? saved : (nav.startsWith('fr') ? 'fr' : 'en');
+          var hash = window.location.hash || '';
+          window.location.replace('/' + target + '/' + hash);
+        } catch (e) {
+          window.location.replace('/en/');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>mohamed(1) — Mohamed Boukra</h1>
+      <p>{ui.rootRedirect.choosing}</p>
+      <nav aria-label="Language selection">
+        <a href="/en/">{ui.rootRedirect.enLink}</a>
+        <a href="/fr/">{ui.rootRedirect.frLink}</a>
+      </nav>
+    </main>
+  </body>
+</html>

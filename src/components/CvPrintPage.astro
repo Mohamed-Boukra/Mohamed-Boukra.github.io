@@ -1,0 +1,159 @@
+---
+import { getIdentity, getResolvedEntries, getUi, type Locale } from '../lib/data';
+import { formatDateRange } from '../lib/format';
+import { sortReverseChrono } from '../lib/career';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const identity = getIdentity();
+const ui = getUi(lang);
+const entries = getResolvedEntries(lang).filter((e) => e.cv && e.status !== 'needs-details');
+const education = entries.filter((e) => e.kind === 'education').sort(sortReverseChrono);
+const experience = entries.filter((e) => e.kind === 'experience').sort(sortReverseChrono);
+const competitions = entries.filter((e) => e.kind === 'competition').sort(sortReverseChrono);
+const projects = entries.filter((e) => e.kind === 'project');
+const phone = Buffer.from(identity.phoneB64, 'base64').toString('utf8');
+const daggerNote = lang === 'fr' ? "déclaré par l'auteur" : 'stated by the author';
+const today = new Date().toISOString().slice(0, 10);
+const footerGen =
+  lang === 'fr'
+    ? `Généré depuis ${identity.siteUrl} le ${today}`
+    : `Generated from ${identity.siteUrl} on ${today}`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{identity.name} — CV ({lang.toUpperCase()})</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      @page { size: A4; margin: 13mm 14mm; }
+      body {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 9.5pt;
+        line-height: 1.38;
+        color: #16181c;
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 16px;
+      }
+      header { text-align: center; margin-bottom: 10px; }
+      h1 { font-size: 16pt; margin: 0 0 3px 0; }
+      .meta { font-family: ui-monospace, Consolas, monospace; font-size: 8pt; color: #444; }
+      h2 {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 9pt;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        border-bottom: 1px solid #222;
+        margin: 10px 0 5px 0;
+        padding-bottom: 2px;
+      }
+      .item { margin-bottom: 6px; page-break-inside: avoid; }
+      .row { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+      .date { font-family: ui-monospace, Consolas, monospace; font-size: 8pt; font-weight: 400; }
+      .org { font-style: italic; font-size: 8.8pt; color: #333; }
+      ul { margin: 2px 0 0 0; padding-left: 16px; }
+      li { margin-bottom: 1px; }
+      footer {
+        margin-top: 10px;
+        border-top: 1px solid #999;
+        padding-top: 4px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 7.5pt;
+        display: flex;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>{identity.name}</h1>
+      <div class="meta">
+        {identity.location[lang]} | {identity.email} | {phone}
+      </div>
+      <div class="meta">
+        {identity.github} | {identity.linkedin} | {identity.siteUrl}
+      </div>
+    </header>
+
+    <p>{ui.description[0]} {ui.description[1]}</p>
+
+    <h2>{ui.sections.education}</h2>
+    {education.map((e) => (
+      <div class="item">
+        <div class="row">
+          <span>{e.text.title}</span>
+          <span class="date">{formatDateRange(e.start, e.end, lang)}</span>
+        </div>
+        <div class="org">{e.org}</div>
+        <div>{e.text.summary}</div>
+      </div>
+    ))}
+
+    <h2>{ui.sections.experience}</h2>
+    {experience.map((e) => (
+      <div class="item">
+        <div class="row">
+          <span>{e.text.title}{e.status === 'self-reported' ? '†' : ''}</span>
+          <span class="date">{formatDateRange(e.start, e.end, lang)}</span>
+        </div>
+        <div class="org">{e.org}</div>
+        <div>{e.text.summary}</div>
+        {e.text.bullets && (
+          <ul>
+            {e.text.bullets.map((b) =>
+              typeof b === 'string' ? (
+                <li>{b}</li>
+              ) : (
+                <li>{b.text}{b.status === 'self-reported' ? '†' : ''}</li>
+              )
+            )}
+          </ul>
+        )}
+      </div>
+    ))}
+
+    <h2>{ui.sections.competitions}</h2>
+    <ul>
+      {competitions.map((c) => (
+        <li>
+          <strong>{c.text.title}</strong> [{c.role ? ui.roles[c.role] : ''}]{c.status === 'self-reported' ? '†' : ''} ({formatDateRange(c.start, c.end, lang) || '—'})
+        </li>
+      ))}
+    </ul>
+
+    <h2>{ui.sections.projects}</h2>
+    {projects.map((p) => (
+      <div class="item">
+        <div class="row">
+          <span>{p.text.title}{p.text.highlight ? ` — ${p.text.highlight}` : ''}{p.highlightStatus === 'self-reported' ? '†' : ''}</span>
+          <span class="date">{formatDateRange(p.start, p.end, lang)}</span>
+        </div>
+        <div>{p.text.summary}</div>
+      </div>
+    ))}
+
+    <h2>{ui.sections.skills}</h2>
+    <div>
+      <strong>{ui.labels.skillGroups.languages}:</strong> {identity.skills.languages.join(', ')}<br />
+      <strong>{ui.labels.skillGroups.mobileAndBackend}:</strong> {identity.skills.mobileAndBackend.join(', ')}<br />
+      <strong>{ui.labels.skillGroups.tools}:</strong> {identity.skills.tools.join(', ')}<br />
+      <strong>{ui.labels.skillGroups.systems}:</strong> {identity.skills.systems.join(', ')}<br />
+      <strong>{ui.labels.skillGroups.familiar}:</strong> {identity.skills.familiar.join(', ')}
+    </div>
+
+    <h2>{ui.labels.languagesLabel}</h2>
+    <div>{identity.languagesSpoken[lang].map((l) => `${l.name} (${l.level})`).join(' · ')}</div>
+
+    <footer>
+      <span>† {daggerNote}</span>
+      <span>{footerGen}</span>
+    </footer>
+  </body>
+</html>

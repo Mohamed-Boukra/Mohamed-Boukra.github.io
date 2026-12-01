@@ -1,0 +1,49 @@
+{
+  "name": "Mohamed Boukra",
+  "nameAr": "محمد بوكرع",
+  "handle": "mohamed",
+  "location": {
+    "en": "Algiers (Bordj El Bahri), Algeria",
+    "fr": "Alger (Bordj El Bahri), Algérie"
+  },
+  "email": "mohamed.boukra@ensia.edu.dz",
+  "phoneB64": "KzIxMyA3ODAgMzggMjggOTY=",
+  "phoneLocalB64": "MDc4MDM4Mjg5Ng==",
+  "github": "https://github.com/Mohamed-Boukra",
+  "linkedin": "https://www.linkedin.com/in/mohamed-boukra-03946a361/",
+  "siteUrl": "https://mohamed-boukra.github.io",
+  "olympiadStart": "2023-02",
+  "languagesSpoken": {
+    "en": [
+      { "name": "Arabic", "level": "Native" },
+      { "name": "English", "level": "Proficient" },
+      { "name": "French", "level": "Proficient" }
+    ],
+    "fr": [
+      { "name": "Arabe", "level": "Langue maternelle" },
+      { "name": "Anglais", "level": "Courant" },
+      { "name": "Français", "level": "Courant" }
+    ]
+  },
+  "skills": {
+    "languages": ["C++", "Python", "Dart", "JavaScript", "HTML", "CSS", "Kotlin (Android native, via NotiBac)"],
+    "mobileAndBackend": ["Flutter", "Firebase", "FastAPI"],
+    "tools": ["Git", "Linux (CLI)", "LaTeX", "Qt", "Tailwind CSS"],
+    "systems": ["RISC-V"],
+    "familiar": ["Docker"]
+  },
+  "interests": {
+    "en": [
+      "Competitive chess",
+      "Philosophy, especially logic and reasoning",
+      "Hiking",
+      "AI and mathematical puzzles"
+    ],
+    "fr": [
+      "Échecs en compétition",
+      "Philosophie, en particulier la logique et le raisonnement",
+      "Randonnée",
+      "IA et énigmes mathématiques"
+    ]
+  }
+}
