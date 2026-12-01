@@ -15,7 +15,7 @@ interface Props {
 }
 
 const { lang, title, description, canonicalPath, jsonLd } = Astro.props;
-const site = Astro.site?.toString().replace(/\/$/, '') ?? 'https://mohamed-boukra.github.io';
+const site = Astro.site?.toString().replace(/\/$/, '') ?? 'https://mohamedboukra.cv';
 const canonicalUrl = `${site}${canonicalPath}`;
 const enUrl = `${site}/en/`;
 const frUrl = `${site}/fr/`;

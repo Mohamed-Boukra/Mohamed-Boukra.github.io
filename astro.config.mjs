@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   output: 'static',
-  site: 'https://mohamed-boukra.github.io',
+  site: 'https://mohamedboukra.cv',
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'fr'],

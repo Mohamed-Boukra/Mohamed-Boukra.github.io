@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mohamed-boukra.github.io/sitemap.xml
+Sitemap: https://mohamedboukra.cv/sitemap.xml

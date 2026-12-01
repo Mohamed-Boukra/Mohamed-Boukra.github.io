@@ -45,7 +45,7 @@ The site is pure static HTML/CSS/JS (`output: 'static'`) with no host-specific A
 ### GitHub Pages (Primary)
 
 1. Push to `main`.
-2. `.github/workflows/ci.yml` validates data, compiles `cv/cv.en.tex` and `cv/cv.fr.tex` using `xu-cheng/latex-action@v3`, runs lint + Vitest + Astro build, and deploys `dist/` to GitHub Pages (`https://mohamed-boukra.github.io/`).
+2. `.github/workflows/ci.yml` validates data, compiles `cv/cv.en.tex` and `cv/cv.fr.tex` using `xu-cheng/latex-action@v3`, runs lint + Vitest + Astro build, and deploys `dist/` to GitHub Pages (`https://mohamedboukra.cv/`).
 3. In repository **Settings → Pages**, set **Source** to **GitHub Actions**.
 
 ### Vercel / Render / Netlify (Static Site)
