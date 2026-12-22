@@ -496,6 +496,7 @@ p:last-child {
 
 .portrait-hint {
   position: absolute;
+  z-index: 2;
   bottom: 0.75rem;
   right: 0.75rem;
   font-size: 0.75rem;

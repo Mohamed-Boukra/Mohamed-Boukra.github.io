@@ -20,26 +20,38 @@ function walk(dir: string): string[] {
 }
 
 const files = walk(distDir);
-const enHtml = path.join(distDir, 'en/index.html');
-const cssFiles = files.filter((f) => f.endsWith('.css') && !f.includes('shell'));
+const enHtmlPath = path.join(distDir, 'en/index.html');
+const enHtmlContent = fs.readFileSync(enHtmlPath, 'utf8');
+const cssFiles = files.filter((f) => f.endsWith('.css'));
 const jsFiles = files.filter((f) => f.endsWith('.js'));
 
-const htmlGz = gzipSize(enHtml);
+const htmlGz = gzipSize(enHtmlPath);
 const cssGz = cssFiles.reduce((acc, f) => acc + gzipSize(f), 0);
 
-// Shell chunk is the largest lazy-loaded runtime chunk (excluding fonts)
-const jsEntries = jsFiles.map((f) => ({
-  name: path.relative(distDir, f),
-  gz: gzipSize(f),
-}));
+// Only count JS files directly referenced in initial HTML (script src / modulepreload)
+const initialJsNames = new Set<string>();
+for (const match of enHtmlContent.matchAll(/(?:src|href)="(\/_astro\/[^"]+\.js)"/g)) {
+  if (match[1]) initialJsNames.add(match[1].replace(/^\//, ''));
+}
 
-const totalInitialGz = htmlGz + cssGz + jsEntries.filter((j) => !j.name.includes('runtime')).reduce((a, b) => a + b.gz, 0);
+const jsEntries = jsFiles.map((f) => {
+  const rel = path.relative(distDir, f).replace(/\\/g, '/');
+  return {
+    name: rel,
+    gz: gzipSize(f),
+    isInitial: initialJsNames.has(rel),
+  };
+});
+
+const initialJsGz = jsEntries.filter((j) => j.isInitial).reduce((a, b) => a + b.gz, 0);
+const totalInitialGz = htmlGz + cssGz + initialJsGz;
 const shellChunkGz = jsEntries.filter((j) => j.name.includes('runtime')).reduce((a, b) => a + b.gz, 0);
 
 console.log(`Initial HTML (en): ${(htmlGz / 1024).toFixed(2)} KB gz`);
 console.log(`Initial CSS: ${(cssGz / 1024).toFixed(2)} KB gz`);
+console.log(`Initial JS: ${(initialJsGz / 1024).toFixed(2)} KB gz`);
 for (const j of jsEntries) {
-  console.log(`JS ${j.name}: ${(j.gz / 1024).toFixed(2)} KB gz`);
+  console.log(`  ${j.isInitial ? '[initial]' : '[lazy]   '} ${j.name}: ${(j.gz / 1024).toFixed(2)} KB gz`);
 }
 console.log(`Total initial (HTML + CSS + initial JS): ${(totalInitialGz / 1024).toFixed(2)} KB gz (budget <= 120 KB)`);
 console.log(`Shell chunk: ${(shellChunkGz / 1024).toFixed(2)} KB gz (budget <= 60 KB)`);

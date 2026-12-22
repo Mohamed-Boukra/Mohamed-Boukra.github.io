@@ -19,56 +19,44 @@ test.describe('No-JS rendering', () => {
   });
 });
 
-test.describe('Interactive GUI, Shell, i18n, Theme, CV, and Accessibility', () => {
-  test('EN/FR toggle preserves hash and shell mode', async ({ page }) => {
-    await page.goto('/en/#/projects');
-    await page.keyboard.press('~');
-    await expect(page.locator('#cli-drawer')).toBeVisible();
-
-    await page.click('#lang-toggle');
-    await page.waitForURL('**/fr/#/projects');
+test.describe('Interactive Portfolio, Terminal, i18n, Theme, CV, and Accessibility', () => {
+  test('EN/FR toggle preserves hash', async ({ page }) => {
+    await page.goto('/en/#projects');
+    await page.click('[data-lang-switch]');
+    await page.waitForURL('**/fr/#projects');
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-    await expect(page.locator('#cli-drawer')).toBeVisible();
   });
 
-  test('~ opens shell, ls runs, Tab completes, solve 1 -> hint -> answer 45 succeeds', async ({ page }) => {
+  test('~ opens terminal, ls runs, Tab completes, projects runs', async ({ page }) => {
     await page.goto('/en/');
     await page.keyboard.press('~');
-    const input = page.locator('#cli-input');
+    const input = page.locator('#terminal-input');
     await expect(input).toBeVisible();
 
     await input.fill('ls');
     await input.press('Enter');
-    await expect(page.locator('.cli-log')).toContainText('about.md');
+    await expect(page.locator('#terminal-log')).toContainText('about.md');
 
     await input.fill('comp');
     await input.press('Tab');
     await expect(input).toHaveValue('competitions');
 
-    await input.fill('solve 1');
+    await input.fill('projects --tech Flutter');
     await input.press('Enter');
-    await expect(page.locator('.cli-log')).toContainText('Puzzle #1');
-
-    await input.fill('hint');
-    await input.press('Enter');
-    await expect(page.locator('.cli-log')).toContainText('Hint 1/3');
-
-    await input.fill('answer 45');
-    await input.press('Enter');
-    await expect(page.locator('.cli-log')).toContainText('Correct!');
+    await expect(page.locator('#terminal-log')).toContainText('NotiBac');
   });
 
-  test('GUI/CLI toggle and theme persist across reload', async ({ page }) => {
+  test('terminal toggle and theme persist across reload', async ({ page }) => {
     await page.goto('/en/');
-    await page.click('#mode-toggle');
-    await expect(page.locator('#cli-drawer')).toBeVisible();
-    await page.click('#mode-toggle');
-    await expect(page.locator('#cli-drawer')).toBeHidden();
+    await page.click('#terminal-toggle');
+    await expect(page.locator('#terminal-drawer')).toBeVisible();
+    await page.click('#terminal-close');
+    await expect(page.locator('#terminal-drawer')).toBeHidden();
 
     await page.click('#theme-toggle');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 
   test('CV links return valid PDFs', async ({ request }) => {
@@ -83,6 +71,7 @@ test.describe('Interactive GUI, Shell, i18n, Theme, CV, and Accessibility', () =
   test('passes axe accessibility audit on /en/ and /fr/ with zero serious/critical violations', async ({ page }) => {
     for (const lang of ['en', 'fr']) {
       await page.goto(`/${lang}/`);
+      await page.waitForTimeout(900);
       const results = await new AxeBuilder({ page }).analyze();
       const serious = results.violations.filter(
         (v) => v.impact === 'serious' || v.impact === 'critical'
@@ -91,7 +80,7 @@ test.describe('Interactive GUI, Shell, i18n, Theme, CV, and Accessibility', () =
     }
   });
 
-  test('captures 390px and 1440px screenshots in paper and ink themes', async ({ page }) => {
+  test('captures 390px and 1440px screenshots in light and dark themes', async ({ page }) => {
     const outDir = path.resolve(process.cwd(), 'docs/screenshots');
     fs.mkdirSync(outDir, { recursive: true });
 
@@ -101,14 +90,14 @@ test.describe('Interactive GUI, Shell, i18n, Theme, CV, and Accessibility', () =
     ]) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/en/');
-      await page.waitForTimeout(200);
-      await page.screenshot({ path: path.join(outDir, `${vp.name}-paper.png`) });
+      await page.waitForTimeout(2200);
+      await page.screenshot({ path: path.join(outDir, `${vp.name}-light.png`) });
 
       await page.click('#theme-toggle');
-      await page.waitForTimeout(100);
-      await page.screenshot({ path: path.join(outDir, `${vp.name}-ink.png`) });
+      await page.waitForTimeout(150);
+      await page.screenshot({ path: path.join(outDir, `${vp.name}-dark.png`) });
 
-      // Reset to paper
+      // Reset to light
       await page.click('#theme-toggle');
     }
   });

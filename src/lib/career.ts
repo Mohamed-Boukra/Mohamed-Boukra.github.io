@@ -35,8 +35,8 @@ export function buildCareerGitLog(entries: ResolvedEntry[], lang: Locale): strin
   for (const e of career) {
     const hash = shortHash(e.id);
     const date = e.start ?? '----';
-    let graph = '*   ';
-    let branch = '';
+    let graph: string;
+    let branch: string;
     if (e.kind === 'education') {
       graph = '*   ';
       branch = '(main) ';

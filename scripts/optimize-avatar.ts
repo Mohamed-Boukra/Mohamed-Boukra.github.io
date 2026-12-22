@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { Accessor, NodeIO } from '@gltf-transform/core';
+import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { simplify, normals, meshopt, prune, quantize } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
@@ -16,8 +16,8 @@ async function main() {
       'meshopt.encoder': MeshoptEncoder,
     });
 
-  const inputPath = 'public/models/avatar.glb';
-  const outputPath = 'public/models/avatar.opt.glb';
+  const inputPath = 'public/models/avatar.tmp.glb';
+  const outputPath = 'public/models/avatar.glb';
   const doc = await io.read(inputPath);
   const buffer = doc.getRoot().listBuffers()[0]!;
 
@@ -50,7 +50,7 @@ async function main() {
         const vi = oldIndices ? oldIndices.getScalar(i) : i;
         posAcc.getElement(vi, p);
         uvAcc.getElement(vi, u);
-        const key = `${Math.round(p[0]! * 2000)},${Math.round(p[1]! * 2000)},${Math.round(p[2]! * 2000)},${Math.round(u[0]! * 1024)},${Math.round(u[1]! * 1024)}`;
+        const key = `${Math.round(p[0]! * 4000)},${Math.round(p[1]! * 4000)},${Math.round(p[2]! * 4000)},${Math.round(u[0]! * 4096)},${Math.round(u[1]! * 4096)}`;
         let idx = map.get(key);
         if (idx === undefined) {
           idx = newPos.length / 3;
@@ -63,17 +63,17 @@ async function main() {
 
       const posOut = doc
         .createAccessor()
-        .setType(Accessor.Type.VEC3)
+        .setType('VEC3')
         .setArray(new Float32Array(newPos))
         .setBuffer(buffer);
       const uvOut = doc
         .createAccessor()
-        .setType(Accessor.Type.VEC2)
+        .setType('VEC2')
         .setArray(new Float32Array(newUv))
         .setBuffer(buffer);
       const idxOut = doc
         .createAccessor()
-        .setType(Accessor.Type.SCALAR)
+        .setType('SCALAR')
         .setArray(new Uint32Array(newIdx))
         .setBuffer(buffer);
 
@@ -88,9 +88,9 @@ async function main() {
     prune(),
     simplify({
       simplifier: MeshoptSimplifier,
-      ratio: 0.03,
-      error: 0.02,
-      lockBorder: false,
+      ratio: 0.12,
+      error: 0.005,
+      lockBorder: true,
     }),
     normals({ overwrite: true }),
     prune(),
@@ -99,9 +99,8 @@ async function main() {
   );
 
   await io.write(outputPath, doc);
-  fs.renameSync(outputPath, inputPath);
-  const stat = fs.statSync(inputPath);
-  console.log(`Optimized ${inputPath}: ${(stat.size / (1024 * 1024)).toFixed(2)} MB (${stat.size} bytes)`);
+  const stat = fs.statSync(outputPath);
+  console.log(`Optimized ${outputPath}: ${(stat.size / (1024 * 1024)).toFixed(2)} MB (${stat.size} bytes)`);
 }
 
 main().catch((err) => {
