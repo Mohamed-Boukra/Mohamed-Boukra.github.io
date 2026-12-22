@@ -62,7 +62,7 @@ function generateForLang(lang: Locale): string {
 
   const phone = decodeB64(identity.phoneB64);
   const babel = lang === 'fr' ? '\\usepackage[french]{babel}' : '\\usepackage[english]{babel}';
-  const summary = `${ui.description[0]} ${ui.description[1]}`;
+  const summary = `${ui.about.paragraphs[0]} ${ui.about.paragraphs[1]}`;
 
   const compLines = [
     '\\begin{itemize}',
@@ -79,22 +79,24 @@ function generateForLang(lang: Locale): string {
   const g = ui.labels.skillGroups;
   const skillsLines = [
     `\\noindent\\textbf{${texEscape(g.languages)}:} ${texEscape(s.languages.join(', '))}\\\\`,
-    `\\textbf{${texEscape(g.mobileAndBackend)}:} ${texEscape(s.mobileAndBackend.join(', '))}\\\\`,
+    `\\textbf{${texEscape(g.aiAndBackend)}:} ${texEscape(s.mobileAndBackend.join(', '))}\\\\`,
     `\\textbf{${texEscape(g.tools)}:} ${texEscape(s.tools.join(', '))}\\\\`,
-    `\\textbf{${texEscape(g.systems)}:} ${texEscape(s.systems.join(', '))}\\\\`,
-    `\\textbf{${texEscape(g.familiar)}:} ${texEscape(s.familiar.join(', '))}`,
+    `\\textbf{Systems:} ${texEscape(s.systems.join(', '))}\\\\`,
+    `\\textbf{Familiar:} ${texEscape(s.familiar.join(', '))}`,
   ].join('\n');
 
   const langsLine = identity.languagesSpoken[lang]
     .map((l) => `${texEscape(l.name)} (${texEscape(l.level)})`)
     .join(' · ');
 
-  const daggerNote = lang === 'fr' ? 'déclaré par l\'auteur' : 'stated by the author';
+  const daggerNote = lang === 'fr' ? "déclaré par l'auteur" : 'stated by the author';
   const today = new Date().toISOString().slice(0, 10);
   const footerGen =
     lang === 'fr'
       ? `Généré depuis ${identity.siteUrl} le ${today}`
       : `Generated from ${identity.siteUrl} on ${today}`;
+
+  const expTitle = lang === 'fr' ? 'Expérience' : 'Experience';
 
   return template
     .replace('%%BABEL%%', babel)
@@ -108,7 +110,7 @@ function generateForLang(lang: Locale): string {
     .replace('%%SUMMARY%%', texEscape(summary))
     .replace('%%SEC_EDUCATION%%', texEscape(ui.sections.education))
     .replace('%%EDUCATION_ITEMS%%', education.map((e) => renderEntryLatex(e, lang)).join('\n'))
-    .replace('%%SEC_EXPERIENCE%%', texEscape(ui.sections.experience))
+    .replace('%%SEC_EXPERIENCE%%', texEscape(expTitle))
     .replace('%%EXPERIENCE_ITEMS%%', experience.map((e) => renderEntryLatex(e, lang)).join('\n'))
     .replace('%%SEC_COMPETITIONS%%', texEscape(ui.sections.competitions))
     .replace('%%COMPETITIONS_ITEMS%%', compLines)
@@ -116,7 +118,7 @@ function generateForLang(lang: Locale): string {
     .replace('%%PROJECTS_ITEMS%%', projects.map((e) => renderEntryLatex(e, lang)).join('\n'))
     .replace('%%SEC_SKILLS%%', texEscape(ui.sections.skills))
     .replace('%%SKILLS_ITEMS%%', skillsLines)
-    .replace('%%SEC_LANGUAGES%%', texEscape(ui.labels.languagesLabel))
+    .replace('%%SEC_LANGUAGES%%', texEscape(ui.about.languagesLabel))
     .replace('%%LANGUAGES_LINE%%', langsLine)
     .replace('%%DAGGER_NOTE%%', texEscape(daggerNote))
     .replace('%%FOOTER_GENERATED%%', texEscape(footerGen));

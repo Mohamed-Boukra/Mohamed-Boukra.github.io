@@ -4,13 +4,17 @@
 %%BABEL%%
 \usepackage[a4paper,margin=1.5cm]{geometry}
 \usepackage{enumitem}
+\usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{parskip}
 
+\definecolor{brandink}{HTML}{141833}
+\definecolor{brandprimary}{HTML}{4D45E2}
+
 \hypersetup{
   colorlinks=true,
-  urlcolor=black,
-  linkcolor=black
+  urlcolor=brandprimary,
+  linkcolor=brandprimary
 }
 
 \pagestyle{empty}
@@ -18,14 +22,14 @@
 
 \newcommand{\cvsection}[1]{%
   \vspace{6pt}
-  {\noindent\ttfamily\bfseries\MakeUppercase{#1}}
-  \vspace{2pt}\hrule\vspace{4pt}
+  {\noindent\color{brandprimary}\sffamily\bfseries\MakeUppercase{#1}}
+  \vspace{2pt}{\color{brandprimary}\hrule}\vspace{4pt}
 }
 
 \begin{document}
 
 \begin{center}
-  {\LARGE\bfseries %%NAME%%}\\[3pt]
+  {\LARGE\bfseries\color{brandink} %%NAME%%}\\[3pt]
   {\small\ttfamily %%LOCATION%% \quad|\quad \href{mailto:%%EMAIL%%}{%%EMAIL%%} \quad|\quad %%PHONE%%}\\[2pt]
   {\small\ttfamily \href{%%GITHUB%%}{GitHub} \quad|\quad \href{%%LINKEDIN%%}{LinkedIn} \quad|\quad \href{%%SITE_URL%%}{%%SITE_URL%%}}
 \end{center}
