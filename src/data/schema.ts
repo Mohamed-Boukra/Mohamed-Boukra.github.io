@@ -85,27 +85,6 @@ export type EntryText = z.infer<typeof EntryTextSchema>;
 export const EntriesFileSchema = z.array(EntrySchema);
 export const EntryTextsMapSchema = z.record(z.string(), EntryTextSchema);
 
-export const PuzzleLocaleSchema = z.object({
-  title: z.string().min(1),
-  statement: z.string().min(1),
-  statementKatex: z.string().min(1),
-  hints: z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]),
-  solution: z.string().min(1),
-  solutionKatex: z.string().min(1),
-  coachNote: z.string().min(1),
-});
-
-export const PuzzleSchema = z.object({
-  id: z.number().int().positive(),
-  source: z.literal('classic'),
-  answer: z.string().min(1),
-  en: PuzzleLocaleSchema,
-  fr: PuzzleLocaleSchema,
-});
-
-export type Puzzle = z.infer<typeof PuzzleSchema>;
-export const PuzzlesFileSchema = z.array(PuzzleSchema);
-
 export const IdentitySchema = z.object({
   name: z.string().min(1),
   nameAr: z.string().min(1),

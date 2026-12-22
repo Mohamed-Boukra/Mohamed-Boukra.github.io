@@ -1,0 +1,593 @@
+---
+import Header from './Header.astro';
+import {
+  formatEntryDate,
+  getProjectTeamSize,
+  type PortfolioViewModel,
+} from '../lib/viewModel';
+import type { Bullet } from '../data/schema';
+
+interface Props {
+  vm: PortfolioViewModel;
+}
+
+const { vm } = Astro.props;
+const { lang, ui, identity, stats } = vm;
+
+const renderBulletText = (b: Bullet) => (typeof b === 'string' ? b : b.text);
+const isBulletSelfReported = (b: Bullet) => typeof b !== 'string' && b.status === 'self-reported';
+
+const shellPayload = JSON.stringify({
+  lang,
+  identity: {
+    name: identity.name,
+    nameAr: identity.nameAr,
+    handle: identity.handle,
+    location: identity.location[lang],
+    email: identity.email,
+    phoneB64: identity.phoneB64,
+    phoneLocalB64: identity.phoneLocalB64,
+    github: identity.github,
+    linkedin: identity.linkedin,
+    siteUrl: identity.siteUrl,
+    languagesSpoken: identity.languagesSpoken[lang],
+    skills: identity.skills,
+    interests: identity.interests[lang],
+  },
+  stats,
+  ui: {
+    terminal: ui.terminal,
+    labels: ui.labels,
+    roles: ui.roles,
+    about: ui.about,
+  },
+  entries: [
+    ...vm.education,
+    ...vm.experience,
+    ...vm.competitions,
+    ...vm.projectsFeatured,
+    ...vm.projectsCommunity,
+    ...vm.projectsRepos,
+  ],
+  careerGitLog: vm.careerGitLog,
+});
+---
+
+<a class="skip-link" href="#main-content">{ui.meta.skipToContent}</a>
+
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+<Header lang={lang} ui={ui} />
+
+<main id="main-content">
+  <!-- 1. HERO -->
+  <section class="hero" id="hero" data-bg-mode="flow">
+    <div class="container grid-12 hero-grid">
+      <div class="col-7 hero-copy">
+        <h1 class="hero-title" data-hero-title>
+          <span class="line">Mohamed</span>
+          <span class="line">Boukra</span>
+        </h1>
+        <p class="hero-ar" lang="ar" dir="rtl" data-hero-ar>{identity.nameAr}</p>
+        <p class="hero-intro" data-hero-intro>{ui.hero.intro}</p>
+        <div class="hero-actions" data-hero-actions>
+          <a class="btn-primary" href="#projects">{ui.hero.ctaWork}</a>
+          <a
+            class="btn-secondary"
+            href={`/Mohamed_Boukra_CV_${lang}.pdf`}
+            target="_blank"
+            rel="noopener"
+          >
+            {ui.hero.ctaCv}
+          </a>
+        </div>
+      </div>
+
+      <div class="col-5">
+        <div class="portrait-frame" id="portrait-stage" data-portrait-stage>
+          <img
+            class="portrait-fallback"
+            id="portrait-fallback"
+            src="/images/portrait-front.jpg"
+            alt={ui.hero.portraitAlt}
+            width="640"
+            height="800"
+            loading="eager"
+          />
+          <span class="portrait-hint" id="portrait-hint" hidden>{ui.hero.portraitDragHint}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ABOUT -->
+  <section class="section" id="about" data-bg-mode="flow">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>{ui.sections.about}</h2>
+      </div>
+      <div class="grid-12">
+        <div class="col-7" data-reveal>
+          {ui.about.paragraphs.map((p) => (
+            <p>{p}</p>
+          ))}
+          <div class="spoken-langs" aria-label={ui.about.languagesLabel}>
+            {identity.languagesSpoken[lang].map((l) => (
+              <div class="spoken-lang-item">
+                <span class="spoken-lang-name">{l.name}</span>
+                <span class="spoken-lang-level">{l.level}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="col-5" data-reveal>
+          <div class="stats-grid">
+            <div>
+              <div class="stat-value">{stats.certsCount}</div>
+              <div class="stat-label">{ui.about.stats.certs}</div>
+            </div>
+            <div>
+              <div class="stat-value">{stats.rolesCount}</div>
+              <div class="stat-label">{ui.about.stats.roles}</div>
+            </div>
+            <div>
+              <div class="stat-value">{stats.yearsActive}+</div>
+              <div class="stat-label">{ui.about.stats.years}</div>
+            </div>
+            <div>
+              <div class="stat-value">{stats.editionsServed}</div>
+              <div class="stat-label">{ui.about.stats.editions}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. JOURNEY -->
+  <section class="section" id="journey" data-bg-mode="path">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>{ui.sections.journey}</h2>
+        <p class="section-lead">{ui.journey.lead}</p>
+      </div>
+
+      <div class="journey-layout">
+        <div class="journey-track" aria-hidden="true">
+          <svg class="journey-svg" id="journey-svg" viewBox="0 0 56 400" preserveAspectRatio="none">
+            <path class="journey-path-bg" d="M 20 8 L 20 392" />
+            <path class="journey-path-bg" d="M 38 8 C 38 110, 20 150, 20 210" />
+            <path class="journey-path-active" id="journey-path-main" d="M 20 8 L 20 392" />
+            <path class="journey-path-math" id="journey-path-branch" d="M 38 8 C 38 110, 20 150, 20 210" />
+          </svg>
+        </div>
+
+        <div class="journey-stages">
+          {vm.journeyStages.map((stage, idx) => (
+            <article class="journey-node" data-journey-node={stage.id} data-reveal>
+              <button
+                type="button"
+                class="journey-trigger"
+                aria-expanded="true"
+                aria-controls={`journey-panel-${stage.id}`}
+                data-journey-toggle
+              >
+                <span class="journey-stage-title">{stage.title}</span>
+                <span class="journey-period">{stage.period}</span>
+              </button>
+              <p class="journey-summary">{stage.summary}</p>
+              <div
+                class="journey-events"
+                id={`journey-panel-${stage.id}`}
+                data-journey-panel
+              >
+                {stage.entries.map((entry) => (
+                  <div class="journey-event-row">
+                    <div>
+                      <span class="journey-event-title">{entry.text.title}</span>
+                      {entry.status === 'self-reported' && (
+                        <span class="status-note"> ({ui.labels.selfReported})</span>
+                      )}
+                      {formatEntryDate(entry, lang) && (
+                        <span class="muted"> · {formatEntryDate(entry, lang)}</span>
+                      )}
+                    </div>
+                    {entry.resolvedEvidence.length > 0 && (
+                      <a
+                        class="cert-btn"
+                        href={entry.resolvedEvidence[0]}
+                        target="_blank"
+                        rel="noopener"
+                        data-cert-src={entry.resolvedEvidence[0]}
+                        data-cert-title={entry.text.title}
+                      >
+                        {ui.labels.viewCertificate}
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. COMPETITIONS & CERTIFICATES -->
+  <section class="section" id="competitions" data-bg-mode="path">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>{ui.sections.competitions}</h2>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label={ui.labels.filterByRole}>
+        <button type="button" class="filter-btn" data-role-filter="all" aria-pressed="true">
+          {ui.labels.allRoles}
+        </button>
+        {vm.competitionRoles.map((role) => (
+          <button type="button" class="filter-btn" data-role-filter={role} aria-pressed="false">
+            {ui.roles[role]}
+          </button>
+        ))}
+      </div>
+
+      {vm.competitionsByYear.map((group) => (
+        <div class="comp-year-group" data-comp-year-group>
+          <div class="comp-year-heading">{group.year}</div>
+          <ul class="comp-list">
+            {group.items.map((item) => (
+              <li class="comp-item" data-comp-role={item.role ?? ''}>
+                <div class="comp-main">
+                  <div class="comp-title">
+                    {item.text.title}
+                    {item.status === 'self-reported' && (
+                      <span class="status-note"> ({ui.labels.selfReported})</span>
+                    )}
+                  </div>
+                  <div class="comp-meta">
+                    {item.org}
+                    {item.text.summary ? ` — ${item.text.summary}` : ''}
+                  </div>
+                </div>
+                <div class="comp-actions">
+                  {item.role && <span class="role-tag">{ui.roles[item.role]}</span>}
+                  {item.resolvedEvidence.map((ev, idx) => (
+                    <a
+                      class="cert-btn"
+                      href={ev}
+                      target="_blank"
+                      rel="noopener"
+                      data-cert-src={ev}
+                      data-cert-title={`${item.text.title}${item.resolvedEvidence.length > 1 ? ` (${idx + 1})` : ''}`}
+                    >
+                      {ui.labels.certificate}
+                    </a>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 5. PROJECTS, COMMUNITY & REPOS -->
+  <section class="section" id="projects" data-bg-mode="network">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>{ui.sections.projects}</h2>
+      </div>
+
+      <h3 class="sub-block-title">{ui.labels.featuredProjects}</h3>
+      <div class="project-featured-list">
+        {vm.projectsFeatured.map((proj, index) => {
+          const teamSize = getProjectTeamSize(proj.id);
+          return (
+            <article
+              class={`project-row${index % 2 === 1 ? ' is-flipped' : ''}`}
+              id={`project-${proj.id}`}
+              data-reveal
+            >
+              <div class="project-row-head">
+                <h3>{proj.text.title}</h3>
+                {proj.text.highlight && (
+                  <span class="project-highlight">
+                    {proj.text.highlight}
+                    {proj.highlightStatus === 'self-reported' && (
+                      <span class="status-note"> ({ui.labels.selfReported})</span>
+                    )}
+                  </span>
+                )}
+                <div class="project-meta-line">
+                  {proj.org}
+                  {formatEntryDate(proj, lang) && ` · ${formatEntryDate(proj, lang)}`}
+                  {teamSize && (
+                    <span>
+                      {' '}
+                      · {teamSize === 1 ? ui.labels.solo : `${ui.labels.teamOf} ${teamSize}`}
+                    </span>
+                  )}
+                </div>
+                {proj.tags && proj.tags.length > 0 && (
+                  <div class="project-stack" aria-label={ui.labels.stack}>
+                    {proj.tags.map((tag) => (
+                      <span class="stack-item">{tag}</span>
+                    ))}
+                  </div>
+                )}
+                <div class="project-links">
+                  {proj.links?.map((link) => (
+                    <a href={link.url} target="_blank" rel="noopener">
+                      {link.label} ↗
+                    </a>
+                  ))}
+                  {proj.resolvedEvidence.map((ev) => (
+                    <a
+                      class="cert-btn"
+                      href={ev}
+                      target="_blank"
+                      rel="noopener"
+                      data-cert-src={ev}
+                      data-cert-title={proj.text.title}
+                    >
+                      {ui.labels.viewCertificate}
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              <div class="project-row-body">
+                <p>{proj.text.summary}</p>
+                {proj.text.bullets && proj.text.bullets.length > 0 && (
+                  <ul class="project-bullets">
+                    {proj.text.bullets.map((b) => (
+                      <li>
+                        {renderBulletText(b)}
+                        {isBulletSelfReported(b) && (
+                          <span class="status-note"> ({ui.labels.selfReported})</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="sub-block" data-reveal>
+        <h3 class="sub-block-title">{ui.labels.communityProjects}</h3>
+        <div class="community-list">
+          {vm.projectsCommunity.map((c) => (
+            <div class="community-row">
+              <div>
+                <strong>{c.text.title}</strong>
+                {c.status === 'self-reported' && (
+                  <span class="status-note"> ({ui.labels.selfReported})</span>
+                )}
+                <div class="muted">{c.text.summary}</div>
+              </div>
+              {c.text.bullets && c.text.bullets.length > 0 && (
+                <div class="muted">{renderBulletText(c.text.bullets[0]!)}</div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="sub-block" data-reveal>
+        <h3 class="sub-block-title">{ui.labels.alsoOnGithub}</h3>
+        <div class="repo-grid">
+          {vm.projectsRepos.map((repo) => (
+            <div class="repo-row">
+              <div>
+                <a href={repo.links?.[0]?.url} target="_blank" rel="noopener">
+                  {repo.text.title}
+                </a>
+                <span class="muted"> — {repo.text.summary}</span>
+              </div>
+              {repo.tags?.[0] && <span class="role-tag">{repo.tags[0]}</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. EDUCATION -->
+  <section class="section" id="education" data-bg-mode="lattice">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>{ui.sections.education}</h2>
+      </div>
+      <div class="edu-list">
+        {vm.education.map((edu) => (
+          <article class="edu-item" data-reveal>
+            <div class="edu-date">{formatEntryDate(edu, lang)}</div>
+            <div>
+              <h3>{edu.text.title}</h3>
+              <p class="muted">{edu.text.summary}</p>
+              {edu.text.bullets && edu.text.bullets.length > 0 && (
+                <ul class="project-bullets">
+                  {edu.text.bullets.map((b) => (
+                    <li>{renderBulletText(b)}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SKILLS -->
+  <section class="section" id="skills" data-bg-mode="network">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>{ui.sections.skills}</h2>
+      </div>
+      <div class="skills-grid">
+        {vm.skillGroups.map((group) => (
+          <div data-reveal>
+            <h3 class="skill-group-title">{group.label}</h3>
+            <ul class="skill-list">
+              {group.items.map((item) => (
+                <li class="skill-row">
+                  <span class="skill-name">{item.name}</span>
+                  {item.projects.length > 0 && (
+                    <span class="skill-proofs">
+                      {ui.labels.provenIn}:{' '}
+                      {item.projects.map((p, i) => (
+                        <>
+                          {i > 0 && ', '}
+                          <a href={`#project-${p.id}`}>{p.title}</a>
+                        </>
+                      ))}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. BEYOND WORK -->
+  <section class="section" id="beyond-work" data-bg-mode="flow">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>{ui.sections.beyondWork}</h2>
+      </div>
+      <ul class="interests-list" data-reveal>
+        {identity.interests[lang].map((interest) => (
+          <li>{interest}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. CONTACT -->
+  <section class="section" id="contact" data-bg-mode="logo">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2>{ui.contact.headline}</h2>
+        <p class="section-lead">{ui.contact.subline}</p>
+      </div>
+
+      <div class="contact-grid" data-reveal>
+        <div class="contact-row">
+          <span class="contact-label">{ui.labels.emailLabel}</span>
+          <a class="contact-value" href={`mailto:${identity.email}`}>{identity.email}</a>
+          <button
+            type="button"
+            class="btn-secondary"
+            id="copy-email-btn"
+            data-email={identity.email}
+            data-label-copy={ui.labels.copyEmail}
+            data-label-copied={ui.labels.copied}
+          >
+            {ui.labels.copyEmail}
+          </button>
+        </div>
+
+        <div class="contact-row">
+          <span class="contact-label">{ui.labels.phoneLabel}</span>
+          <button
+            type="button"
+            class="btn-secondary"
+            id="reveal-phone-btn"
+            data-phone-b64={identity.phoneB64}
+          >
+            {ui.labels.showPhone}
+          </button>
+          <span class="contact-value" id="phone-output" hidden></span>
+        </div>
+
+        <div class="contact-row">
+          <span class="contact-label">{ui.labels.locationLabel}</span>
+          <span class="contact-value">{identity.location[lang]}</span>
+        </div>
+
+        <div class="contact-row">
+          <span class="contact-label">Links</span>
+          <a class="btn-secondary" href={identity.github} target="_blank" rel="noopener">
+            {ui.contact.github} ↗
+          </a>
+          <a class="btn-secondary" href={identity.linkedin} target="_blank" rel="noopener">
+            {ui.contact.linkedin} ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>{identity.name} · {identity.location[lang]}</span>
+  </div>
+</footer>
+
+<!-- Certificate Lightbox -->
+<dialog class="cert-dialog" id="cert-lightbox" aria-labelledby="cert-lightbox-title">
+  <div class="cert-dialog-head">
+    <strong id="cert-lightbox-title"></strong>
+    <div style="display:flex;gap:0.5rem;align-items:center;">
+      <a class="cert-btn" id="cert-lightbox-open" href="#" target="_blank" rel="noopener">
+        {ui.labels.openNewTab}
+      </a>
+      <button type="button" class="cert-btn" id="cert-lightbox-close">
+        {ui.labels.close}
+      </button>
+    </div>
+  </div>
+  <div class="cert-dialog-body" id="cert-lightbox-body"></div>
+</dialog>
+
+<!-- Terminal Drawer -->
+<aside
+  class="terminal-drawer"
+  id="terminal-drawer"
+  role="dialog"
+  aria-label={ui.terminal.title}
+  hidden
+>
+  <div class="terminal-head">
+    <span class="terminal-title">{ui.terminal.title}</span>
+    <button type="button" class="terminal-close" id="terminal-close">
+      {ui.labels.close} (Esc)
+    </button>
+  </div>
+  <div class="terminal-suggestions" id="terminal-suggestions" aria-label="Quick commands">
+    {['help', 'about', 'projects', 'competitions', 'skills', 'contact', 'cv', 'clear'].map((cmd) => (
+      <button type="button" class="term-chip" data-term-cmd={cmd}>
+        {cmd}
+      </button>
+    ))}
+  </div>
+  <div class="terminal-log" id="terminal-log" role="log" aria-live="polite"></div>
+  <form class="terminal-form" id="terminal-form" autocomplete="off">
+    <span class="terminal-prompt">{ui.terminal.prompt}</span>
+    <input
+      type="text"
+      class="terminal-input"
+      id="terminal-input"
+      aria-label={ui.terminal.inputLabel}
+      spellcheck="false"
+      autocapitalize="off"
+    />
+  </form>
+</aside>
+
+<script id="portfolio-data" type="application/json" set:html={shellPayload}></script>
+<script>
+  import { initApp } from '../scripts/app';
+  const lang = document.body.dataset.lang === 'fr' ? 'fr' : 'en';
+  initApp(lang);
+</script>

@@ -1,25 +1,20 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ManPage from '../../components/ManPage.astro';
-import { getUi } from '../../lib/data';
+import Portfolio from '../../components/Portfolio.astro';
+import { getViewModel } from '../../lib/viewModel';
 import { buildPersonJsonLd } from '../../lib/seo';
 
-const lang = 'fr' as const;
-const ui = getUi(lang);
+const vm = getViewModel('fr');
 const site = Astro.site?.toString() ?? 'https://mohamedboukra.cv';
-const jsonLd = buildPersonJsonLd(lang, site);
+const jsonLd = buildPersonJsonLd('fr', site);
 ---
 
 <BaseLayout
-  lang={lang}
-  title={ui.meta.title}
-  description={ui.meta.description}
+  lang="fr"
+  title={vm.ui.meta.title}
+  description={vm.ui.meta.description}
   canonicalPath="/fr/"
   jsonLd={jsonLd}
 >
-  <ManPage lang={lang} />
-  <script>
-    import { initApp } from '../../scripts/app';
-    initApp('fr');
-  </script>
+  <Portfolio vm={vm} />
 </BaseLayout>

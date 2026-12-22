@@ -82,7 +82,7 @@ const footerGen =
       </div>
     </header>
 
-    <p>{ui.description[0]} {ui.description[1]}</p>
+    <p>{ui.about.paragraphs[0]} {ui.about.paragraphs[1]}</p>
 
     <h2>{ui.sections.education}</h2>
     {education.map((e) => (
@@ -96,7 +96,7 @@ const footerGen =
       </div>
     ))}
 
-    <h2>{ui.sections.experience}</h2>
+    <h2>{lang === 'fr' ? 'Expérience' : 'Experience'}</h2>
     {experience.map((e) => (
       <div class="item">
         <div class="row">
@@ -142,13 +142,13 @@ const footerGen =
     <h2>{ui.sections.skills}</h2>
     <div>
       <strong>{ui.labels.skillGroups.languages}:</strong> {identity.skills.languages.join(', ')}<br />
-      <strong>{ui.labels.skillGroups.mobileAndBackend}:</strong> {identity.skills.mobileAndBackend.join(', ')}<br />
+      <strong>{ui.labels.skillGroups.aiAndBackend}:</strong> {identity.skills.mobileAndBackend.join(', ')}<br />
       <strong>{ui.labels.skillGroups.tools}:</strong> {identity.skills.tools.join(', ')}<br />
-      <strong>{ui.labels.skillGroups.systems}:</strong> {identity.skills.systems.join(', ')}<br />
-      <strong>{ui.labels.skillGroups.familiar}:</strong> {identity.skills.familiar.join(', ')}
+      <strong>Systems:</strong> {identity.skills.systems.join(', ')}<br />
+      <strong>Familiar:</strong> {identity.skills.familiar.join(', ')}
     </div>
 
-    <h2>{ui.labels.languagesLabel}</h2>
+    <h2>{ui.about.languagesLabel}</h2>
     <div>{identity.languagesSpoken[lang].map((l) => `${l.name} (${l.level})`).join(' · ')}</div>
 
     <footer>

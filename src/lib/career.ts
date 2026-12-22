@@ -4,21 +4,17 @@ import { shortHash } from './format';
 export interface SectionMeta {
   id: string;
   key: keyof UiStrings['sections'];
-  line: number;
 }
 
 export const SECTIONS: SectionMeta[] = [
-  { id: 'name', key: 'name', line: 1 },
-  { id: 'synopsis', key: 'synopsis', line: 14 },
-  { id: 'description', key: 'description', line: 20 },
-  { id: 'education', key: 'education', line: 34 },
-  { id: 'experience', key: 'experience', line: 48 },
-  { id: 'competitions', key: 'competitions', line: 84 },
-  { id: 'projects', key: 'projects', line: 118 },
-  { id: 'skills', key: 'skills', line: 172 },
-  { id: 'interests', key: 'interests', line: 194 },
-  { id: 'see-also', key: 'seeAlso', line: 204 },
-  { id: 'author', key: 'author', line: 214 },
+  { id: 'about', key: 'about' },
+  { id: 'journey', key: 'journey' },
+  { id: 'competitions', key: 'competitions' },
+  { id: 'projects', key: 'projects' },
+  { id: 'education', key: 'education' },
+  { id: 'skills', key: 'skills' },
+  { id: 'beyond-work', key: 'beyondWork' },
+  { id: 'contact', key: 'contact' },
 ];
 
 export function sortReverseChrono(a: ResolvedEntry, b: ResolvedEntry): number {

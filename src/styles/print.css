@@ -1,44 +1,28 @@
 @media print {
-  .top-bar,
-  .toc-rail,
-  .status-bar,
+  #bg-canvas,
+  .site-header,
+  .mobile-nav,
+  .header-actions,
+  #terminal-drawer,
+  #cert-lightbox,
+  .portrait-hint,
   .filter-bar,
-  .inline-action-btn,
-  .geo-reset-btn,
-  #cli-drawer,
-  #cmd-palette,
-  #geo-modal {
+  .hero-actions {
     display: none !important;
   }
 
   body {
     background: #ffffff !important;
-    background-image: none !important;
     color: #000000 !important;
-    padding: 0 !important;
-    font-size: 10.5pt;
-    line-height: 1.45;
   }
 
-  .man-shell-layout {
-    display: block !important;
-    max-width: 100% !important;
-    padding: 0 !important;
-  }
-
-  .man-section {
-    grid-template-columns: 1fr !important;
-    border-block-end: 1px solid #cccccc !important;
-    page-break-inside: avoid;
-    padding-block: 10px !important;
-  }
-
-  .gutter-col {
-    display: none !important;
+  .section {
+    padding-block: 1.5rem !important;
+    break-inside: avoid;
   }
 
   a {
     color: #000000 !important;
-    text-decoration: none !important;
+    text-decoration: underline;
   }
 }

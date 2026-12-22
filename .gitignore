@@ -1,5 +1,6 @@
 # Raw owner source files (never push to GitHub)
 source-materials/
+assets/source/
 
 # Node & Astro build outputs
 node_modules/

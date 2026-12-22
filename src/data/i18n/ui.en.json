@@ -1,203 +1,176 @@
 {
   "meta": {
-    "title": "mohamed(1) — Mohamed Boukra | AI Engineering Student & Olympiad Coach",
-    "description": "Personal portfolio of Mohamed Boukra, 3rd-year AI engineering student at ENSIA (Algiers), olympiad coach, organizer, and problem-selection committee member.",
-    "skipToContent": "Skip to manual page"
+    "title": "Mohamed Boukra — AI Engineering & Olympiad Coaching",
+    "description": "Portfolio of Mohamed Boukra, 3rd-year AI engineering student at ENSIA (Algiers) and mathematics & informatics olympiad coach.",
+    "skipToContent": "Skip to main content"
   },
   "header": {
-    "manualTitle": "MOHAMED(1)",
-    "manualLeft": "mohamed(1)",
-    "cliToggle": ">_ CLI",
-    "guiToggle": "⊞ GUI",
-    "themeLight": "☀",
-    "themeDark": "☾",
+    "navLabel": "Primary navigation",
+    "themeLight": "Light",
+    "themeDark": "Dark",
     "themeLabel": "Toggle color theme",
-    "modeLabel": "Toggle CLI shell",
-    "langLabel": "Switch language to French",
-    "paletteHint": "Cmd/Ctrl+K"
+    "terminalLabel": "Terminal",
+    "terminalAria": "Open interactive terminal",
+    "langSwitch": "FR",
+    "langLabel": "Passer le site en français",
+    "cvLabel": "Download CV",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu"
   },
   "sections": {
-    "name": "NAME",
-    "synopsis": "SYNOPSIS",
-    "description": "DESCRIPTION",
-    "education": "EDUCATION",
-    "experience": "EXPERIENCE",
-    "competitions": "COMPETITIONS",
-    "projects": "PROJECTS",
-    "skills": "SKILLS",
-    "interests": "INTERESTS",
-    "seeAlso": "SEE ALSO",
-    "author": "AUTHOR"
+    "about": "About",
+    "journey": "Journey",
+    "competitions": "Competitions & Certificates",
+    "projects": "Projects",
+    "education": "Education",
+    "skills": "Skills",
+    "beyondWork": "Beyond Work",
+    "contact": "Contact"
+  },
+  "nav": {
+    "about": "About",
+    "journey": "Journey",
+    "competitions": "Competitions",
+    "projects": "Projects",
+    "contact": "Contact"
   },
   "hero": {
-    "tagline": "mohamed — AI engineering student, olympiad coach and organizer",
-    "subtitle": "3rd-year Artificial Intelligence engineering student at ENSIA (Algiers). Competition-mathematics background; building between the math and the machines.",
+    "intro": "I study artificial intelligence at ENSIA and coach Algeria's next olympiad students in mathematics and informatics.",
+    "ctaWork": "See my work",
+    "ctaCv": "Download CV",
+    "portraitAlt": "Portrait of Mohamed Boukra",
+    "portraitDragHint": "Drag to rotate"
+  },
+  "about": {
+    "paragraphs": [
+      "I am a third-year artificial intelligence engineering student at ENSIA in Algiers. My foundation comes from competition mathematics—inequalities, number theory, combinatorics, and Euclidean geometry.",
+      "Since 2023 I have grown inside Algeria's olympiad ecosystem, moving from national team contestant in mathematics and informatics to trainer, problem-selection committee member, coach, and Head of External Relations at the Algerian Mathematical Olympiad.",
+      "In software, I build between the math and the machines: constraint and evolutionary solvers, biometric KYC pipelines, and mobile tools."
+    ],
     "stats": {
-      "certs": "certificates on record",
-      "roles": "distinct roles held",
-      "years": "years on olympiad team",
-      "editions": "olympiad editions served"
+      "certs": "verified certificates",
+      "roles": "olympiad roles",
+      "years": "years in olympiads",
+      "editions": "editions served"
     },
-    "geometry": {
-      "title": "live geometry · Euler & nine-point circle",
-      "ariaLabel": "Interactive Euclidean geometry construction of triangle ABC with its circumcircle, nine-point circle, Euler line, centroid, orthocenter, and circumcenter. Drag vertices or use arrow keys.",
-      "description": "Triangle ABC with draggable vertices. The nine-point circle passes through the side midpoints and has radius R/2.",
-      "readoutPrefix": "R =",
-      "readoutMid": "nine-point radius = R/2 =",
-      "reset": "Reset triangle"
-    }
+    "languagesLabel": "Spoken languages"
   },
-  "synopsis": {
-    "email": "--email",
-    "cv": "--cv",
-    "github": "--github",
-    "linkedin": "--linkedin",
-    "cvLabel": "Download CV (PDF)"
+  "journey": {
+    "lead": "From solving contest problems to training teams and shaping national olympiads across mathematics and informatics.",
+    "branches": {
+      "math": "Mathematics",
+      "informatics": "Informatics"
+    },
+    "stages": [
+      {
+        "id": "contestant",
+        "title": "Contestant",
+        "period": "2023 – 2024",
+        "summary": "Competed internationally in mathematics and informatics—10th IGO, 12th EMC, 5th OFM, and BMO—while joining the national training teams."
+      },
+      {
+        "id": "trainer-organizer",
+        "title": "Trainer & Organiser",
+        "period": "2025",
+        "summary": "Served on problem-selection committees, invigilated, corrected, and organised national and continental editions (NAOI 2025, ALMO 2025, AOA Rising Stars)."
+      },
+      {
+        "id": "coach",
+        "title": "Coach",
+        "period": "2024 – present",
+        "summary": "Mentored over 150 high school students across the Algerian Mathematical Olympiad and the Algerian Olympiad in Informatics, alongside A2SV engineering training."
+      },
+      {
+        "id": "external-relations",
+        "title": "Head of External Relations",
+        "period": "Sept 2026 – present",
+        "summary": "Leading external relations for the Algerian Mathematical Olympiad, connecting international delegations, partners, and national initiatives."
+      }
+    ],
+    "eventsLabel": "Related milestones & certificates"
   },
-  "description": [
-    "Third-year AI engineering student at ENSIA, Algiers, with a competition-mathematics background: inequalities, number theory, combinatorics and Euclidean geometry.",
-    "Active in the Algerian olympiad community since 2023: first on the math and informatics olympiad teams, now as a coach, organizer and member of problem selection committees, and Head of External Relations at the Algerian Mathematical Olympiad.",
-    "Builds between the math and the machines: mobile and backend software, applied AI, and a long-running interest in the mathematical foundations of AI."
-  ],
   "labels": {
     "selfReported": "self-reported",
-    "needsDetails": "needs-details",
     "certificate": "Certificate",
     "certificates": "Certificates",
+    "viewCertificate": "View certificate",
     "present": "present",
     "allRoles": "All",
     "filterByRole": "Filter by role",
-    "featuredProjects": "Featured Software",
+    "featuredProjects": "Selected Work",
     "communityProjects": "Community",
-    "alsoOnGithub": "Also on GitHub",
-    "timelineView": "Career git log",
-    "copyEmail": "copy email",
-    "copied": "copied!",
-    "showPhone": "show phone",
+    "alsoOnGithub": "Other Repositories",
+    "teamOf": "Team of",
+    "solo": "Solo",
+    "myRole": "My contribution",
+    "stack": "Stack",
+    "copyEmail": "Copy email",
+    "copied": "Copied",
+    "showPhone": "Reveal phone",
     "phoneLabel": "Phone",
     "emailLabel": "Email",
     "locationLabel": "Location",
-    "languagesLabel": "Languages",
+    "close": "Close",
+    "openNewTab": "Open file in new tab",
     "skillGroups": {
-      "languages": "Languages",
-      "mobileAndBackend": "Mobile & Backend",
-      "tools": "Tools",
-      "systems": "Systems",
-      "familiar": "Familiar (learning)"
+      "languages": "Languages & Systems",
+      "aiAndBackend": "AI & Backend",
+      "mobileAndWeb": "Mobile & Web",
+      "tools": "Engineering & Tooling"
     },
-    "tocTitle": "CONTENTS"
+    "provenIn": "Used in"
   },
   "roles": {
-    "contestant": "contestant",
-    "observer": "observer",
-    "organizer": "organizer",
-    "committee": "committee",
-    "coach": "coach",
-    "corrector": "corrector",
-    "trainer": "trainer",
-    "invigilator": "invigilator",
-    "participant": "participant",
-    "founder": "founder",
-    "manager": "manager",
-    "contributor": "contributor"
+    "contestant": "Contestant",
+    "observer": "Observer",
+    "organizer": "Organiser",
+    "committee": "Committee",
+    "coach": "Coach",
+    "corrector": "Corrector",
+    "trainer": "Trainer",
+    "invigilator": "Invigilator",
+    "participant": "Participant",
+    "founder": "Co-founder",
+    "manager": "Co-manager",
+    "contributor": "Contributor"
   },
-  "statusBar": {
-    "guiMode": "-- GUI --",
-    "shellMode": "-- SHELL --",
-    "lineCol": "Ln {line}, Col 1",
-    "encoding": "UTF-8 · LF · EN",
-    "found": "{count}/{total} found"
+  "contact": {
+    "headline": "Let's build or collaborate.",
+    "subline": "Open to AI engineering internships, research collaborations, and olympiad initiatives.",
+    "github": "GitHub",
+    "linkedin": "LinkedIn"
   },
-  "palette": {
-    "placeholder": "Type a command or jump to a section...",
-    "empty": "No matching commands or sections.",
-    "sectionsGroup": "Sections",
-    "commandsGroup": "Shell commands"
-  },
-  "shell": {
-    "welcome": "mohamed(1) interactive shell — type 'help' or tap a command below. Press Esc or ~ to return to GUI.",
+  "terminal": {
+    "title": "mohamed — terminal",
+    "welcome": "Interactive terminal. Type 'help' or pick a command below. Press Esc or ~ to close.",
     "prompt": "guest@mohamed:~$",
-    "inputLabel": "Shell command input",
+    "inputLabel": "Terminal command input",
     "unknownCommand": "Unknown command: '{cmd}'. Did you mean '{suggestion}'? Type 'help' for a list.",
     "unknownNoSuggestion": "Unknown command: '{cmd}'. Type 'help' for available commands.",
     "missingArg": "Missing argument. Try: {usage}",
     "notFound": "{path}: No such file or directory",
     "isDirectory": "{path}: Is a directory",
     "notDirectory": "{path}: Not a directory",
-    "exitHint": "Use 'gui' (or press Esc / ~) to return to the man-page view.",
     "themeChanged": "Theme switched to '{theme}'.",
-    "themeList": "Available themes: paper (light), ink (dark). Current: {current}.",
+    "themeList": "Available themes: light, dark. Current: {current}.",
     "langSwitching": "Switching language to {lang}...",
-    "copiedEmail": "Email copied to clipboard: {email}",
-    "copiedPhone": "Phone copied to clipboard: {phone}",
     "downloadingCv": "Opening {lang} CV PDF...",
-    "opening": "Opening {target}...",
-    "geoHint": "Interactive Euclidean geometry construction opened. Drag A, B, or C (or use arrow keys on focused vertices). Press Esc or type 'gui' to close.",
-    "sudo": "mohamed is not in the sudoers file. This incident will be reported to the Problem Selection Committee.",
-    "rmRf": "read-only filesystem. Also: coaches do not delete things, they give hints.",
-    "easterEggs": {
-      "vim": "You are already inside a modal interface. (Hint: press Esc to exit the shell, no :wq! needed.)",
-      "emacs": "M-x butterfly: nicely done, though this is a pure TypeScript shell.",
-      "whoami": "guest — welcome, recruiter, researcher, or fellow olympiad enthusiast.",
-      "coffee": "418 I'm a teapot. Try 'solve 1' instead.",
-      "42": "42 is the answer to everything, except puzzle 1 (45), puzzle 2 (24), and puzzle 3 (10).",
-      "manMan": "MAN(1) — You found the hidden manual! Every section in GUI mode mirrors this virtual filesystem. Type 'found' to inspect your discoveries."
-    },
-    "foundTitle": "Discoveries ({count}/{total}):",
-    "foundItems": {
-      "neofetch": "Run `neofetch`",
-      "git-log": "Run `git log --career`",
-      "puzzle": "Solve a puzzle (`solve 1` -> `answer`)",
-      "geo": "Interact with the Euclidean geometry",
-      "theme": "Switch color theme",
-      "secrets": "Inspect hidden files (`ls -a`)",
-      "sudo": "Try `sudo`",
-      "man-man": "Read `man man`"
-    },
-    "puzzle": {
-      "listHeader": "Available puzzles (source: classic). Use `solve <n>` to start:",
-      "started": "Puzzle #{id}: {title}",
-      "noActive": "No active puzzle. Run `solve 1`, `solve 2`, or `solve 3` first.",
-      "hintLabel": "Hint {n}/3:",
-      "noMoreHints": "All 3 hints have been revealed. Try `answer <value>` or `reveal`.",
-      "correct": "Correct! ({answer}) — Well done.",
-      "incorrect": "Not quite '{value}'. Try `hint` for a nudge, or `reveal` for the full solution.",
-      "solutionLabel": "Solution:",
-      "coachNoteLabel": "Coach's note:"
-    },
-    "helpHeader": "Available commands (use `<cmd> --help` for details):",
+    "helpHeader": "Available commands:",
     "helpCommands": {
       "help": "Show available commands",
-      "ls": "List directory contents (`ls -a` shows hidden files)",
+      "about": "Show profile summary",
+      "ls": "List directory contents",
       "cd": "Change current directory",
-      "pwd": "Print working directory",
       "cat": "Print file contents",
-      "tree": "Display virtual filesystem tree",
-      "clear": "Clear terminal output (Ctrl+L)",
-      "whoami": "Print current user",
-      "neofetch": "Display system & olympiad summary",
-      "man": "Jump to or read a manual section",
-      "competitions": "List competition ledger (`--role`, `--year`, `--sort year`)",
-      "experience": "List experience entries",
-      "projects": "List featured projects (`--tech <name>`)",
-      "skills": "List grouped technical skills",
-      "contact": "Show contact details (`--copy`)",
-      "cv": "Download CV PDF (`--download`, `--lang en|fr`)",
-      "open": "Open a certificate or URL",
-      "theme": "Switch theme (`paper`, `ink`, `list`)",
-      "lang": "Switch language (`en`, `fr`)",
-      "gui": "Return to GUI man-page mode",
-      "git": "Run `git log --career` for ASCII branch history",
-      "geo": "Open fullscreen interactive geometry",
-      "solve": "Start a classic math puzzle (`solve [1|2|3]`)",
-      "hint": "Reveal next hint for the active puzzle",
-      "answer": "Submit an answer (`answer <value>`)",
-      "reveal": "Show full solution and coach's note",
-      "history": "Show command history",
-      "echo": "Print arguments",
-      "sudo": "Run as superuser",
-      "exit": "Exit shell (returns to GUI)",
-      "found": "Show discovered easter eggs"
+      "projects": "List featured projects (--tech <name>)",
+      "competitions": "List competitions (--role <role>, --year <yyyy>)",
+      "skills": "List skills by group",
+      "contact": "Show contact details (--copy)",
+      "cv": "Open CV PDF (--lang en|fr)",
+      "theme": "Switch theme (light | dark)",
+      "lang": "Switch language (en | fr)",
+      "clear": "Clear terminal output",
+      "exit": "Close terminal"
     }
   },
   "rootRedirect": {

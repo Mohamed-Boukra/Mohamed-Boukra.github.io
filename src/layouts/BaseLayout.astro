@@ -1,8 +1,9 @@
 ---
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/newsreader';
 import '../styles/tokens.css';
-import '../styles/manpage.css';
+import '../styles/main.css';
 import '../styles/print.css';
 import type { Locale } from '../lib/data';
 
@@ -23,7 +24,7 @@ const ogImageUrl = `${site}/og-${lang}.png`;
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="paper">
+<html lang={lang} data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,6 +34,10 @@ const ogImageUrl = `${site}/og-${lang}.png`;
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="fr" href={frUrl} />
     <link rel="alternate" hreflang="x-default" href={enUrl} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="profile" />
     <meta property="og:title" content={title} />
@@ -48,17 +53,19 @@ const ogImageUrl = `${site}/og-${lang}.png`;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <meta name="theme-color" content="#F4F2EC" />
+    <meta name="theme-color" content="#EEF1F7" />
 
     <script is:inline>
       (function () {
         try {
           var saved = localStorage.getItem('theme');
+          if (saved === 'paper') saved = 'light';
+          if (saved === 'ink') saved = 'dark';
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var theme = saved === 'ink' || saved === 'paper' ? saved : (prefersDark ? 'ink' : 'paper');
+          var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
           document.documentElement.setAttribute('data-theme', theme);
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'ink' ? '#0B1018' : '#F4F2EC');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0E1030' : '#EEF1F7');
         } catch (e) {}
       })();
     </script>

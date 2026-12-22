@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import entriesRaw from '../data/entries.json';
 import identityRaw from '../data/identity.json';
-import puzzlesRaw from '../data/puzzles.json';
 import enRaw from '../data/i18n/en.json';
 import frRaw from '../data/i18n/fr.json';
 import uiEnRaw from '../data/i18n/ui.en.json';
@@ -11,12 +10,10 @@ import {
   EntriesFileSchema,
   EntryTextsMapSchema,
   IdentitySchema,
-  PuzzlesFileSchema,
   FORBIDDEN_TERMS,
   type Entry,
   type EntryText,
   type Identity,
-  type Puzzle,
   type Role,
 } from '../data/schema';
 
@@ -57,10 +54,6 @@ export function getEntryTexts(lang: Locale): Record<string, EntryText> {
 
 export function getUi(lang: Locale): UiStrings {
   return (lang === 'fr' ? uiFrRaw : uiEnRaw) as UiStrings;
-}
-
-export function getPuzzles(): Puzzle[] {
-  return PuzzlesFileSchema.parse(puzzlesRaw);
 }
 
 export function getResolvedEntries(
@@ -170,7 +163,6 @@ export function validateAllData(): string[] {
   const en = getEntryTexts('en');
   const fr = getEntryTexts('fr');
   getIdentity();
-  getPuzzles();
 
   const ids = new Set<string>();
   for (const e of entries) {

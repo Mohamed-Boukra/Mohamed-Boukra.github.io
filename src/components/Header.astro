@@ -1,0 +1,87 @@
+---
+import type { Locale, UiStrings } from '../lib/data';
+import logoSvg from '../assets/logo.svg?raw';
+
+interface Props {
+  lang: Locale;
+  ui: UiStrings;
+}
+
+const { lang, ui } = Astro.props;
+const otherLang = lang === 'en' ? 'fr' : 'en';
+const cvHref = `/Mohamed_Boukra_CV_${lang}.pdf`;
+---
+
+<header class="site-header" id="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={`/${lang}/`} aria-label="Mohamed Boukra">
+      <span class="brand-mark" id="brand-logo" set:html={logoSvg} />
+      <span class="brand-wordmark">Mohamed Boukra</span>
+    </a>
+
+    <nav class="site-nav" id="site-nav" aria-label={ui.header.navLabel}>
+      <a href="#about">{ui.nav.about}</a>
+      <a href="#journey">{ui.nav.journey}</a>
+      <a href="#competitions">{ui.nav.competitions}</a>
+      <a href="#projects">{ui.nav.projects}</a>
+      <a href="#contact">{ui.nav.contact}</a>
+    </nav>
+
+    <div class="header-actions">
+      <a
+        class="btn-ghost"
+        href={`/${otherLang}/`}
+        data-lang-switch
+        aria-label={ui.header.langLabel}
+      >
+        {ui.header.langSwitch}
+      </a>
+      <button
+        type="button"
+        class="btn-ghost"
+        id="theme-toggle"
+        aria-label={ui.header.themeLabel}
+        data-label-light={ui.header.themeLight}
+        data-label-dark={ui.header.themeDark}
+      >
+        <span data-theme-text>{ui.header.themeDark}</span>
+      </button>
+      <button
+        type="button"
+        class="btn-ghost"
+        id="terminal-toggle"
+        aria-label={ui.header.terminalAria}
+        aria-expanded="false"
+        aria-controls="terminal-drawer"
+      >
+        {ui.header.terminalLabel}
+      </button>
+      <a class="btn-primary header-cv" href={cvHref} target="_blank" rel="noopener">
+        {ui.header.cvLabel}
+      </a>
+      <button
+        type="button"
+        class="btn-ghost nav-toggle"
+        id="nav-toggle"
+        aria-label={ui.header.menuOpen}
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        ☰
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-nav" id="mobile-nav" hidden>
+    <nav aria-label={ui.header.navLabel}>
+      <a href="#about">{ui.nav.about}</a>
+      <a href="#journey">{ui.nav.journey}</a>
+      <a href="#competitions">{ui.nav.competitions}</a>
+      <a href="#projects">{ui.nav.projects}</a>
+      <a href="#contact">{ui.nav.contact}</a>
+      <a class="mobile-cv" href={cvHref} target="_blank" rel="noopener">
+        {ui.header.cvLabel}
+      </a>
+    </nav>
+  </div>
+</header>
