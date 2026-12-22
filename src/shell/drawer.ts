@@ -1,298 +1,113 @@
-import {
-  createCommandRegistry,
-  executeCommand,
-  completeShellInput,
-  type OutputLine,
-  type ShellContext,
-} from './commands';
+import { completeShellInput, executeCommand, type TerminalContext } from './commands';
 
-const HISTORY_KEY = 'mohamed_shell_history_v1';
-
-function loadHistory(): string[] {
-  try {
-    const raw = localStorage.getItem(HISTORY_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string').slice(-50) : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveHistory(history: string[]): void {
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-50)));
-  } catch {
-    // ignore storage failures
-  }
-}
-
-export interface ShellController {
-  open: () => void;
-  close: () => void;
-  toggle: () => void;
-  isOpen: () => boolean;
-  runCommand: (cmd: string) => Promise<void>;
-}
-
-export function mountShellDrawer(ctx: ShellContext): ShellController {
-  ctx.state.history = loadHistory();
-  const registry = createCommandRegistry();
-
-  const drawer = document.createElement('section');
-  drawer.id = 'cli-drawer';
-  drawer.className = 'cli-drawer';
-  drawer.setAttribute('aria-label', 'Interactive shell');
-  drawer.hidden = true;
-  drawer.dataset.open = 'false';
-
-  const logEl = document.createElement('div');
-  logEl.className = 'cli-log';
-  logEl.setAttribute('role', 'log');
-  logEl.setAttribute('aria-live', 'polite');
-
-  const inputRow = document.createElement('div');
-  inputRow.className = 'cli-input-row';
-
-  const promptSpan = document.createElement('span');
-  promptSpan.className = 'cli-prompt';
-  promptSpan.textContent = ctx.ui.shell.prompt;
-
-  const input = document.createElement('input');
-  input.id = 'cli-input';
-  input.type = 'text';
-  input.className = 'cli-input';
-  input.setAttribute('aria-label', ctx.ui.shell.inputLabel);
-  input.setAttribute('autocapitalize', 'off');
-  input.setAttribute('autocorrect', 'off');
-  input.setAttribute('spellcheck', 'false');
-  input.setAttribute('inputmode', 'text');
-
-  inputRow.append(promptSpan, input);
-
-  const pillsRow = document.createElement('div');
-  pillsRow.className = 'cli-pills';
-  const pillCommands = ['ls', 'competitions', 'projects', 'cv', 'contact', 'gui'];
-  for (const cmd of pillCommands) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'cli-pill';
-    btn.textContent = `[ ${cmd} ]`;
-    btn.addEventListener('click', () => {
-      void runCommand(cmd);
-      input.focus();
-    });
-    pillsRow.appendChild(btn);
+export function mountTerminalDrawer(ctx: TerminalContext): { open: () => void; close: () => void } {
+  const drawer = document.getElementById('terminal-drawer');
+  const log = document.getElementById('terminal-log');
+  const form = document.getElementById('terminal-form') as HTMLFormElement | null;
+  const input = document.getElementById('terminal-input') as HTMLInputElement | null;
+  const closeBtn = document.getElementById('terminal-close');
+  const toggleBtn = document.getElementById('terminal-toggle');
+  if (!drawer || !log || !form || !input) {
+    return { open: () => {}, close: () => {} };
   }
 
-  drawer.append(logEl, inputRow, pillsRow);
-  document.body.appendChild(drawer);
+  const history: string[] = [];
+  let histIdx = 0;
 
-  let openState = false;
-  let historyIdx = ctx.state.history.length;
-  let skipStream = false;
-
-  const prefersReducedMotion = () =>
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const appendLineEl = (tokens: OutputLine): void => {
-    const lineDiv = document.createElement('div');
-    lineDiv.className = 'cli-line';
-    for (const tok of tokens) {
-      if (tok.action?.type === 'run') {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'cli-token-btn';
-        btn.textContent = tok.text;
-        const cmdToRun = tok.action.command;
-        btn.addEventListener('click', () => {
-          void runCommand(cmdToRun);
-        });
-        lineDiv.appendChild(btn);
-      } else if (tok.action?.type === 'url') {
-        const a = document.createElement('a');
-        a.className = 'cli-token-link';
-        a.href = tok.action.url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = tok.text;
-        lineDiv.appendChild(a);
-      } else {
-        const span = document.createElement('span');
-        span.className = `cli-tok-${tok.kind ?? 'normal'}`;
-        span.textContent = tok.text;
-        lineDiv.appendChild(span);
-      }
+  const appendEntry = (cmdText: string | null, lines: string[], isError = false) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'term-entry';
+    if (cmdText !== null) {
+      const cmdEl = document.createElement('div');
+      cmdEl.className = 'term-cmd-line';
+      cmdEl.textContent = `${ctx.payload.ui.terminal.prompt} ${cmdText}`;
+      wrapper.appendChild(cmdEl);
     }
-    logEl.appendChild(lineDiv);
-    logEl.scrollTop = logEl.scrollHeight;
+    if (lines.length > 0) {
+      const outEl = document.createElement('div');
+      if (isError) outEl.className = 'term-err';
+      outEl.textContent = lines.join('\n');
+      wrapper.appendChild(outEl);
+    }
+    log.appendChild(wrapper);
+    log.scrollTop = log.scrollHeight;
   };
 
-  const streamLines = async (lines: OutputLine[]): Promise<void> => {
-    if (lines.length === 0) return;
-    if (prefersReducedMotion() || lines.length <= 2) {
-      for (const l of lines) appendLineEl(l);
-      return;
-    }
-    skipStream = false;
-    const onSkip = () => {
-      skipStream = true;
-    };
-    window.addEventListener('keydown', onSkip, { once: true });
-    for (const l of lines) {
-      appendLineEl(l);
-      if (!skipStream) {
-        const charCount = l.reduce((acc, t) => acc + t.text.length, 0);
-        const delay = Math.min(45, Math.max(8, Math.round((charCount / 400) * 1000)));
-        await new Promise((r) => setTimeout(r, delay));
-      }
-    }
-    window.removeEventListener('keydown', onSkip);
-  };
+  if (log.children.length === 0) {
+    appendEntry(null, [ctx.payload.ui.terminal.welcome]);
+  }
 
-  ctx.actions.clearOutput = () => {
-    logEl.replaceChildren();
-  };
-
-  // Welcome line
-  appendLineEl([{ text: ctx.ui.shell.welcome, kind: 'muted' }]);
-
-  const updateStatusMode = (isShell: boolean) => {
-    const modeEl = document.getElementById('status-mode');
-    if (modeEl) {
-      modeEl.textContent = isShell ? (modeEl.dataset.shell ?? '-- SHELL --') : (modeEl.dataset.gui ?? '-- GUI --');
-    }
-    const toggleBtn = document.getElementById('mode-toggle');
-    if (toggleBtn) {
-      toggleBtn.setAttribute('aria-pressed', isShell ? 'true' : 'false');
-      toggleBtn.textContent = isShell
-        ? (toggleBtn.dataset.guiLabel ?? '⊞ GUI')
-        : (toggleBtn.dataset.cliLabel ?? '>_ CLI');
+  const run = async (raw: string) => {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    history.push(trimmed);
+    histIdx = history.length;
+    const res = await executeCommand(trimmed, ctx);
+    if (trimmed.toLowerCase() !== 'clear' && trimmed.toLowerCase() !== 'exit') {
+      appendEntry(trimmed, res.lines, res.isError);
     }
   };
 
   const open = () => {
-    if (openState) return;
-    openState = true;
     drawer.hidden = false;
-    requestAnimationFrame(() => {
-      drawer.dataset.open = 'true';
-    });
-    updateStatusMode(true);
-    try {
-      sessionStorage.setItem('shellOpen', '1');
-    } catch {
-      // ignore
-    }
-    setTimeout(() => input.focus(), 40);
+    toggleBtn?.setAttribute('aria-expanded', 'true');
+    input.focus();
   };
 
   const close = () => {
-    if (!openState) return;
-    openState = false;
-    drawer.dataset.open = 'false';
-    updateStatusMode(false);
-    try {
-      sessionStorage.setItem('shellOpen', '0');
-    } catch {
-      // ignore
-    }
-    const onEnd = () => {
-      if (!openState) drawer.hidden = true;
-    };
-    if (prefersReducedMotion()) {
-      drawer.hidden = true;
-    } else {
-      setTimeout(onEnd, 190);
-    }
+    drawer.hidden = true;
+    toggleBtn?.setAttribute('aria-expanded', 'false');
+    toggleBtn?.focus();
   };
 
-  ctx.actions.closeShell = close;
+  closeBtn?.addEventListener('click', close);
 
-  const runCommand = async (raw: string): Promise<void> => {
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-    appendLineEl([
-      { text: `${ctx.ui.shell.prompt} `, kind: 'cmd' },
-      { text: trimmed, kind: 'normal' },
-    ]);
-    if (ctx.state.history[ctx.state.history.length - 1] !== trimmed) {
-      ctx.state.history.push(trimmed);
-      saveHistory(ctx.state.history);
-    }
-    historyIdx = ctx.state.history.length;
+  document.querySelectorAll<HTMLButtonElement>('[data-term-cmd]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const cmd = chip.getAttribute('data-term-cmd');
+      if (cmd) void run(cmd);
+    });
+  });
 
-    const result = await executeCommand(trimmed, registry, ctx);
-    if (!result.clear) {
-      await streamLines(result.lines);
-    }
-    promptSpan.textContent = ctx.state.cwd === '~'
-      ? ctx.ui.shell.prompt
-      : `guest@mohamed:${ctx.state.cwd}$`;
-  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = input.value;
+    input.value = '';
+    void run(val);
+  });
 
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Escape') {
       e.preventDefault();
-      const val = input.value;
-      input.value = '';
-      void runCommand(val);
-      return;
-    }
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (historyIdx > 0) {
-        historyIdx--;
-        input.value = ctx.state.history[historyIdx] ?? '';
-      }
-      return;
-    }
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (historyIdx < ctx.state.history.length - 1) {
-        historyIdx++;
-        input.value = ctx.state.history[historyIdx] ?? '';
-      } else {
-        historyIdx = ctx.state.history.length;
-        input.value = '';
-      }
+      close();
       return;
     }
     if (e.key === 'Tab') {
       e.preventDefault();
-      const matches = completeShellInput(input.value, registry, ctx);
-      if (matches.length === 1) {
-        const parts = input.value.split(/\s+/);
-        if (/\s$/.test(input.value)) {
-          input.value = `${input.value}${matches[0]}`;
-        } else {
-          parts[parts.length - 1] = matches[0]!;
-          input.value = parts.join(' ');
-        }
-      } else if (matches.length > 1) {
-        appendLineEl([{ text: matches.join('  '), kind: 'muted' }]);
+      const completed = completeShellInput(input.value);
+      if (completed) input.value = completed;
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      if (histIdx > 0) {
+        histIdx--;
+        input.value = history[histIdx] ?? '';
       }
-      return;
-    }
-    if (e.ctrlKey && e.key.toLowerCase() === 'l') {
       e.preventDefault();
-      ctx.actions.clearOutput();
-      return;
-    }
-    if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+    } else if (e.key === 'ArrowDown') {
+      if (histIdx < history.length - 1) {
+        histIdx++;
+        input.value = history[histIdx] ?? '';
+      } else {
+        histIdx = history.length;
+        input.value = '';
+      }
       e.preventDefault();
-      appendLineEl([
-        { text: `${ctx.ui.shell.prompt} ${input.value}^C`, kind: 'muted' },
-      ]);
-      input.value = '';
+    } else if (e.ctrlKey && e.key.toLowerCase() === 'l') {
+      e.preventDefault();
+      ctx.clear();
     }
   });
 
-  return {
-    open,
-    close,
-    toggle: () => (openState ? close() : open()),
-    isOpen: () => openState,
-    runCommand,
-  };
+  return { open, close };
 }

@@ -1,64 +1,65 @@
 import { describe, it, expect, vi } from 'vitest';
 import { parseCommand, findNearestCommand } from '../parser';
-import { buildVirtualFs, resolveVfsPath, listDir } from '../vfs';
-import {
-  createCommandRegistry,
-  executeCommand,
-  completeShellInput,
-  type ShellContext,
-} from '../commands';
-import {
-  getIdentity,
-  getResolvedEntries,
-  getUi,
-  getPuzzles,
-  computeHeroStats,
-} from '../../lib/data';
+import { buildVirtualFs, getNodeAt, resolvePath, type TerminalPayload } from '../vfs';
+import { ALLOWED_COMMANDS, completeShellInput, executeCommand, type TerminalContext } from '../commands';
+import { getIdentity, getResolvedEntries, getUi, computeHeroStats } from '../../lib/data';
 
-function makeTestContext(lang: 'en' | 'fr' = 'en'): ShellContext {
+function makeTestContext(lang: 'en' | 'fr' = 'en'): TerminalContext {
   const ui = getUi(lang);
   const identity = getIdentity();
   const entries = getResolvedEntries(lang);
-  const puzzles = getPuzzles();
   const stats = computeHeroStats();
-  const phoneDecoded = '+213 780 38 28 96';
-  const vfsRoot = buildVirtualFs({ lang, ui, identity, entries, puzzles, phoneDecoded });
 
-  const discoveries = new Set<string>();
+  const payload: TerminalPayload = {
+    lang,
+    identity: {
+      name: identity.name,
+      nameAr: identity.nameAr,
+      handle: identity.handle,
+      location: identity.location[lang],
+      email: identity.email,
+      phoneB64: identity.phoneB64,
+      phoneLocalB64: identity.phoneLocalB64,
+      github: identity.github,
+      linkedin: identity.linkedin,
+      siteUrl: identity.siteUrl,
+      languagesSpoken: identity.languagesSpoken[lang],
+      skills: identity.skills,
+      interests: identity.interests[lang],
+    },
+    stats,
+    ui: {
+      terminal: ui.terminal,
+      labels: ui.labels,
+      roles: ui.roles,
+      about: ui.about,
+    },
+    entries,
+  };
+
+  const vfs = buildVirtualFs(payload);
+  let cwd = '/';
 
   return {
-    lang,
-    ui,
-    identity,
-    entries,
-    puzzles,
-    stats,
-    neofetchArt: 'ART',
-    phoneDecoded,
-    vfsRoot,
-    state: {
-      cwd: '~',
-      history: [],
-      activePuzzleId: null,
-      hintIndex: 0,
-      discoveries,
+    payload,
+    vfs,
+    get cwd() {
+      return cwd;
     },
-    actions: {
-      closeShell: vi.fn(),
-      clearOutput: vi.fn(),
-      setTheme: vi.fn(),
-      getTheme: () => 'paper',
-      switchLang: vi.fn(),
-      jumpToSection: vi.fn(),
-      openUrl: vi.fn(),
-      copyText: vi.fn(async () => true),
-      openGeo: vi.fn(),
-      recordDiscovery: (id) => discoveries.add(id),
+    setCwd: (next) => {
+      cwd = next;
     },
+    setTheme: vi.fn(),
+    getTheme: () => 'light',
+    switchLang: vi.fn(),
+    clear: vi.fn(),
+    close: vi.fn(),
+    copyText: vi.fn(async () => {}),
+    openUrl: vi.fn(),
   };
 }
 
-describe('Shell parser, VFS, and commands', () => {
+describe('Terminal parser, VFS, and commands', () => {
   it('parses quoted arguments and flags', () => {
     const p = parseCommand('competitions --role coach --year 2025');
     expect(p.cmd).toBe('competitions');
@@ -67,52 +68,36 @@ describe('Shell parser, VFS, and commands', () => {
   });
 
   it('suggests nearest command on typo', () => {
-    expect(findNearestCommand('proejcts', ['projects', 'competitions', 'skills'])).toBe('projects');
+    expect(findNearestCommand('proejcts', [...ALLOWED_COMMANDS])).toBe('projects');
   });
 
-  it('hides .secrets unless ls -a is used', async () => {
+  it('lists and traverses the virtual filesystem', async () => {
     const ctx = makeTestContext('en');
-    const reg = createCommandRegistry();
-    const { node } = resolveVfsPath(ctx.vfsRoot, '~', '.');
-    expect(listDir(node!, false).some((n) => n.name === '.secrets')).toBe(false);
-    expect(listDir(node!, true).some((n) => n.name === '.secrets')).toBe(true);
+    const lsRes = await executeCommand('ls', ctx);
+    expect(lsRes.lines[0]).toContain('about.md');
+    expect(lsRes.lines[0]).toContain('projects/');
 
-    await executeCommand('ls -a', reg, ctx);
-    expect(ctx.state.discoveries.has('secrets')).toBe(true);
+    await executeCommand('cd projects', ctx);
+    expect(ctx.cwd).toBe('/projects');
+
+    const node = getNodeAt(ctx.vfs, resolvePath(ctx.cwd, 'bea-kyc.md'));
+    expect(node?.type).toBe('file');
   });
 
-  it('autocompletes commands and paths', () => {
-    const ctx = makeTestContext('en');
-    const reg = createCommandRegistry();
-    expect(completeShellInput('comp', reg, ctx)).toContain('competitions');
-    expect(completeShellInput('cat educ', reg, ctx)).toEqual(['education/']);
+  it('autocompletes allowed commands', () => {
+    expect(completeShellInput('comp')).toBe('competitions');
+    expect(completeShellInput('proj')).toBe('projects');
   });
 
-  it('runs solve 1 -> hint -> answer 45 flow', async () => {
+  it('runs about, projects, and competitions commands', async () => {
     const ctx = makeTestContext('en');
-    const reg = createCommandRegistry();
+    const aboutRes = await executeCommand('about', ctx);
+    expect(aboutRes.lines.join('\n')).toContain('Mohamed Boukra');
 
-    const s = await executeCommand('solve 1', reg, ctx);
-    expect(s.lines[0]?.[0]?.text).toContain('Puzzle #1');
+    const projRes = await executeCommand('projects --tech Flutter', ctx);
+    expect(projRes.lines.join('\n')).toContain('NotiBac');
 
-    const h1 = await executeCommand('hint', reg, ctx);
-    expect(h1.lines[0]?.[0]?.text).toContain('Hint 1/3');
-
-    const ans = await executeCommand('answer 45', reg, ctx);
-    expect(ans.lines[0]?.[0]?.text).toContain('Correct');
-    expect(ctx.state.discoveries.has('puzzle')).toBe(true);
-  });
-
-  it('triggers sudo and man man easter eggs', async () => {
-    const ctx = makeTestContext('en');
-    const reg = createCommandRegistry();
-
-    const sudoRes = await executeCommand('sudo rm -rf /', reg, ctx);
-    expect(sudoRes.lines[0]?.[0]?.text).toContain('Problem Selection Committee');
-    expect(ctx.state.discoveries.has('sudo')).toBe(true);
-
-    const manRes = await executeCommand('man man', reg, ctx);
-    expect(manRes.lines[0]?.[0]?.text).toContain('MAN(1)');
-    expect(ctx.state.discoveries.has('man-man')).toBe(true);
+    const compRes = await executeCommand('competitions --role coach', ctx);
+    expect(compRes.lines.join('\n')).toContain('Algerian Mathematical Olympiad');
   });
 });
