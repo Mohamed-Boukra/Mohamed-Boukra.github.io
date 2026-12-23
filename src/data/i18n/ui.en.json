@@ -35,11 +35,16 @@
     "contact": "Contact"
   },
   "hero": {
-    "intro": "I study artificial intelligence at ENSIA and coach Algeria's next olympiad students in mathematics and informatics.",
+    "introBefore": "I study ",
+    "introAi": "artificial intelligence",
+    "introMid1": " at ENSIA and coach Algeria's next olympiad students in ",
+    "introMath": "mathematics",
+    "introMid2": " and ",
+    "introInfo": "informatics",
+    "introAfter": ".",
     "ctaWork": "See my work",
     "ctaCv": "Download CV",
-    "portraitAlt": "Portrait of Mohamed Boukra",
-    "portraitDragHint": "Drag to rotate"
+    "portraitAlt": "Portrait of Mohamed Boukra"
   },
   "about": {
     "paragraphs": [

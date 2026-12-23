@@ -35,11 +35,16 @@
     "contact": "Contact"
   },
   "hero": {
-    "intro": "J’étudie l’intelligence artificielle à l’ENSIA et j’entraîne la relève algérienne des olympiades de mathématiques et d’informatique.",
+    "introBefore": "J’étudie l’",
+    "introAi": "intelligence artificielle",
+    "introMid1": " à l’ENSIA et j’entraîne la relève algérienne des olympiades de ",
+    "introMath": "mathématiques",
+    "introMid2": " et d’",
+    "introInfo": "informatique",
+    "introAfter": ".",
     "ctaWork": "Voir mes travaux",
     "ctaCv": "Télécharger le CV",
-    "portraitAlt": "Portrait de Mohamed Boukra",
-    "portraitDragHint": "Glisser pour pivoter"
+    "portraitAlt": "Portrait de Mohamed Boukra"
   },
   "about": {
     "paragraphs": [

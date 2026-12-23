@@ -69,7 +69,9 @@ const shellPayload = JSON.stringify({
           <span class="line">Boukra</span>
         </h1>
         <p class="hero-ar" lang="ar" dir="rtl" data-hero-ar>{identity.nameAr}</p>
-        <p class="hero-intro" data-hero-intro>{ui.hero.intro}</p>
+        <p class="hero-intro" data-hero-intro>
+          {ui.hero.introBefore}<button type="button" class="lens-word" data-lens-mode="ai">{ui.hero.introAi}</button>{ui.hero.introMid1}<button type="button" class="lens-word" data-lens-mode="math">{ui.hero.introMath}</button>{ui.hero.introMid2}<button type="button" class="lens-word" data-lens-mode="info">{ui.hero.introInfo}</button>{ui.hero.introAfter}
+        </p>
         <div class="hero-actions" data-hero-actions>
           <a class="btn-primary" href="#projects">{ui.hero.ctaWork}</a>
           <a
@@ -84,17 +86,19 @@ const shellPayload = JSON.stringify({
       </div>
 
       <div class="col-5">
-        <div class="portrait-frame" id="portrait-stage" data-portrait-stage>
+        <div class="hero-portrait-stage" id="portrait-stage" data-portrait-stage>
+          <canvas class="orbit-canvas orbit-back" id="orbit-back" aria-hidden="true"></canvas>
           <img
-            class="portrait-fallback"
+            class="portrait-photo"
             id="portrait-fallback"
-            src="/images/portrait-front.jpg"
+            src="/images/portrait-front.webp"
             alt={ui.hero.portraitAlt}
             width="640"
-            height="800"
+            height="572"
             loading="eager"
           />
-          <span class="portrait-hint" id="portrait-hint" hidden>{ui.hero.portraitDragHint}</span>
+          <canvas class="portrait-lens" id="portrait-lens" aria-hidden="true"></canvas>
+          <canvas class="orbit-canvas orbit-front" id="orbit-front" aria-hidden="true"></canvas>
         </div>
       </div>
     </div>
