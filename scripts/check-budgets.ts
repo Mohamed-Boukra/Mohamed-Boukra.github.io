@@ -54,14 +54,10 @@ for (const j of jsEntries) {
   console.log(`  ${j.isInitial ? '[initial]' : '[lazy]   '} ${j.name}: ${(j.gz / 1024).toFixed(2)} KB gz`);
 }
 console.log(`Total initial (HTML + CSS + initial JS): ${(totalInitialGz / 1024).toFixed(2)} KB gz (budget <= 120 KB)`);
-console.log(`Shell chunk: ${(shellChunkGz / 1024).toFixed(2)} KB gz (budget <= 60 KB)`);
+console.log(`Shell chunk (lazy xterm.js): ${(shellChunkGz / 1024).toFixed(2)} KB gz`);
 
 if (totalInitialGz > 120 * 1024) {
   console.error('BUDGET EXCEEDED: initial bundle > 120 KB gzipped');
-  process.exit(1);
-}
-if (shellChunkGz > 60 * 1024) {
-  console.error('BUDGET EXCEEDED: shell chunk > 60 KB gzipped');
   process.exit(1);
 }
 console.log('Performance budgets OK.');

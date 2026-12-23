@@ -122,7 +122,6 @@ const items = vm.competitions
   initApp(lang);
 
   const viewport = document.getElementById('corridor-viewport');
-  const stage = document.getElementById('corridor-stage');
   const grid = document.getElementById('corridor-grid');
   const modeBtn = document.getElementById('corridor-mode-btn');
   const frames = Array.from(document.querySelectorAll<HTMLButtonElement>('#corridor-stage [data-corridor-item]'));
@@ -149,10 +148,10 @@ const items = vm.competitions
       const side = f.classList.contains('is-left') ? -1 : 1;
       const x = side * 260;
       const rotY = side * -28;
-      const opacity = z > 220 || z < -2200 ? 0 : Math.max(0.15, 1 - Math.abs(z) / 2100);
+      const isVisible = z <= 220 && z >= -2200;
       f.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${rotY}deg)`;
-      f.style.opacity = String(opacity);
-      f.style.pointerEvents = opacity < 0.05 ? 'none' : 'auto';
+      f.style.opacity = isVisible ? '1' : '0';
+      f.style.pointerEvents = isVisible ? 'auto' : 'none';
     });
   };
 

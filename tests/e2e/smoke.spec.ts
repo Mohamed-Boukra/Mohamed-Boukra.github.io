@@ -19,7 +19,7 @@ test.describe('No-JS rendering', () => {
   });
 });
 
-test.describe('Interactive Portfolio, Terminal, i18n, Theme, CV, and Accessibility', () => {
+test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
   test('EN/FR toggle preserves hash', async ({ page }) => {
     await page.goto('/en/#projects');
     await page.click('[data-lang-switch]');
@@ -27,32 +27,27 @@ test.describe('Interactive Portfolio, Terminal, i18n, Theme, CV, and Accessibili
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   });
 
-  test('~ opens terminal, ls runs, Tab completes, projects runs', async ({ page }) => {
+  test('terminal: open, exit, reopen, ls — three times', async ({ page }) => {
     await page.goto('/en/');
-    await page.keyboard.press('~');
-    const input = page.locator('#terminal-input');
-    await expect(input).toBeVisible();
+    const drawer = page.locator('#terminal-drawer');
 
-    await input.fill('ls');
-    await input.press('Enter');
-    await expect(page.locator('#terminal-log')).toContainText('about.md');
+    for (let i = 0; i < 3; i++) {
+      await page.click('#terminal-toggle');
+      await expect(drawer).toBeVisible();
+      await page.waitForTimeout(i === 0 ? 550 : 120);
 
-    await input.fill('comp');
-    await input.press('Tab');
-    await expect(input).toHaveValue('competitions');
+      await page.keyboard.type('ls');
+      await page.keyboard.press('Enter');
+      await expect(page.locator('#xterm-mount')).toContainText('projects/');
 
-    await input.fill('projects --tech Flutter');
-    await input.press('Enter');
-    await expect(page.locator('#terminal-log')).toContainText('NotiBac');
+      await page.keyboard.type('exit');
+      await page.keyboard.press('Enter');
+      await expect(drawer).toBeHidden();
+    }
   });
 
-  test('terminal toggle and theme persist across reload', async ({ page }) => {
+  test('theme persists across reload', async ({ page }) => {
     await page.goto('/en/');
-    await page.click('#terminal-toggle');
-    await expect(page.locator('#terminal-drawer')).toBeVisible();
-    await page.click('#terminal-close');
-    await expect(page.locator('#terminal-drawer')).toBeHidden();
-
     await page.click('#theme-toggle');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.reload();
@@ -68,37 +63,55 @@ test.describe('Interactive Portfolio, Terminal, i18n, Theme, CV, and Accessibili
     }
   });
 
-  test('passes axe accessibility audit on /en/ and /fr/ with zero serious/critical violations', async ({ page }) => {
-    for (const lang of ['en', 'fr']) {
-      await page.goto(`/${lang}/`);
-      await page.waitForTimeout(900);
+  test('passes axe accessibility audit on main and explore pages', async ({ page }) => {
+    for (const route of ['/en/', '/fr/', '/en/explore/certificates/', '/en/explore/skills/']) {
+      await page.goto(route);
+      await page.waitForTimeout(500);
       const results = await new AxeBuilder({ page }).analyze();
       const serious = results.violations.filter(
         (v) => v.impact === 'serious' || v.impact === 'critical'
       );
-      expect(serious, `Axe violations on /${lang}/`).toEqual([]);
+      expect(serious, `Axe violations on ${route}`).toEqual([]);
     }
   });
 
-  test('captures 390px and 1440px screenshots in light and dark themes', async ({ page }) => {
+  test('captures desktop and mobile screenshots across sections and explore pages', async ({ page }) => {
+    test.setTimeout(90000);
     const outDir = path.resolve(process.cwd(), 'docs/screenshots');
     fs.mkdirSync(outDir, { recursive: true });
 
-    for (const vp of [
-      { name: 'mobile-390', width: 390, height: 844 },
-      { name: 'desktop-1440', width: 1440, height: 900 },
-    ]) {
-      await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto('/en/');
-      await page.waitForTimeout(2200);
-      await page.screenshot({ path: path.join(outDir, `${vp.name}-light.png`) });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/en/');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(outDir, 'v3-desktop-hero-light.png'), animations: 'disabled' });
 
-      await page.click('#theme-toggle');
-      await page.waitForTimeout(150);
-      await page.screenshot({ path: path.join(outDir, `${vp.name}-dark.png`) });
-
-      // Reset to light
-      await page.click('#theme-toggle');
+    for (const sec of ['about', 'journey', 'competitions', 'projects', 'education', 'skills', 'beyond-work', 'contact']) {
+      await page.locator(`#${sec}`).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(350);
+      await page.screenshot({ path: path.join(outDir, `v3-desktop-${sec}.png`), animations: 'disabled' });
     }
+
+    await page.click('#theme-toggle');
+    await page.locator('#hero').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: path.join(outDir, 'v3-desktop-hero-dark.png'), animations: 'disabled' });
+    await page.click('#theme-toggle');
+
+    for (const [name, route] of [
+      ['v3-explore-certs', '/en/explore/certificates/'],
+      ['v3-explore-skills', '/en/explore/skills/'],
+    ] as const) {
+      await page.goto(route);
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: path.join(outDir, `${name}-light.png`), animations: 'disabled' });
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/en/');
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(outDir, 'v3-mobile-hero-light.png'), animations: 'disabled' });
+    await page.click('#theme-toggle');
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(outDir, 'v3-mobile-hero-dark.png'), animations: 'disabled' });
   });
 });
