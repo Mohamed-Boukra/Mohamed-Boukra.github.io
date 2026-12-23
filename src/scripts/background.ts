@@ -68,16 +68,16 @@ export function initBackgroundCanvas(): void {
   let height = window.innerHeight;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  const count = width < 768 ? 300 : 900;
+  const count = width < 768 ? 420 : 1200;
   const particles: Particle[] = [];
   for (let i = 0; i < count; i++) {
     particles.push({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
       seed: (i / count) * Math.PI * 2,
-      accent: i % 5 === 0,
+      accent: i % 4 === 0,
     });
   }
 
@@ -147,8 +147,10 @@ export function initBackgroundCanvas(): void {
   }
 
   const getTarget = (p: Particle, idx: number): { tx: number; ty: number; blue?: boolean } | null => {
+    const emptyX = width < 900 ? width * 0.5 : width * 0.72;
+
     if (mode === 'lattice') {
-      const cols = Math.max(8, Math.round(Math.sqrt((count * width) / Math.max(height, 1))));
+      const cols = Math.max(10, Math.round(Math.sqrt((count * width) / Math.max(height, 1))));
       const rows = Math.ceil(count / cols);
       const col = idx % cols;
       const row = Math.floor(idx / cols);
@@ -160,17 +162,17 @@ export function initBackgroundCanvas(): void {
 
     if (mode === 'path') {
       const t = idx / count;
-      const tx = width * (0.14 + 0.72 * t);
-      const ty = height * (0.5 + 0.24 * Math.sin(t * Math.PI * 3 + time * 0.35));
+      const tx = width * (0.12 + 0.76 * t);
+      const ty = height * (0.5 + 0.28 * Math.sin(t * Math.PI * 3 + time * 0.35));
       return { tx, ty };
     }
 
     if (mode === 'network') {
-      const cluster = idx % 7;
-      const cx = width * (0.16 + ((cluster * 0.13) % 0.7));
-      const cy = height * (0.24 + (((cluster * 0.29) % 0.56)));
-      const angle = p.seed * 5 + time * 0.25;
-      const rad = 26 + (idx % 5) * 14;
+      const cluster = idx % 8;
+      const cx = (width < 900 ? width * 0.5 : width * 0.68) + Math.cos(cluster * 1.1) * (width * 0.2);
+      const cy = height * 0.5 + Math.sin(cluster * 1.5) * (height * 0.26);
+      const angle = p.seed * 6 + time * 0.25;
+      const rad = 32 + (idx % 6) * 18;
       return {
         tx: cx + Math.cos(angle) * rad,
         ty: cy + Math.sin(angle) * rad,
@@ -179,9 +181,9 @@ export function initBackgroundCanvas(): void {
 
     if (mode === 'logo' && logoPoints.length > 0) {
       const sample = logoPoints[idx % logoPoints.length]!;
-      const scale = Math.min(width, height) * 0.55;
+      const scale = Math.min(width, height) * 0.66;
       return {
-        tx: width * 0.65 + sample.nx * scale,
+        tx: emptyX + sample.nx * scale,
         ty: height * 0.5 + sample.ny * scale,
         blue: sample.blue,
       };
@@ -201,31 +203,32 @@ export function initBackgroundCanvas(): void {
       if (animate) {
         const target = getTarget(p, i);
         if (target) {
-          p.vx += (target.tx - p.x) * 0.008;
-          p.vy += (target.ty - p.y) * 0.008;
-          p.vx *= 0.86;
-          p.vy *= 0.86;
+          p.vx += (target.tx - p.x) * 0.014;
+          p.vy += (target.ty - p.y) * 0.014;
+          p.vx *= 0.85;
+          p.vy *= 0.85;
           isBlueLogo = Boolean(target.blue);
         } else {
-          // Flow field
+          // Smooth flow field
           const angle =
-            Math.sin(p.x * 0.003 + time * 0.4) * Math.PI +
-            Math.cos(p.y * 0.003 - time * 0.3) * 1.2;
-          p.vx += Math.cos(angle) * 0.03;
-          p.vy += Math.sin(angle) * 0.03;
-          p.vx *= 0.96;
-          p.vy *= 0.96;
+            Math.sin(p.x * 0.0028 + time * 0.4) * Math.PI +
+            Math.cos(p.y * 0.0028 - time * 0.3) * 1.25;
+          p.vx += Math.cos(angle) * 0.04;
+          p.vy += Math.sin(angle) * 0.04;
+          p.vx *= 0.95;
+          p.vy *= 0.95;
         }
 
-        // Cursor repulsion
+        // Clearer, still gentle cursor deformation
         const dx = p.x - mouseX;
         const dy = p.y - mouseY;
         const distSq = dx * dx + dy * dy;
-        if (distSq > 1 && distSq < 14400) {
+        const radius = 165;
+        if (distSq > 1 && distSq < radius * radius) {
           const dist = Math.sqrt(distSq);
-          const force = (120 - dist) / 120;
-          p.vx += (dx / dist) * force * 0.9;
-          p.vy += (dy / dist) * force * 0.9;
+          const force = (radius - dist) / radius;
+          p.vx += (dx / dist) * force * 1.45;
+          p.vy += (dy / dist) * force * 1.45;
         }
 
         p.x += p.vx;
@@ -239,29 +242,32 @@ export function initBackgroundCanvas(): void {
         }
       }
 
-      ctx.globalAlpha = mode === 'logo' ? 0.32 : p.accent ? 0.28 : 0.18;
+      // Higher contrast while staying calm behind text on the left
+      const inEmptySide = width < 900 || p.x > width * 0.46;
+      const baseAlpha = mode === 'logo' ? 0.46 : p.accent ? 0.38 : 0.25;
+      ctx.globalAlpha = inEmptySide ? baseAlpha : baseAlpha * 0.65;
       ctx.fillStyle = isBlueLogo || p.accent ? colorPrimary : colorMuted;
-      if (p.accent && mode === 'path' && i % 15 === 0) {
+      if (p.accent && mode === 'path' && i % 14 === 0) {
         ctx.fillStyle = colorSpark;
-        ctx.globalAlpha = 0.34;
+        ctx.globalAlpha = 0.45;
       }
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.accent ? 1.8 : 1.3, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.accent ? 2.1 : 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Subtle network links in network mode
-    if (mode === 'network') {
+    // Connecting lines in network, lattice, and path modes
+    if (mode === 'network' || mode === 'path') {
       ctx.strokeStyle = colorPrimary;
-      ctx.lineWidth = 0.6;
-      ctx.globalAlpha = 0.12;
-      const step = Math.max(1, Math.floor(count / 120));
+      ctx.lineWidth = 0.85;
+      ctx.globalAlpha = mode === 'network' ? 0.22 : 0.14;
+      const step = Math.max(1, Math.floor(count / 180));
       ctx.beginPath();
       for (let i = 0; i < count - step; i += step) {
         const a = particles[i]!;
         const b = particles[i + step]!;
         const d = (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
-        if (d < 6400) {
+        if (d < 9000) {
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
         }
