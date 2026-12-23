@@ -4,7 +4,9 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { getTheme, setTheme, type Locale } from '../scripts/app';
 import { completeShellInput, executeCommand, type TerminalContext } from './commands';
-import { buildVirtualFs, type TerminalPayload } from './vfs';
+import { buildVirtualFs, HOME_DIR, type TerminalPayload } from './vfs';
+
+const ASCII_RAMP = ' .:-=+*#%@';
 
 export function initShellRuntime(_lang: Locale): void {
   const el = document.getElementById('portfolio-data');
@@ -14,11 +16,16 @@ export function initShellRuntime(_lang: Locale): void {
 
   const payload = JSON.parse(el.textContent) as TerminalPayload;
   const vfs = buildVirtualFs(payload);
-  let cwd = '/';
+  let cwd = HOME_DIR;
   const history: string[] = [];
+  const aliases = new Map<string, string>([
+    ['ll', 'ls -lah'],
+    ['la', 'ls -a'],
+  ]);
   let histIdx = 0;
   let line = '';
   let sshPlayed = false;
+  let headAnimStop: (() => void) | null = null;
 
   const term = new Terminal({
     cursorBlink: true,
@@ -42,9 +49,95 @@ export function initShellRuntime(_lang: Locale): void {
   term.loadAddon(fitAddon);
   term.open(mount);
 
+  const displayCwd = () => (cwd === HOME_DIR ? '~' : cwd.startsWith(`${HOME_DIR}/`) ? `~${cwd.slice(HOME_DIR.length)}` : cwd);
+
   const writePrompt = () => {
-    const dir = cwd === '/' ? '~' : cwd;
-    term.write(`\r\n\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${dir}\x1b[0m$ `);
+    term.write(`\r\n\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${displayCwd()}\x1b[0m$ `);
+  };
+
+  const startHeadAscii = async () => {
+    term.writeln('Loading 3D head... (press q or Ctrl+C to stop)');
+    try {
+      const [THREE, { GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+        import('three'),
+        import('three/examples/jsm/loaders/GLTFLoader.js'),
+        import('three/examples/jsm/libs/meshopt_decoder.module.js'),
+      ]);
+      const loader = new GLTFLoader();
+      loader.setMeshoptDecoder(MeshoptDecoder);
+      const gltf = await loader.loadAsync('/models/avatar-mobile.glb');
+
+      const pts: Array<{ x: number; y: number; z: number; nx: number; ny: number; nz: number }> = [];
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const scale = 1.6 / (Math.max(size.x, size.y, size.z) || 1);
+
+      gltf.scene.traverse((obj) => {
+        if (!(obj instanceof THREE.Mesh)) return;
+        const pos = obj.geometry.attributes.position;
+        const norm = obj.geometry.attributes.normal;
+        if (!pos) return;
+        const stride = Math.max(1, Math.floor(pos.count / 2400));
+        const v = new THREE.Vector3();
+        const n = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i += stride) {
+          v.fromBufferAttribute(pos, i).sub(center).multiplyScalar(scale);
+          if (norm) n.fromBufferAttribute(norm, i).normalize();
+          else n.set(0, 0, 1);
+          pts.push({ x: v.x, y: v.y, z: v.z, nx: n.x, ny: n.y, nz: n.z });
+        }
+      });
+
+      const cols = Math.min(72, Math.max(40, term.cols - 4));
+      const rows = Math.min(26, Math.max(16, term.rows - 4));
+      let angle = 0;
+      let timer = 0;
+
+      const stop = () => {
+        window.clearInterval(timer);
+        headAnimStop = null;
+        term.write('\x1b[?25h\r\n');
+        writePrompt();
+      };
+      headAnimStop = stop;
+
+      term.write('\x1b[2J\x1b[?25l');
+      timer = window.setInterval(() => {
+        const zBuf = new Float32Array(cols * rows).fill(-999);
+        const charBuf = new Array<string>(cols * rows).fill(' ');
+        const ca = Math.cos(angle);
+        const sa = Math.sin(angle);
+
+        for (const p of pts) {
+          const rx = p.x * ca - p.z * sa;
+          const rz = p.x * sa + p.z * ca;
+          const rnx = p.nx * ca - p.nz * sa;
+          const rnz = p.nx * sa + p.nz * ca;
+
+          const sx = Math.floor(cols / 2 + rx * cols * 0.42);
+          const sy = Math.floor(rows / 2 - p.y * rows * 0.52);
+          if (sx >= 0 && sx < cols && sy >= 0 && sy < rows) {
+            const idx = sy * cols + sx;
+            if (rz > zBuf[idx]!) {
+              zBuf[idx] = rz;
+              const lum = Math.max(0.1, Math.min(1, rnx * 0.35 + p.ny * 0.35 + rnz * 0.65));
+              charBuf[idx] = ASCII_RAMP[Math.floor(lum * (ASCII_RAMP.length - 1))] ?? '.';
+            }
+          }
+        }
+
+        let frame = '\x1b[H';
+        for (let r = 0; r < rows; r++) {
+          frame += charBuf.slice(r * cols, (r + 1) * cols).join('') + '\r\n';
+        }
+        term.write(frame);
+        angle += 0.09;
+      }, 65);
+    } catch {
+      term.writeln('Unable to load /models/avatar-mobile.glb');
+      writePrompt();
+    }
   };
 
   const ctx: TerminalContext = {
@@ -54,6 +147,7 @@ export function initShellRuntime(_lang: Locale): void {
       return cwd;
     },
     history,
+    aliases,
     setCwd: (next) => {
       cwd = next;
     },
@@ -71,6 +165,7 @@ export function initShellRuntime(_lang: Locale): void {
       term.clear();
     },
     close: () => {
+      if (headAnimStop) headAnimStop();
       drawer.hidden = true;
       document.getElementById('terminal-toggle')?.setAttribute('aria-expanded', 'false');
       document.getElementById('terminal-toggle')?.focus();
@@ -89,6 +184,9 @@ export function initShellRuntime(_lang: Locale): void {
       ctx.close();
       document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
     },
+    startHeadAscii: () => {
+      void startHeadAscii();
+    },
   };
 
   const runLine = async (cmdText: string) => {
@@ -104,11 +202,17 @@ export function initShellRuntime(_lang: Locale): void {
       const colored = res.isError ? `\x1b[31m${outLine}\x1b[0m` : outLine;
       term.writeln(colored);
     }
-    if (!drawer.hidden) writePrompt();
+    if (!drawer.hidden && !headAnimStop) {
+      writePrompt();
+    }
   };
 
   const playSshIntro = () => {
-    if (sshPlayed) return;
+    if (sshPlayed) {
+      line = '';
+      writePrompt();
+      return;
+    }
     sshPlayed = true;
     const lines = [
       'ssh guest@mohamedboukra',
@@ -124,9 +228,8 @@ export function initShellRuntime(_lang: Locale): void {
         window.clearInterval(timer);
         writePrompt();
       }
-    }, 110);
+    }, 90);
 
-    // Skippable on any key
     const skip = () => {
       window.clearInterval(timer);
       while (idx < lines.length) term.writeln(lines[idx++]!);
@@ -139,6 +242,13 @@ export function initShellRuntime(_lang: Locale): void {
   };
 
   term.onData((data) => {
+    if (headAnimStop) {
+      if (data === 'q' || data === 'Q' || data === '\u0003') {
+        headAnimStop();
+      }
+      return;
+    }
+
     if (data === '\r') {
       term.write('\r\n');
       const cur = line;
@@ -157,48 +267,39 @@ export function initShellRuntime(_lang: Locale): void {
         term.write(rest);
       }
     } else if (data === '\u0003') {
-      // Ctrl+C
       line = '';
       term.write('^C');
       writePrompt();
     } else if (data === '\u000c') {
-      // Ctrl+L
       term.clear();
       writePrompt();
       term.write(line);
     } else if (data === '\u0012') {
-      // Ctrl+R quick reverse search
       const match = [...history].reverse().find((h) => !line || h.includes(line));
       if (match) {
         term.write('\r\x1b[K');
-        const dir = cwd === '/' ? '~' : cwd;
-        term.write(`\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${dir}\x1b[0m$ ${match}`);
+        term.write(`\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${displayCwd()}\x1b[0m$ ${match}`);
         line = match;
       }
     } else if (data === '\x1b[A') {
-      // Up
       if (histIdx > 0) {
         histIdx--;
         const next = history[histIdx] ?? '';
         term.write('\r\x1b[K');
-        const dir = cwd === '/' ? '~' : cwd;
-        term.write(`\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${dir}\x1b[0m$ ${next}`);
+        term.write(`\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${displayCwd()}\x1b[0m$ ${next}`);
         line = next;
       }
     } else if (data === '\x1b[B') {
-      // Down
       if (histIdx < history.length - 1) {
         histIdx++;
         const next = history[histIdx] ?? '';
         term.write('\r\x1b[K');
-        const dir = cwd === '/' ? '~' : cwd;
-        term.write(`\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${dir}\x1b[0m$ ${next}`);
+        term.write(`\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${displayCwd()}\x1b[0m$ ${next}`);
         line = next;
       } else {
         histIdx = history.length;
         term.write('\r\x1b[K');
-        const dir = cwd === '/' ? '~' : cwd;
-        term.write(`\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${dir}\x1b[0m$ `);
+        term.write(`\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${displayCwd()}\x1b[0m$ `);
         line = '';
       }
     } else if (data >= ' ' && data !== '\x7f') {
@@ -211,6 +312,10 @@ export function initShellRuntime(_lang: Locale): void {
   drawer.querySelectorAll<HTMLButtonElement>('[data-term-key]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const k = btn.getAttribute('data-term-key');
+      if (headAnimStop && k === 'ctrlc') {
+        headAnimStop();
+        return;
+      }
       if (k === 'tab') {
         const comp = completeShellInput(line);
         if (comp && comp.length > line.length) {
@@ -220,12 +325,12 @@ export function initShellRuntime(_lang: Locale): void {
       } else if (k === 'up' && histIdx > 0) {
         histIdx--;
         const next = history[histIdx] ?? '';
-        term.write(`\r\x1b[K\x1b[32mguest@mohamed\x1b[0m:~$ ${next}`);
+        term.write(`\r\x1b[K\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${displayCwd()}\x1b[0m$ ${next}`);
         line = next;
       } else if (k === 'down') {
         histIdx = Math.min(history.length, histIdx + 1);
         const next = history[histIdx] ?? '';
-        term.write(`\r\x1b[K\x1b[32mguest@mohamed\x1b[0m:~$ ${next}`);
+        term.write(`\r\x1b[K\x1b[32mguest@mohamed\x1b[0m:\x1b[34m${displayCwd()}\x1b[0m$ ${next}`);
         line = next;
       } else if (k === 'ctrlc') {
         line = '';
