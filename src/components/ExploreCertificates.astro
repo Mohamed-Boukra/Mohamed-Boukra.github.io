@@ -1,0 +1,224 @@
+---
+import Header from './Header.astro';
+import { getViewModel } from '../lib/viewModel';
+import type { Locale } from '../lib/data';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const vm = getViewModel(lang);
+const { ui } = vm;
+
+const toWebpPath = (ev: string) =>
+  ev.replace(/^\/certs\//, '/certs-webp/').replace(/\.(pdf|png|jpe?g)$/i, '.webp');
+
+const items = vm.competitions
+  .filter((c) => c.resolvedEvidence.length > 0)
+  .map((c, idx) => ({
+    id: c.id,
+    title: c.text.title,
+    org: c.org,
+    year: String(c.editionYear ?? c.start?.slice(0, 4) ?? ''),
+    role: c.role ? ui.roles[c.role] : '',
+    webp: toWebpPath(c.resolvedEvidence[0]!),
+    rawUrl: c.resolvedEvidence[0]!,
+    side: idx % 2 === 0 ? 'left' : 'right',
+  }));
+---
+
+<Header lang={lang} ui={ui} />
+
+<main class="explore-main" id="main-content">
+  <div class="container explore-topbar">
+    <a class="btn-ghost" href={`/${lang}/#competitions`}>
+      ← {ui.labels.backToPortfolio}
+    </a>
+    <div class="explore-title-wrap">
+      <h1>{ui.sections.competitions}</h1>
+    </div>
+    <button
+      type="button"
+      class="btn-secondary"
+      id="corridor-mode-btn"
+      aria-pressed="false"
+      data-label-grid={ui.labels.corridorGrid}
+      data-label-walk={ui.labels.corridorWalk}
+    >
+      {ui.labels.corridorGrid}
+    </button>
+  </div>
+
+  <!-- CSS 3D Gallery Corridor -->
+  <section class="corridor-viewport" id="corridor-viewport" aria-label={ui.sections.competitions}>
+    <div class="corridor-stage" id="corridor-stage">
+      {items.map((item, idx) => (
+        <button
+          type="button"
+          class={`corridor-frame is-${item.side}`}
+          data-corridor-item={idx}
+          data-title={item.title}
+          data-meta={`${item.year} · ${item.role} · ${item.org}`}
+          data-webp={item.webp}
+          data-raw={item.rawUrl}
+          style={`--z-idx:${idx};`}
+        >
+          <img src={item.webp} alt={item.title} loading="lazy" />
+          <span class="corridor-caption">
+            <strong>{item.title}</strong>
+            <span>{item.year} · {item.role}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <!-- Grid fallback / toggle view -->
+  <section class="container corridor-grid" id="corridor-grid" hidden>
+    {items.map((item, idx) => (
+      <button
+        type="button"
+        class="corridor-grid-card"
+        data-corridor-item={idx}
+        data-title={item.title}
+        data-meta={`${item.year} · ${item.role} · ${item.org}`}
+        data-webp={item.webp}
+        data-raw={item.rawUrl}
+      >
+        <img src={item.webp} alt={item.title} loading="lazy" />
+        <div class="corridor-grid-meta">
+          <strong>{item.title}</strong>
+          <span class="muted">{item.year} · {item.role}</span>
+        </div>
+      </button>
+    ))}
+  </section>
+</main>
+
+<dialog class="cert-dialog" id="corridor-dialog" aria-labelledby="corridor-dialog-title">
+  <div class="cert-dialog-head">
+    <div>
+      <strong id="corridor-dialog-title"></strong>
+      <div class="muted" id="corridor-dialog-meta" style="font-size:0.875rem"></div>
+    </div>
+    <div style="display:flex;gap:0.5rem;align-items:center;">
+      <button type="button" class="cert-btn" id="corridor-prev" aria-label="Previous">←</button>
+      <button type="button" class="cert-btn" id="corridor-next" aria-label="Next">→</button>
+      <a class="cert-btn" id="corridor-open-raw" href="#" target="_blank" rel="noopener">
+        {ui.labels.openNewTab}
+      </a>
+      <button type="button" class="cert-btn" id="corridor-close">{ui.labels.close}</button>
+    </div>
+  </div>
+  <div class="cert-dialog-body">
+    <img class="cert-dialog-media" id="corridor-dialog-img" src="" alt="" />
+  </div>
+</dialog>
+
+<script>
+  import { initApp } from '../scripts/app';
+  const lang = document.body.dataset.lang === 'fr' ? 'fr' : 'en';
+  initApp(lang);
+
+  const viewport = document.getElementById('corridor-viewport');
+  const stage = document.getElementById('corridor-stage');
+  const grid = document.getElementById('corridor-grid');
+  const modeBtn = document.getElementById('corridor-mode-btn');
+  const frames = Array.from(document.querySelectorAll<HTMLButtonElement>('#corridor-stage [data-corridor-item]'));
+  const allBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-corridor-item]'));
+
+  const dialog = document.getElementById('corridor-dialog') as HTMLDialogElement | null;
+  const dTitle = document.getElementById('corridor-dialog-title');
+  const dMeta = document.getElementById('corridor-dialog-meta');
+  const dImg = document.getElementById('corridor-dialog-img') as HTMLImageElement | null;
+  const dRaw = document.getElementById('corridor-open-raw') as HTMLAnchorElement | null;
+  const dPrev = document.getElementById('corridor-prev');
+  const dNext = document.getElementById('corridor-next');
+  const dClose = document.getElementById('corridor-close');
+
+  let scrollDepth = 0;
+  let activeIdx = 0;
+  let isGrid = false;
+
+  const layoutCorridor = () => {
+    if (isGrid) return;
+    const spacing = 360;
+    frames.forEach((f, idx) => {
+      const z = -idx * spacing + scrollDepth;
+      const side = f.classList.contains('is-left') ? -1 : 1;
+      const x = side * 260;
+      const rotY = side * -28;
+      const opacity = z > 220 || z < -2200 ? 0 : Math.max(0.15, 1 - Math.abs(z) / 2100);
+      f.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${rotY}deg)`;
+      f.style.opacity = String(opacity);
+      f.style.pointerEvents = opacity < 0.05 ? 'none' : 'auto';
+    });
+  };
+
+  layoutCorridor();
+
+  viewport?.addEventListener(
+    'wheel',
+    (e) => {
+      if (isGrid) return;
+      e.preventDefault();
+      const maxDepth = Math.max(0, (frames.length - 1) * 360);
+      scrollDepth = Math.max(0, Math.min(maxDepth, scrollDepth + e.deltaY * 1.1));
+      layoutCorridor();
+    },
+    { passive: false }
+  );
+
+  modeBtn?.addEventListener('click', () => {
+    isGrid = !isGrid;
+    if (viewport) viewport.hidden = isGrid;
+    if (grid) grid.hidden = !isGrid;
+    modeBtn.setAttribute('aria-pressed', String(isGrid));
+    modeBtn.textContent = isGrid
+      ? modeBtn.getAttribute('data-label-walk') ?? 'Corridor view'
+      : modeBtn.getAttribute('data-label-grid') ?? 'Grid view';
+  });
+
+  const openModal = (idx: number) => {
+    const safeIdx = ((idx % frames.length) + frames.length) % frames.length;
+    activeIdx = safeIdx;
+    const el = frames[safeIdx];
+    if (!el || !dialog || !dTitle || !dMeta || !dImg || !dRaw) return;
+    dTitle.textContent = el.getAttribute('data-title') ?? '';
+    dMeta.textContent = el.getAttribute('data-meta') ?? '';
+    dImg.src = el.getAttribute('data-webp') ?? '';
+    dImg.alt = el.getAttribute('data-title') ?? '';
+    dRaw.href = el.getAttribute('data-raw') ?? '#';
+    if (!dialog.open) dialog.showModal();
+  };
+
+  allBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-corridor-item') ?? '0');
+      openModal(idx);
+    });
+  });
+
+  dPrev?.addEventListener('click', () => openModal(activeIdx - 1));
+  dNext?.addEventListener('click', () => openModal(activeIdx + 1));
+  dClose?.addEventListener('click', () => dialog?.close());
+
+  window.addEventListener('keydown', (e) => {
+    if (dialog?.open) {
+      if (e.key === 'ArrowLeft') openModal(activeIdx - 1);
+      else if (e.key === 'ArrowRight') openModal(activeIdx + 1);
+      return;
+    }
+    if (!isGrid) {
+      const maxDepth = Math.max(0, (frames.length - 1) * 360);
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+        scrollDepth = Math.min(maxDepth, scrollDepth + 180);
+        layoutCorridor();
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+        scrollDepth = Math.max(0, scrollDepth - 180);
+        layoutCorridor();
+      }
+    }
+  });
+</script>

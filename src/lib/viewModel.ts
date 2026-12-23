@@ -19,6 +19,16 @@ export interface SkillProof {
   projects: { id: string; title: string }[];
 }
 
+export interface SkillNode {
+  id: string;
+  name: string;
+  group: 'languages' | 'aiAndBackend' | 'mobileAndWeb' | 'tools';
+  x: number;
+  y: number;
+  keywords: string[];
+  proofs: { id: string; title: string; kind: string }[];
+}
+
 export interface SkillGroupView {
   key: 'languages' | 'aiAndBackend' | 'mobileAndWeb' | 'tools';
   label: string;
@@ -53,6 +63,7 @@ export interface PortfolioViewModel {
   projectsCommunity: ResolvedEntry[];
   projectsRepos: ResolvedEntry[];
   skillGroups: SkillGroupView[];
+  skillNodes: SkillNode[];
   journeyStages: JourneyStageView[];
   careerGitLog: string[];
 }
@@ -125,6 +136,41 @@ function buildSkillGroups(ui: UiStrings, projects: ResolvedEntry[]): SkillGroupV
         { name: 'Docker', projects: [] },
       ],
     },
+  ];
+}
+
+function buildSkillNodes(entries: ResolvedEntry[]): SkillNode[] {
+  const findProof = (keywords: string[]) =>
+    entries
+      .filter((p) => {
+        if (p.kind !== 'project' && p.kind !== 'experience' && p.kind !== 'competition') return false;
+        const hay = `${p.text.title} ${p.text.summary} ${(p.tags ?? []).join(' ')} ${(p.text.bullets ?? [])
+          .map((b) => (typeof b === 'string' ? b : b.text))
+          .join(' ')}`.toLowerCase();
+        return keywords.some((kw) => hay.includes(kw.toLowerCase()));
+      })
+      .map((p) => ({ id: p.id, title: p.text.title, kind: p.kind }));
+
+  return [
+    { id: 'csp-ga', name: 'CSP & Genetic Algorithms', group: 'aiAndBackend', x: 0.22, y: 0.24, keywords: ['ai', 'search', 'optimization', 'scheduling', 'math', 'algorithm'], proofs: findProof(['csp', 'genetic']) },
+    { id: 'onnx-cv', name: 'ONNX / InsightFace / MediaPipe', group: 'aiAndBackend', x: 0.34, y: 0.20, keywords: ['ai', 'vision', 'biometric', 'kyc', 'cuda', 'neural'], proofs: findProof(['onnx', 'insightface', 'mediapipe']) },
+    { id: 'python', name: 'Python', group: 'languages', x: 0.28, y: 0.36, keywords: ['ai', 'backend', 'script', 'data', 'solver'], proofs: findProof(['python', 'fastapi']) },
+    { id: 'fastapi', name: 'FastAPI', group: 'aiAndBackend', x: 0.40, y: 0.38, keywords: ['backend', 'api', 'server', 'python', 'sse'], proofs: findProof(['fastapi']) },
+    { id: 'supabase', name: 'Supabase', group: 'aiAndBackend', x: 0.50, y: 0.33, keywords: ['backend', 'database', 'postgres', 'auth'], proofs: findProof(['supabase']) },
+    { id: 'flutter', name: 'Flutter', group: 'mobileAndWeb', x: 0.72, y: 0.28, keywords: ['mobile', 'android', 'ios', 'app', 'ui', 'cross-platform'], proofs: findProof(['flutter']) },
+    { id: 'dart', name: 'Dart', group: 'languages', x: 0.82, y: 0.24, keywords: ['mobile', 'flutter', 'app', 'language'], proofs: findProof(['dart', 'flutter']) },
+    { id: 'kotlin', name: 'Kotlin (Android)', group: 'languages', x: 0.80, y: 0.42, keywords: ['mobile', 'android', 'native', 'overlay', 'service'], proofs: findProof(['kotlin']) },
+    { id: 'provider', name: 'Provider', group: 'mobileAndWeb', x: 0.66, y: 0.44, keywords: ['mobile', 'flutter', 'state', 'app'], proofs: findProof(['provider']) },
+    { id: 'mlkit', name: 'Google ML Kit', group: 'mobileAndWeb', x: 0.58, y: 0.26, keywords: ['mobile', 'vision', 'camera', 'ai', 'android'], proofs: findProof(['ml kit']) },
+    { id: 'firebase', name: 'Firebase', group: 'aiAndBackend', x: 0.73, y: 0.56, keywords: ['mobile', 'backend', 'auth', 'firestore', 'cloud'], proofs: findProof(['firebase']) },
+    { id: 'javascript', name: 'JavaScript', group: 'languages', x: 0.50, y: 0.64, keywords: ['web', 'frontend', 'spa', 'browser'], proofs: findProof(['javascript']) },
+    { id: 'html-css', name: 'HTML / CSS', group: 'languages', x: 0.60, y: 0.74, keywords: ['web', 'frontend', 'ui', 'layout'], proofs: findProof(['html', 'css']) },
+    { id: 'tailwind', name: 'Tailwind CSS', group: 'mobileAndWeb', x: 0.48, y: 0.78, keywords: ['web', 'frontend', 'css', 'ui'], proofs: findProof(['tailwind']) },
+    { id: 'cpp', name: 'C++', group: 'languages', x: 0.20, y: 0.62, keywords: ['c++', 'algorithms', 'olympiad', 'competitive', 'teaching', 'coaching', 'a2sv'], proofs: findProof(['c++', 'olympiad', 'a2sv', 'informatics']) },
+    { id: 'latex', name: 'LaTeX', group: 'tools', x: 0.16, y: 0.48, keywords: ['math', 'teaching', 'olympiad', 'writing', 'proofs'], proofs: findProof(['olympiad', 'mathematical']) },
+    { id: 'git-linux', name: 'Git & Linux (CLI)', group: 'tools', x: 0.30, y: 0.76, keywords: ['linux', 'cli', 'git', 'systems', 'devops'], proofs: findProof(['linux', 'github']) },
+    { id: 'riscv', name: 'RISC-V', group: 'languages', x: 0.14, y: 0.76, keywords: ['systems', 'assembly', 'hardware', 'architecture'], proofs: [] },
+    { id: 'docker', name: 'Docker', group: 'tools', x: 0.36, y: 0.54, keywords: ['backend', 'containers', 'devops', 'deployment'], proofs: [] },
   ];
 }
 
@@ -201,6 +247,7 @@ export function getViewModel(lang: Locale): PortfolioViewModel {
   const allProjectAndRepo = [...projectsFeatured, ...projectsRepos];
 
   const skillGroups = buildSkillGroups(ui, allProjectAndRepo);
+  const skillNodes = buildSkillNodes(entries);
   const journeyStages = buildJourneyStages(ui, entries);
   const careerGitLog = buildCareerGitLog(entries, lang);
 
@@ -218,6 +265,7 @@ export function getViewModel(lang: Locale): PortfolioViewModel {
     projectsCommunity,
     projectsRepos,
     skillGroups,
+    skillNodes,
     journeyStages,
     careerGitLog,
   };

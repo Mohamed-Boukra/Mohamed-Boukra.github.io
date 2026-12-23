@@ -123,7 +123,14 @@
       "mobileAndWeb": "Mobile & Web",
       "tools": "Ingénierie & Outils"
     },
-    "provenIn": "Utilisé dans"
+    "provenIn": "Utilisé dans",
+    "exploreCertificates": "Explorer les attestations",
+    "exploreSkills": "Explorer les compétences",
+    "backToPortfolio": "Retour au portfolio",
+    "corridorGrid": "Vue grille",
+    "corridorWalk": "Vue galerie",
+    "skillsSearchPlaceholder": "Chercher (ex : teaching, mobile, C++)...",
+    "skillsSelectPrompt": "Sélectionnez une compétence pour voir les projets et événements associés."
   },
   "roles": {
     "contestant": "Candidat",

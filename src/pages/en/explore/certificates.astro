@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ExploreCertificates from '../../../components/ExploreCertificates.astro';
+import { getUi } from '../../../lib/data';
+
+const ui = getUi('en');
+---
+
+<BaseLayout
+  lang="en"
+  title={`${ui.labels.exploreCertificates} — ${ui.meta.title}`}
+  description={ui.meta.description}
+  canonicalPath="/en/explore/certificates/"
+>
+  <ExploreCertificates lang="en" />
+</BaseLayout>

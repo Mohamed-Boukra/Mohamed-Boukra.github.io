@@ -123,7 +123,14 @@
       "mobileAndWeb": "Mobile & Web",
       "tools": "Engineering & Tooling"
     },
-    "provenIn": "Used in"
+    "provenIn": "Used in",
+    "exploreCertificates": "Explore certificates",
+    "exploreSkills": "Explore skills",
+    "backToPortfolio": "Back to portfolio",
+    "corridorGrid": "Grid view",
+    "corridorWalk": "Corridor view",
+    "skillsSearchPlaceholder": "Search skills (e.g. teaching, mobile, C++)...",
+    "skillsSelectPrompt": "Select a skill node to see the projects and events that prove it."
   },
   "roles": {
     "contestant": "Contestant",

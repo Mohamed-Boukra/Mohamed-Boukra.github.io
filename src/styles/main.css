@@ -1192,6 +1192,205 @@ dialog.cert-dialog::backdrop {
   }
 }
 
+.explore-quiet-link {
+  margin-top: 1.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.explore-main {
+  padding-block: 2rem 4rem;
+}
+
+.explore-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.explore-title-wrap h1 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+/* CSS 3D Certificate Corridor */
+.corridor-viewport {
+  position: relative;
+  height: 70vh;
+  min-height: 28rem;
+  perspective: 950px;
+  overflow: hidden;
+  border-block: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.corridor-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.corridor-frame {
+  position: absolute;
+  width: 18rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  padding: 0.75rem;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink);
+  font: inherit;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.corridor-frame img {
+  width: 100%;
+  height: 12rem;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+.corridor-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.corridor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1.5rem;
+}
+
+.corridor-grid-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+  text-align: left;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.corridor-grid-card img {
+  width: 100%;
+  height: 12rem;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+.corridor-grid-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
+  .corridor-frame {
+    width: 13rem;
+  }
+}
+
+/* Skills constellation */
+.skills-search {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  padding: 0.55rem 0.85rem;
+  min-width: 16rem;
+}
+
+.skills-space-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .skills-space-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.skills-space {
+  position: relative;
+  height: 70vh;
+  min-height: 24rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.skills-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.skill-edge-line {
+  stroke: var(--primary);
+  stroke-width: 1.5;
+  stroke-opacity: 0.6;
+}
+
+.skill-point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.skill-point:hover,
+.skill-point.is-selected,
+.skill-point.is-match {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+  z-index: 3;
+}
+
+.skill-point.is-dimmed {
+  opacity: 0.25;
+}
+
+.skills-detail {
+  padding: 1.15rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.skills-detail-list {
+  margin: 0.65rem 0 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9375rem;
+}
+
 /* Scroll reveal helpers (progressive enhancement: visible without JS) */
 .js-ready [data-reveal] {
   opacity: 0;

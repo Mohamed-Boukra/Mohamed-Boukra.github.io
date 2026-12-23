@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ExploreSkills from '../../../components/ExploreSkills.astro';
+import { getUi } from '../../../lib/data';
+
+const ui = getUi('en');
+---
+
+<BaseLayout
+  lang="en"
+  title={`${ui.labels.exploreSkills} — ${ui.meta.title}`}
+  description={ui.meta.description}
+  canonicalPath="/en/explore/skills/"
+>
+  <ExploreSkills lang="en" />
+</BaseLayout>
