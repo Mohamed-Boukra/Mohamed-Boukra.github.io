@@ -467,49 +467,53 @@ const shellPayload = JSON.stringify({
         <p class="section-lead">{ui.contact.subline}</p>
       </div>
 
-      <div class="contact-grid" data-reveal>
-        <div class="contact-row">
-          <span class="contact-label">{ui.labels.emailLabel}</span>
-          <a class="contact-value" href={`mailto:${identity.email}`}>{identity.email}</a>
-          <button
-            type="button"
-            class="btn-secondary"
-            id="copy-email-btn"
-            data-email={identity.email}
-            data-label-copy={ui.labels.copyEmail}
-            data-label-copied={ui.labels.copied}
-          >
-            {ui.labels.copyEmail}
-          </button>
+      <div class="contact-layout">
+        <div class="contact-grid" data-reveal>
+          <div class="contact-row">
+            <span class="contact-label">{ui.labels.emailLabel}</span>
+            <a class="contact-value" href={`mailto:${identity.email}`}>{identity.email}</a>
+            <button
+              type="button"
+              class="btn-secondary"
+              id="copy-email-btn"
+              data-email={identity.email}
+              data-label-copy={ui.labels.copyEmail}
+              data-label-copied={ui.labels.copied}
+            >
+              {ui.labels.copyEmail}
+            </button>
+          </div>
+
+          <div class="contact-row">
+            <span class="contact-label">{ui.labels.phoneLabel}</span>
+            <button
+              type="button"
+              class="btn-secondary"
+              id="reveal-phone-btn"
+              data-phone-b64={identity.phoneB64}
+            >
+              {ui.labels.showPhone}
+            </button>
+            <span class="contact-value" id="phone-output" hidden></span>
+          </div>
+
+          <div class="contact-row">
+            <span class="contact-label">{ui.labels.locationLabel}</span>
+            <span class="contact-value">{identity.location[lang]}</span>
+          </div>
+
+          <div class="contact-row">
+            <span class="contact-label">Links</span>
+            <a class="btn-secondary" href={identity.github} target="_blank" rel="noopener">
+              {ui.contact.github} ↗
+            </a>
+            <a class="btn-secondary" href={identity.linkedin} target="_blank" rel="noopener">
+              {ui.contact.linkedin} ↗
+            </a>
+          </div>
         </div>
 
-        <div class="contact-row">
-          <span class="contact-label">{ui.labels.phoneLabel}</span>
-          <button
-            type="button"
-            class="btn-secondary"
-            id="reveal-phone-btn"
-            data-phone-b64={identity.phoneB64}
-          >
-            {ui.labels.showPhone}
-          </button>
-          <span class="contact-value" id="phone-output" hidden></span>
-        </div>
-
-        <div class="contact-row">
-          <span class="contact-label">{ui.labels.locationLabel}</span>
-          <span class="contact-value">{identity.location[lang]}</span>
-        </div>
-
-        <div class="contact-row">
-          <span class="contact-label">Links</span>
-          <a class="btn-secondary" href={identity.github} target="_blank" rel="noopener">
-            {ui.contact.github} ↗
-          </a>
-          <a class="btn-secondary" href={identity.linkedin} target="_blank" rel="noopener">
-            {ui.contact.linkedin} ↗
-          </a>
-        </div>
+        <div class="contact-head-stage" id="contact-head-stage" aria-hidden="true"></div>
       </div>
     </div>
   </section>

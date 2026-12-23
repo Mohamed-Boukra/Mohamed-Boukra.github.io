@@ -226,9 +226,10 @@ export function initApp(lang: Locale): void {
   initCertLightbox();
   initContactActions();
 
-  // Phase 3: Background canvas + lazy 3D portrait
+  // Background canvas + hero 2D portrait + lazy Contact 3D head
   void import('./background').then((m) => m.initBackgroundCanvas()).catch(() => {});
   void import('./portrait').then((m) => m.initPortraitStage()).catch(() => {});
+  void import('./contactHead').then((m) => m.initContactHeadLazy()).catch(() => {});
 
   // Phase 4: Scroll animations & Journey path
   void import('./motion').then((m) => m.initScrollMotion()).catch(() => {});

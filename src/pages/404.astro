@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import { getUi } from '../lib/data';
+
+const ui = getUi('en');
+---
+
+<BaseLayout
+  lang="en"
+  title="404 — Page Not Found | Mohamed Boukra"
+  description="Page not found on mohamedboukra.cv"
+  canonicalPath="/404.html"
+>
+  <Header lang="en" ui={ui} />
+  <main class="section" id="main-content">
+    <div class="container not-found-layout">
+      <div>
+        <h1 class="hero-title"><span class="line">404</span></h1>
+        <p class="section-lead">
+          This route does not exist. The head is looking around for it too.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="/en/">Back to English</a>
+          <a class="btn-secondary" href="/fr/">Retour en français</a>
+        </div>
+      </div>
+      <div class="contact-head-stage" id="not-found-head" aria-hidden="true"></div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  import { mountPointCloudHead } from '../scripts/contactHead';
+  void mountPointCloudHead({ containerId: 'not-found-head', lostMode: true });
+</script>
