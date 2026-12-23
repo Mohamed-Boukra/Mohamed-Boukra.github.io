@@ -65,7 +65,7 @@ export function getResolvedEntries(
   const includeNeedsDetails = options.includeNeedsDetails ?? false;
 
   return entries
-    .filter((e) => includeNeedsDetails || e.status !== 'needs-details')
+    .filter((e) => !e.hidden && (includeNeedsDetails || e.status !== 'needs-details'))
     .map((entry) => {
       const text = texts[entry.id];
       if (!text) {

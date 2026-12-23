@@ -65,7 +65,10 @@
     "start": "2026-01",
     "end": "2026-08",
     "location": "Remote",
-    "tags": ["C++", "Data Structures"],
+    "tags": [
+      "C++",
+      "Data Structures"
+    ],
     "links": [
       {
         "label": "A2SV_Problems",
@@ -81,7 +84,12 @@
     "kind": "experience",
     "org": "Algerian Mathematical Olympiad (2nd edition)",
     "role": "committee",
-    "roles": ["organizer", "corrector", "committee", "coach"],
+    "roles": [
+      "organizer",
+      "corrector",
+      "committee",
+      "coach"
+    ],
     "start": "2025-06",
     "end": "2025-07",
     "location": "Algiers, Algeria",
@@ -104,7 +112,9 @@
     "start": "2025-03",
     "end": "2025-07",
     "location": "Remote",
-    "evidence": ["certs/aoa-2025-trainer.pdf"],
+    "evidence": [
+      "certs/aoa-2025-trainer.pdf"
+    ],
     "status": "verified",
     "source": "AOA Rising Stars certificate",
     "cv": true,
@@ -115,7 +125,10 @@
     "kind": "experience",
     "org": "1st North African Olympiad in Informatics",
     "role": "committee",
-    "roles": ["committee", "invigilator"],
+    "roles": [
+      "committee",
+      "invigilator"
+    ],
     "start": "2025-04",
     "end": "2025-04",
     "location": "Algiers, Algeria",
@@ -146,7 +159,9 @@
     "role": "observer",
     "start": "2026-03",
     "end": "2026-03",
-    "evidence": ["certs/ofm-2026-observer.png"],
+    "evidence": [
+      "certs/ofm-2026-observer.png"
+    ],
     "status": "verified",
     "source": "OFM 2026 observer certificate",
     "cv": true,
@@ -159,7 +174,9 @@
     "role": "committee",
     "start": "2025-06",
     "end": "2025-07",
-    "evidence": ["certs/almo-2025-committee.pdf"],
+    "evidence": [
+      "certs/almo-2025-committee.pdf"
+    ],
     "status": "verified",
     "source": "ALMO 2025 certificate (6 July 2025)",
     "cv": true,
@@ -172,7 +189,9 @@
     "role": "coach",
     "start": "2025-06",
     "end": "2025-07",
-    "evidence": ["certs/almo-2025-coach.pdf"],
+    "evidence": [
+      "certs/almo-2025-coach.pdf"
+    ],
     "status": "verified",
     "source": "ALMO 2025 certificate (6 July 2025)",
     "cv": true,
@@ -185,7 +204,9 @@
     "role": "organizer",
     "start": "2025-06",
     "end": "2025-07",
-    "evidence": ["certs/almo-2025-organizer.pdf"],
+    "evidence": [
+      "certs/almo-2025-organizer.pdf"
+    ],
     "status": "verified",
     "source": "ALMO 2025 certificate (6 July 2025)",
     "cv": true,
@@ -198,7 +219,9 @@
     "role": "corrector",
     "start": "2025-06",
     "end": "2025-07",
-    "evidence": ["certs/almo-2025-corrector.pdf"],
+    "evidence": [
+      "certs/almo-2025-corrector.pdf"
+    ],
     "status": "verified",
     "source": "ALMO 2025 certificate (6 July 2025)",
     "cv": true,
@@ -211,7 +234,9 @@
     "role": "committee",
     "start": "2025-04",
     "end": "2025-04",
-    "evidence": ["certs/naoi-2025-committee.pdf"],
+    "evidence": [
+      "certs/naoi-2025-committee.pdf"
+    ],
     "status": "verified",
     "source": "NAOI 2025 committee certificate",
     "cv": true,
@@ -224,7 +249,9 @@
     "role": "invigilator",
     "start": "2025-04",
     "end": "2025-04",
-    "evidence": ["certs/naoi-2025-invigilator.pdf"],
+    "evidence": [
+      "certs/naoi-2025-invigilator.pdf"
+    ],
     "status": "verified",
     "source": "NAOI 2025 invigilator certificate",
     "cv": true,
@@ -250,7 +277,9 @@
     "role": "contestant",
     "start": "2024-03",
     "end": "2024-03",
-    "evidence": ["certs/ofm-2024.pdf"],
+    "evidence": [
+      "certs/ofm-2024.pdf"
+    ],
     "status": "verified",
     "source": "OFM 2024 participation diploma",
     "cv": true,
@@ -263,7 +292,9 @@
     "role": "contestant",
     "start": "2023-12",
     "end": "2023-12",
-    "evidence": ["certs/emc-2023.pdf"],
+    "evidence": [
+      "certs/emc-2023.pdf"
+    ],
     "status": "verified",
     "source": "EMC 2023 certificate of attendance",
     "cv": true,
@@ -276,7 +307,9 @@
     "role": "contestant",
     "start": "2023-10",
     "end": "2023-10",
-    "evidence": ["certs/igo-2023.pdf"],
+    "evidence": [
+      "certs/igo-2023.pdf"
+    ],
     "status": "verified",
     "source": "10th IGO certificate",
     "cv": true,
@@ -309,7 +342,9 @@
       "MiniFASNet",
       "Supabase"
     ],
-    "evidence": ["certs/technocraft-2026.jpg"],
+    "evidence": [
+      "certs/technocraft-2026.jpg"
+    ],
     "featured": true,
     "highlightStatus": "self-reported",
     "status": "verified",
@@ -323,7 +358,16 @@
     "start": "2026-03",
     "end": "2026-06",
     "location": "Algiers",
-    "tags": ["Python", "FastAPI", "Pydantic", "SSE", "JavaScript", "Genetic Algorithms", "CSP", "A*"],
+    "tags": [
+      "Python",
+      "FastAPI",
+      "Pydantic",
+      "SSE",
+      "JavaScript",
+      "Genetic Algorithms",
+      "CSP",
+      "A*"
+    ],
     "featured": true,
     "status": "verified",
     "source": "ENSIA Introduction to AI project report",
@@ -333,7 +377,12 @@
     "id": "notibac",
     "kind": "project",
     "org": "Personal",
-    "tags": ["Flutter", "Dart", "Kotlin", "Android"],
+    "tags": [
+      "Flutter",
+      "Dart",
+      "Kotlin",
+      "Android"
+    ],
     "links": [
       {
         "label": "GitHub",
@@ -349,7 +398,13 @@
     "id": "afrah",
     "kind": "project",
     "org": "ENSIA",
-    "tags": ["Flutter", "Dart", "Firebase", "Provider", "easy_localization"],
+    "tags": [
+      "Flutter",
+      "Dart",
+      "Firebase",
+      "Provider",
+      "easy_localization"
+    ],
     "featured": true,
     "status": "verified",
     "source": "Owner project description",
@@ -359,7 +414,14 @@
     "id": "jibli-m3ak",
     "kind": "project",
     "org": "ENSIA",
-    "tags": ["HTML", "CSS", "Tailwind CSS", "JavaScript", "Leaflet", "flatpickr"],
+    "tags": [
+      "HTML",
+      "CSS",
+      "Tailwind CSS",
+      "JavaScript",
+      "Leaflet",
+      "flatpickr"
+    ],
     "links": [
       {
         "label": "GitHub",
@@ -375,7 +437,10 @@
     "id": "library-management",
     "kind": "project",
     "org": "Personal",
-    "tags": ["C++", "Qt"],
+    "tags": [
+      "C++",
+      "Qt"
+    ],
     "featured": false,
     "status": "needs-details",
     "source": "Candidate project",
@@ -418,70 +483,126 @@
     "id": "repo-ludolho",
     "kind": "repo",
     "org": "GitHub",
-    "tags": ["Dart"],
-    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/LudoLho" }],
+    "tags": [
+      "Dart"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Mohamed-Boukra/LudoLho"
+      }
+    ],
     "status": "verified",
     "source": "GitHub repo list",
-    "cv": false
+    "cv": false,
+    "hidden": true
   },
   {
     "id": "repo-dragonpedia",
     "kind": "repo",
     "org": "GitHub",
-    "tags": ["Dart"],
-    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/dragonpedia" }],
+    "tags": [
+      "Dart"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Mohamed-Boukra/dragonpedia"
+      }
+    ],
     "status": "verified",
     "source": "GitHub repo list",
-    "cv": false
+    "cv": false,
+    "hidden": true
   },
   {
     "id": "repo-mobile-backend-flask",
     "kind": "repo",
     "org": "GitHub",
-    "tags": ["Python"],
-    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/mobile-backend-flask" }],
+    "tags": [
+      "Python"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Mohamed-Boukra/mobile-backend-flask"
+      }
+    ],
     "status": "verified",
     "source": "GitHub repo list",
-    "cv": false
+    "cv": false,
+    "hidden": true
   },
   {
     "id": "repo-oop-ensia-labs",
     "kind": "repo",
     "org": "GitHub",
-    "tags": ["C++"],
-    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/OOP-ENSIA-Labs" }],
+    "tags": [
+      "C++"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Mohamed-Boukra/OOP-ENSIA-Labs"
+      }
+    ],
     "status": "verified",
     "source": "GitHub repo list",
-    "cv": false
+    "cv": false,
+    "hidden": true
   },
   {
     "id": "repo-ensia-math-sols",
     "kind": "repo",
     "org": "GitHub",
-    "tags": ["TeX"],
-    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/ensia-math-sols" }],
+    "tags": [
+      "TeX"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Mohamed-Boukra/ensia-math-sols"
+      }
+    ],
     "status": "verified",
     "source": "GitHub repo list",
-    "cv": false
+    "cv": false,
+    "hidden": true
   },
   {
     "id": "repo-ensia-linear-algebra-sols",
     "kind": "repo",
     "org": "GitHub",
-    "tags": ["TeX"],
-    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/ensia-linear-algebra-sols" }],
+    "tags": [
+      "TeX"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Mohamed-Boukra/ensia-linear-algebra-sols"
+      }
+    ],
     "status": "verified",
     "source": "GitHub repo list",
-    "cv": false
+    "cv": false,
+    "hidden": true
   },
   {
     "id": "repo-a2sv-problems",
     "kind": "repo",
     "org": "GitHub",
-    "tags": ["Python"],
-    "links": [{ "label": "GitHub", "url": "https://github.com/Mohamed-Boukra/A2SV_Problems" }],
+    "tags": [
+      "Python"
+    ],
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/Mohamed-Boukra/A2SV_Problems"
+      }
+    ],
     "status": "verified",
     "source": "GitHub repo list",
-    "cv": false
+    "cv": false,
+    "hidden": true
   }
 ]

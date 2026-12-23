@@ -51,6 +51,7 @@ export const EntrySchema = z
     evidenceSlot: z.string().optional(),
     source: z.string().optional(),
     featured: z.boolean().optional(),
+    hidden: z.boolean().optional(),
     highlightStatus: StatusSchema.optional(),
     status: StatusSchema,
     cv: z.boolean().optional(),

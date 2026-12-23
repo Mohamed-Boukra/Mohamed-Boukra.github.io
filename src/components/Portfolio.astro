@@ -377,23 +377,6 @@ const shellPayload = JSON.stringify({
           ))}
         </div>
       </div>
-
-      <div class="sub-block" data-reveal>
-        <h3 class="sub-block-title">{ui.labels.alsoOnGithub}</h3>
-        <div class="repo-grid">
-          {vm.projectsRepos.map((repo) => (
-            <div class="repo-row">
-              <div>
-                <a href={repo.links?.[0]?.url} target="_blank" rel="noopener">
-                  {repo.text.title}
-                </a>
-                <span class="muted"> — {repo.text.summary}</span>
-              </div>
-              {repo.tags?.[0] && <span class="role-tag">{repo.tags[0]}</span>}
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
   </section>
 
@@ -550,7 +533,7 @@ const shellPayload = JSON.stringify({
   <div class="cert-dialog-body" id="cert-lightbox-body"></div>
 </dialog>
 
-<!-- Terminal Drawer -->
+<!-- Fullscreen xterm.js Terminal -->
 <aside
   class="terminal-drawer"
   id="terminal-drawer"
@@ -558,31 +541,13 @@ const shellPayload = JSON.stringify({
   aria-label={ui.terminal.title}
   hidden
 >
-  <div class="terminal-head">
-    <span class="terminal-title">{ui.terminal.title}</span>
-    <button type="button" class="terminal-close" id="terminal-close">
-      {ui.labels.close} (Esc)
-    </button>
+  <div class="xterm-mount" id="xterm-mount"></div>
+  <div class="terminal-mobile-keys" aria-label="Terminal keys">
+    <button type="button" data-term-key="tab">Tab</button>
+    <button type="button" data-term-key="up">↑</button>
+    <button type="button" data-term-key="down">↓</button>
+    <button type="button" data-term-key="ctrlc">Ctrl+C</button>
   </div>
-  <div class="terminal-suggestions" id="terminal-suggestions" aria-label="Quick commands">
-    {['help', 'about', 'projects', 'competitions', 'skills', 'contact', 'cv', 'clear'].map((cmd) => (
-      <button type="button" class="term-chip" data-term-cmd={cmd}>
-        {cmd}
-      </button>
-    ))}
-  </div>
-  <div class="terminal-log" id="terminal-log" role="log" aria-live="polite"></div>
-  <form class="terminal-form" id="terminal-form" autocomplete="off">
-    <span class="terminal-prompt">{ui.terminal.prompt}</span>
-    <input
-      type="text"
-      class="terminal-input"
-      id="terminal-input"
-      aria-label={ui.terminal.inputLabel}
-      spellcheck="false"
-      autocapitalize="off"
-    />
-  </form>
 </aside>
 
 <script id="portfolio-data" type="application/json" set:html={shellPayload}></script>

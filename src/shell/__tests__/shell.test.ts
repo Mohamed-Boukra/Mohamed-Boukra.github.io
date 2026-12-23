@@ -46,6 +46,7 @@ function makeTestContext(lang: 'en' | 'fr' = 'en'): TerminalContext {
     get cwd() {
       return cwd;
     },
+    history: [],
     setCwd: (next) => {
       cwd = next;
     },
@@ -56,19 +57,20 @@ function makeTestContext(lang: 'en' | 'fr' = 'en'): TerminalContext {
     close: vi.fn(),
     copyText: vi.fn(async () => {}),
     openUrl: vi.fn(),
+    openContact: vi.fn(),
   };
 }
 
 describe('Terminal parser, VFS, and commands', () => {
   it('parses quoted arguments and flags', () => {
-    const p = parseCommand('competitions --role coach --year 2025');
-    expect(p.cmd).toBe('competitions');
-    expect(p.flags['role']).toBe('coach');
-    expect(p.flags['year']).toBe('2025');
+    const p = parseCommand('ls -la');
+    expect(p.cmd).toBe('ls');
+    expect(p.flags['l']).toBe(true);
+    expect(p.flags['a']).toBe(true);
   });
 
   it('suggests nearest command on typo', () => {
-    expect(findNearestCommand('proejcts', [...ALLOWED_COMMANDS])).toBe('projects');
+    expect(findNearestCommand('neofecth', [...ALLOWED_COMMANDS])).toBe('neofetch');
   });
 
   it('lists and traverses the virtual filesystem', async () => {
@@ -85,19 +87,20 @@ describe('Terminal parser, VFS, and commands', () => {
   });
 
   it('autocompletes allowed commands', () => {
-    expect(completeShellInput('comp')).toBe('competitions');
-    expect(completeShellInput('proj')).toBe('projects');
+    expect(completeShellInput('neof')).toBe('neofetch');
+    expect(completeShellInput('system')).toBe('systemctl');
   });
 
-  it('runs about, projects, and competitions commands', async () => {
+  it('runs neofetch, ps aux, and pipes', async () => {
     const ctx = makeTestContext('en');
-    const aboutRes = await executeCommand('about', ctx);
-    expect(aboutRes.lines.join('\n')).toContain('Mohamed Boukra');
+    const neo = await executeCommand('neofetch', ctx);
+    expect(neo.lines.join('\n')).toContain('Mohamed Boukra');
 
-    const projRes = await executeCommand('projects --tech Flutter', ctx);
-    expect(projRes.lines.join('\n')).toContain('NotiBac');
+    const psRes = await executeCommand('ps aux | grep amo', ctx);
+    expect(psRes.lines.join('\n')).toContain('amo-external-relations');
 
-    const compRes = await executeCommand('competitions --role coach', ctx);
-    expect(compRes.lines.join('\n')).toContain('Algerian Mathematical Olympiad');
+    const errRes = await executeCommand('nonexistent', ctx);
+    expect(errRes.isError).toBe(true);
+    expect(errRes.lines[0]).toContain('bash: nonexistent: command not found');
   });
 });
