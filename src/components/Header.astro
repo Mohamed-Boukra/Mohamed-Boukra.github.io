@@ -99,6 +99,9 @@ const cvHref = `/Mohamed_Boukra_CV_${lang}.pdf`;
       <button type="button" class="btn-ghost" id="mobile-tour-btn">
         {lang === 'fr' ? 'Visite guidée (60 s)' : '60-second tour'}
       </button>
+      <button type="button" class="btn-ghost" id="mobile-sound-btn" aria-pressed="false">
+        {lang === 'fr' ? 'Son : Off' : 'Sound: Off'}
+      </button>
       <a class="mobile-cv" href={cvHref} target="_blank" rel="noopener">
         {ui.header.cvLabel}
       </a>

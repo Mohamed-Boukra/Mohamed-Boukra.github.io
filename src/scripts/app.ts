@@ -398,27 +398,35 @@ function initExploreScrollMemory(): void {
 }
 
 function initSoundToggle(lang: Locale): void {
-  const btn = document.getElementById('sound-toggle');
-  if (!btn) return;
+  const btns = [
+    document.getElementById('sound-toggle'),
+    document.getElementById('mobile-sound-btn'),
+  ].filter((b): b is HTMLElement => Boolean(b));
+  if (!btns.length) return;
   const sync = async () => {
     const mod = await import('./sound');
     const on = mod.isSoundEnabled();
-    btn.setAttribute('aria-pressed', String(on));
-    btn.textContent = on
+    const label = on
       ? lang === 'fr'
         ? 'Son : On'
         : 'Sound: On'
       : lang === 'fr'
         ? 'Son : Off'
         : 'Sound: Off';
+    btns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = label;
+    });
   };
   void sync();
-  btn.addEventListener('click', async () => {
-    const mod = await import('./sound');
-    const next = !mod.isSoundEnabled();
-    mod.setSoundEnabled(next);
-    if (next) mod.playUiClick(540, 0.03);
-    void sync();
+  btns.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const mod = await import('./sound');
+      const next = !mod.isSoundEnabled();
+      mod.setSoundEnabled(next);
+      if (next) mod.playUiClick(540, 0.03);
+      void sync();
+    });
   });
 }
 

@@ -63,10 +63,10 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
     }
   });
 
-  test('passes axe accessibility audit on main and explore pages', async ({ page }) => {
-    for (const route of ['/en/', '/fr/', '/en/explore/certificates/']) {
+  test('passes axe accessibility audit on main, certificates, and lab pages', async ({ page }) => {
+    for (const route of ['/en/', '/fr/', '/en/explore/certificates/', '/en/lab/matrix/', '/en/lab/keyboard/']) {
       await page.goto(route);
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(450);
       const results = await new AxeBuilder({ page }).analyze();
       const serious = results.violations.filter(
         (v) => v.impact === 'serious' || v.impact === 'critical'
@@ -177,5 +177,45 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
     await page.goto('/en/explore/certificates/');
     await page.waitForTimeout(450);
     await page.screenshot({ path: path.join(outDir, 'v8-phone-certs-tunnel.png'), animations: 'disabled' });
+
+    // v9 screenshots: Skills directory, /en/lab/matrix/, /en/lab/keyboard/, and Tour HUD (1366 & 390, light & dark)
+    for (const [label, w, h] of [
+      ['1366', 1366, 768],
+      ['390', 390, 844],
+    ] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/en/');
+      await page.evaluate(() => document.getElementById('skills')?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior }));
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(outDir, `v9-skills-${label}-light.png`), animations: 'disabled' });
+      await page.click('#theme-toggle');
+      await page.waitForTimeout(220);
+      await page.screenshot({ path: path.join(outDir, `v9-skills-${label}-dark.png`), animations: 'disabled' });
+      await page.click('#theme-toggle');
+
+      for (const [labName, labRoute] of [
+        ['matrix', '/en/lab/matrix/'],
+        ['keyboard', '/en/lab/keyboard/'],
+      ] as const) {
+        await page.goto(labRoute);
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: path.join(outDir, `v9-lab-${labName}-${label}-light.png`), animations: 'disabled' });
+        await page.click('#theme-toggle');
+        await page.waitForTimeout(200);
+        await page.screenshot({ path: path.join(outDir, `v9-lab-${labName}-${label}-dark.png`), animations: 'disabled' });
+      }
+    }
+
+    // Verify 60s Tour + Sound toggle on desktop 1366
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/en/');
+    await page.click('#sound-toggle');
+    await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed', 'true');
+    await page.click('#tour-toggle');
+    await expect(page.locator('#tour-hud')).toBeVisible();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(outDir, 'v9-tour-hud-1366.png'), animations: 'disabled' });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#tour-hud')).toHaveCount(0);
   });
 });
