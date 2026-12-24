@@ -25,7 +25,6 @@ function makeTestContext(lang: 'en' | 'fr' = 'en'): TerminalContext {
       siteUrl: identity.siteUrl,
       languagesSpoken: identity.languagesSpoken[lang],
       skills: identity.skills,
-      interests: identity.interests[lang],
     },
     stats,
     ui: {

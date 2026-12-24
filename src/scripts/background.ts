@@ -192,6 +192,28 @@ export function initBackgroundCanvas(): void {
     return null;
   };
 
+  // Track text block bounding boxes so background curves fade to near zero behind text
+  let textBoxes: Array<{ left: number; top: number; right: number; bottom: number }> = [];
+  const updateTextBoxes = () => {
+    const els = document.querySelectorAll<HTMLElement>(
+      '.hero-copy, .section-head, .about .col-7, .journey-stages, .comp-list, .project-row-head, .project-row-body, .edu-list, .skills-grid, .contact-grid'
+    );
+    textBoxes = Array.from(els).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left - 12, top: r.top - 10, right: r.right + 12, bottom: r.bottom + 10 };
+    });
+  };
+  updateTextBoxes();
+  window.addEventListener('scroll', updateTextBoxes, { passive: true });
+  window.addEventListener('resize', updateTextBoxes, { passive: true });
+
+  const isBehindText = (x: number, y: number): boolean => {
+    for (const b of textBoxes) {
+      if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) return true;
+    }
+    return false;
+  };
+
   const drawFrame = (animate: boolean) => {
     ctx.clearRect(0, 0, width, height);
     if (animate) time += 0.016;
@@ -242,12 +264,12 @@ export function initBackgroundCanvas(): void {
         }
       }
 
-      // Higher contrast while staying calm behind text on the left
-      const inEmptySide = width < 900 || p.x > width * 0.46;
+      // Fade particles to near zero behind text blocks
+      const behindText = isBehindText(p.x, p.y);
       const baseAlpha = mode === 'logo' ? 0.46 : p.accent ? 0.38 : 0.25;
-      ctx.globalAlpha = inEmptySide ? baseAlpha : baseAlpha * 0.65;
+      ctx.globalAlpha = behindText ? 0.03 : baseAlpha;
       ctx.fillStyle = isBlueLogo || p.accent ? colorPrimary : colorMuted;
-      if (p.accent && mode === 'path' && i % 14 === 0) {
+      if (!behindText && p.accent && mode === 'path' && i % 14 === 0) {
         ctx.fillStyle = colorSpark;
         ctx.globalAlpha = 0.45;
       }
@@ -256,7 +278,7 @@ export function initBackgroundCanvas(): void {
       ctx.fill();
     }
 
-    // Connecting lines in network, lattice, and path modes
+    // Connecting lines in network and path modes (skip lines over text blocks)
     if (mode === 'network' || mode === 'path') {
       ctx.strokeStyle = colorPrimary;
       ctx.lineWidth = 0.85;
@@ -266,6 +288,7 @@ export function initBackgroundCanvas(): void {
       for (let i = 0; i < count - step; i += step) {
         const a = particles[i]!;
         const b = particles[i + step]!;
+        if (isBehindText(a.x, a.y) || isBehindText(b.x, b.y)) continue;
         const d = (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
         if (d < 9000) {
           ctx.moveTo(a.x, a.y);

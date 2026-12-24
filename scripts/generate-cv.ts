@@ -24,9 +24,8 @@ function decodeB64(b64: string): string {
 }
 
 function renderEntryLatex(entry: ResolvedEntry, lang: Locale): string {
-  const dagger = entry.status === 'self-reported' ? '$^\\dagger$' : '';
   const date = formatDateRange(entry.start, entry.end, lang);
-  const title = `${texEscape(entry.text.title)}${dagger}`;
+  const title = texEscape(entry.text.title);
   const orgLine = `${texEscape(entry.org)}${entry.location ? ` · ${texEscape(entry.location)}` : ''}`;
   const lines: string[] = [];
   lines.push(`\\noindent\\textbf{${title}} \\hfill {\\small\\ttfamily ${texEscape(date)}}\\\\`);
@@ -39,8 +38,7 @@ function renderEntryLatex(entry: ResolvedEntry, lang: Locale): string {
       if (typeof b === 'string') {
         lines.push(`  \\item ${texEscape(b)}`);
       } else {
-        const bDagger = b.status === 'self-reported' ? '$^\\dagger$' : '';
-        lines.push(`  \\item ${texEscape(b.text)}${bDagger}`);
+        lines.push(`  \\item ${texEscape(b.text)}`);
       }
     }
     lines.push('\\end{itemize}');
@@ -69,8 +67,7 @@ function generateForLang(lang: Locale): string {
     ...competitions.map((c) => {
       const d = formatDateRange(c.start, c.end, lang);
       const role = c.role ? `[${ui.roles[c.role]}]` : '';
-      const dag = c.status === 'self-reported' ? '$^\\dagger$' : '';
-      return `  \\item \\textbf{${texEscape(c.text.title)}} {\\small\\ttfamily ${texEscape(role)}}${dag} (${texEscape(d || '—')})`;
+      return `  \\item \\textbf{${texEscape(c.text.title)}} {\\small\\ttfamily ${texEscape(role)}} (${texEscape(d || '—')})`;
     }),
     '\\end{itemize}',
   ].join('\n');
@@ -89,7 +86,6 @@ function generateForLang(lang: Locale): string {
     .map((l) => `${texEscape(l.name)} (${texEscape(l.level)})`)
     .join(' · ');
 
-  const daggerNote = lang === 'fr' ? "déclaré par l'auteur" : 'stated by the author';
   const today = new Date().toISOString().slice(0, 10);
   const footerGen =
     lang === 'fr'
@@ -120,7 +116,6 @@ function generateForLang(lang: Locale): string {
     .replace('%%SKILLS_ITEMS%%', skillsLines)
     .replace('%%SEC_LANGUAGES%%', texEscape(ui.about.languagesLabel))
     .replace('%%LANGUAGES_LINE%%', langsLine)
-    .replace('%%DAGGER_NOTE%%', texEscape(daggerNote))
     .replace('%%FOOTER_GENERATED%%', texEscape(footerGen));
 }
 

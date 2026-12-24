@@ -19,6 +19,12 @@ export interface SkillProof {
   projects: { id: string; title: string }[];
 }
 
+export interface SkillGroupView {
+  key: 'languages' | 'aiAndBackend' | 'mobileAndWeb' | 'tools';
+  label: string;
+  items: SkillProof[];
+}
+
 export interface SkillNode {
   id: string;
   name: string;
@@ -26,18 +32,29 @@ export interface SkillNode {
   x: number;
   y: number;
   keywords: string[];
-  proofs: { id: string; title: string; kind: string }[];
+  proofs: { id: string; title: string; kind: string; year: number }[];
 }
 
-export interface SkillGroupView {
-  key: 'languages' | 'aiAndBackend' | 'mobileAndWeb' | 'tools';
+export interface CompetitionCertItem {
+  role: Role;
+  src: string;
   label: string;
-  items: SkillProof[];
+}
+
+export interface CompetitionEntryView {
+  id: string;
+  title: string;
+  org: string;
+  summary: string;
+  yearLabel: string;
+  sortKey: string;
+  roles: Role[];
+  certs: CompetitionCertItem[];
 }
 
 export interface CompetitionYearGroup {
   year: string;
-  items: ResolvedEntry[];
+  items: CompetitionEntryView[];
 }
 
 export interface JourneyStageView {
@@ -54,6 +71,7 @@ export interface PortfolioViewModel {
   ui: UiStrings;
   identity: Identity;
   stats: HeroStats;
+  nowLine: string;
   education: ResolvedEntry[];
   experience: ResolvedEntry[];
   competitions: ResolvedEntry[];
@@ -61,7 +79,6 @@ export interface PortfolioViewModel {
   competitionRoles: Role[];
   projectsFeatured: ResolvedEntry[];
   projectsCommunity: ResolvedEntry[];
-  projectsRepos: ResolvedEntry[];
   skillGroups: SkillGroupView[];
   skillNodes: SkillNode[];
   journeyStages: JourneyStageView[];
@@ -140,6 +157,14 @@ function buildSkillGroups(ui: UiStrings, projects: ResolvedEntry[]): SkillGroupV
 }
 
 function buildSkillNodes(entries: ResolvedEntry[]): SkillNode[] {
+  const entryYear = (e: ResolvedEntry): number => {
+    if (e.editionYear) return e.editionYear;
+    const m = /^(\d{4})/.exec(e.start ?? '');
+    if (m) return Number(m[1]);
+    if (e.id === 'notibac' || e.id === 'afrah' || e.id === 'jibli-m3ak') return 2025;
+    return 2024;
+  };
+
   const findProof = (keywords: string[]) =>
     entries
       .filter((p) => {
@@ -149,7 +174,7 @@ function buildSkillNodes(entries: ResolvedEntry[]): SkillNode[] {
           .join(' ')}`.toLowerCase();
         return keywords.some((kw) => hay.includes(kw.toLowerCase()));
       })
-      .map((p) => ({ id: p.id, title: p.text.title, kind: p.kind }));
+      .map((p) => ({ id: p.id, title: p.text.title, kind: p.kind, year: entryYear(p) }));
 
   return [
     { id: 'csp-ga', name: 'CSP & Genetic Algorithms', group: 'aiAndBackend', x: 0.22, y: 0.24, keywords: ['ai', 'search', 'optimization', 'scheduling', 'math', 'algorithm'], proofs: findProof(['csp', 'genetic']) },
@@ -214,6 +239,97 @@ function buildJourneyStages(ui: UiStrings, entries: ResolvedEntry[]): JourneySta
   });
 }
 
+function buildCompetitionGroups(entries: ResolvedEntry[], lang: Locale, ui: UiStrings): {
+  groups: CompetitionYearGroup[];
+  roles: Role[];
+} {
+  const nationalGroup = lang === 'fr' ? 'Olympiade nationale' : 'National olympiad';
+  const rawComps = entries
+    .filter((e) => e.kind === 'competition' || e.id === 'aoa-trainer')
+    .sort(sortReverseChrono);
+
+  const views: CompetitionEntryView[] = [];
+  const almoParts = rawComps.filter((c) => c.id.startsWith('almo-2025-') && c.id.endsWith('-ledger'));
+  const others = rawComps.filter((c) => !(c.id.startsWith('almo-2025-') && c.id.endsWith('-ledger')));
+
+  if (almoParts.length > 0) {
+    const first = almoParts[0]!;
+    const roles: Role[] = [];
+    const certs: CompetitionCertItem[] = [];
+    for (const p of almoParts) {
+      if (p.role) {
+        roles.push(p.role);
+        if (p.resolvedEvidence[0]) {
+          certs.push({
+            role: p.role,
+            src: p.resolvedEvidence[0],
+            label: ui.roles[p.role],
+          });
+        }
+      }
+    }
+    views.push({
+      id: 'almo-2025-grouped',
+      title: first.text.title,
+      org: first.org,
+      summary: lang === 'fr'
+        ? '21 juin – 8 juillet 2025 · quatre rôles attestés'
+        : '21 June – 8 July 2025 · four certified roles',
+      yearLabel: '2025',
+      sortKey: '2025-07',
+      roles,
+      certs,
+    });
+  }
+
+  for (const c of others) {
+    const yr = c.editionYear
+      ? String(c.editionYear)
+      : c.start?.slice(0, 4) ?? nationalGroup;
+    const roles: Role[] = c.role ? [c.role] : [];
+    const certs: CompetitionCertItem[] = c.resolvedEvidence.map((src) => ({
+      role: c.role ?? 'contestant',
+      src,
+      label: ui.labels.certificate,
+    }));
+    views.push({
+      id: c.id,
+      title: c.text.title,
+      org: c.org,
+      summary: c.text.summary,
+      yearLabel: yr,
+      sortKey: c.start ?? '0000',
+      roles,
+      certs,
+    });
+  }
+
+  const yearMap = new Map<string, CompetitionEntryView[]>();
+  for (const v of views) {
+    const bucket = yearMap.get(v.yearLabel) ?? [];
+    bucket.push(v);
+    yearMap.set(v.yearLabel, bucket);
+  }
+
+  const groups: CompetitionYearGroup[] = Array.from(yearMap.entries())
+    .sort((a, b) => {
+      if (a[0] === nationalGroup) return 1;
+      if (b[0] === nationalGroup) return -1;
+      return b[0].localeCompare(a[0]);
+    })
+    .map(([year, items]) => ({
+      year,
+      items: items.sort((a, b) => b.sortKey.localeCompare(a.sortKey)),
+    }));
+
+  const roleSet = new Set<Role>();
+  for (const v of views) {
+    for (const r of v.roles) roleSet.add(r);
+  }
+
+  return { groups, roles: Array.from(roleSet) };
+}
+
 export function getViewModel(lang: Locale): PortfolioViewModel {
   const ui = getUi(lang);
   const identity = getIdentity();
@@ -224,38 +340,32 @@ export function getViewModel(lang: Locale): PortfolioViewModel {
   const experience = entries.filter((e) => e.kind === 'experience').sort(sortReverseChrono);
   const competitions = entries.filter((e) => e.kind === 'competition').sort(sortReverseChrono);
 
-  const yearMap = new Map<string, ResolvedEntry[]>();
-  for (const c of competitions) {
-    const yr = c.editionYear ? String(c.editionYear) : c.start?.slice(0, 4) ?? (lang === 'fr' ? 'Autres' : 'Other');
-    const bucket = yearMap.get(yr) ?? [];
-    bucket.push(c);
-    yearMap.set(yr, bucket);
-  }
-  const competitionsByYear: CompetitionYearGroup[] = Array.from(yearMap.entries())
-    .sort((a, b) => b[0].localeCompare(a[0]))
-    .map(([year, items]) => ({ year, items }));
-
-  const roleSet = new Set<Role>();
-  for (const c of competitions) {
-    if (c.role) roleSet.add(c.role);
-  }
-  const competitionRoles = Array.from(roleSet);
+  const { groups: competitionsByYear, roles: competitionRoles } = buildCompetitionGroups(entries, lang, ui);
 
   const projectsFeatured = entries.filter((e) => e.kind === 'project' && e.featured);
   const projectsCommunity = entries.filter((e) => e.kind === 'community');
-  const projectsRepos = entries.filter((e) => e.kind === 'repo');
-  const allProjectAndRepo = [...projectsFeatured, ...projectsRepos];
 
-  const skillGroups = buildSkillGroups(ui, allProjectAndRepo);
+  const skillGroups = buildSkillGroups(ui, projectsFeatured);
   const skillNodes = buildSkillNodes(entries);
   const journeyStages = buildJourneyStages(ui, entries);
   const careerGitLog = buildCareerGitLog(entries, lang);
+
+  // Build "now" line strictly from current entries
+  const nowParts: string[] = [];
+  const ensia = entries.find((e) => e.id === 'ensia');
+  const extRel = entries.find((e) => e.id === 'amo-external-relations');
+  const coach = entries.find((e) => e.id === 'amo-coach');
+  if (ensia) nowParts.push(lang === 'fr' ? '3e année IA à ENSIA' : '3rd-year AI at ENSIA');
+  if (extRel) nowParts.push(extRel.text.title);
+  if (coach) nowParts.push(lang === 'fr' ? 'Entraîneur AMO & AOI' : 'AMO & AOI Coach');
+  const nowLine = nowParts.join(' · ');
 
   return {
     lang,
     ui,
     identity,
     stats,
+    nowLine,
     education,
     experience,
     competitions,
@@ -263,7 +373,6 @@ export function getViewModel(lang: Locale): PortfolioViewModel {
     competitionRoles,
     projectsFeatured,
     projectsCommunity,
-    projectsRepos,
     skillGroups,
     skillNodes,
     journeyStages,

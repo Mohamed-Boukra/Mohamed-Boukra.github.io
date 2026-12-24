@@ -16,7 +16,6 @@ const experience = entries.filter((e) => e.kind === 'experience').sort(sortRever
 const competitions = entries.filter((e) => e.kind === 'competition').sort(sortReverseChrono);
 const projects = entries.filter((e) => e.kind === 'project');
 const phone = Buffer.from(identity.phoneB64, 'base64').toString('utf8');
-const daggerNote = lang === 'fr' ? "déclaré par l'auteur" : 'stated by the author';
 const today = new Date().toISOString().slice(0, 10);
 const footerGen =
   lang === 'fr'
@@ -100,7 +99,7 @@ const footerGen =
     {experience.map((e) => (
       <div class="item">
         <div class="row">
-          <span>{e.text.title}{e.status === 'self-reported' ? '†' : ''}</span>
+          <span>{e.text.title}</span>
           <span class="date">{formatDateRange(e.start, e.end, lang)}</span>
         </div>
         <div class="org">{e.org}</div>
@@ -111,7 +110,7 @@ const footerGen =
               typeof b === 'string' ? (
                 <li>{b}</li>
               ) : (
-                <li>{b.text}{b.status === 'self-reported' ? '†' : ''}</li>
+                <li>{b.text}</li>
               )
             )}
           </ul>
@@ -123,7 +122,7 @@ const footerGen =
     <ul>
       {competitions.map((c) => (
         <li>
-          <strong>{c.text.title}</strong> [{c.role ? ui.roles[c.role] : ''}]{c.status === 'self-reported' ? '†' : ''} ({formatDateRange(c.start, c.end, lang) || '—'})
+          <strong>{c.text.title}</strong> [{c.role ? ui.roles[c.role] : ''}] ({formatDateRange(c.start, c.end, lang) || '—'})
         </li>
       ))}
     </ul>
@@ -132,7 +131,7 @@ const footerGen =
     {projects.map((p) => (
       <div class="item">
         <div class="row">
-          <span>{p.text.title}{p.text.highlight ? ` — ${p.text.highlight}` : ''}{p.highlightStatus === 'self-reported' ? '†' : ''}</span>
+          <span>{p.text.title}{p.text.highlight ? ` — ${p.text.highlight}` : ''}</span>
           <span class="date">{formatDateRange(p.start, p.end, lang)}</span>
         </div>
         <div>{p.text.summary}</div>
@@ -152,7 +151,6 @@ const footerGen =
     <div>{identity.languagesSpoken[lang].map((l) => `${l.name} (${l.level})`).join(' · ')}</div>
 
     <footer>
-      <span>† {daggerNote}</span>
       <span>{footerGen}</span>
     </footer>
   </body>

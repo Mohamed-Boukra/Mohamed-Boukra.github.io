@@ -21,7 +21,6 @@ export interface TerminalPayload {
       systems: string[];
       familiar: string[];
     };
-    interests: string[];
   };
   stats: {
     certsCount: number;
@@ -77,7 +76,7 @@ function makeDir(name: string): VfsNode {
 }
 
 function makeFile(name: string, content: string, perms = '-rw-r--r--'): VfsNode {
-  return { type: 'file', name, perms, size: Buffer.byteLength ? content.length : content.length, content };
+  return { type: 'file', name, perms, size: content.length, content };
 }
 
 function formatEntryFile(e: ResolvedEntry, ui: TerminalPayload['ui']): string {
@@ -85,7 +84,6 @@ function formatEntryFile(e: ResolvedEntry, ui: TerminalPayload['ui']): string {
   if (e.org) lines.push(`Org: ${e.org}`);
   if (e.start || e.end) lines.push(`Dates: ${e.start ?? ''}${e.end ? ` – ${e.end}` : ''}`);
   if (e.role) lines.push(`Role: ${ui.roles[e.role] ?? e.role}`);
-  if (e.status === 'self-reported') lines.push(`Status: ${ui.labels.selfReported}`);
   if (e.text.summary) lines.push('', e.text.summary);
   if (e.text.bullets?.length) {
     lines.push('');

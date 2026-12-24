@@ -31,19 +31,5 @@
     "tools": ["Git", "Linux (CLI)", "LaTeX", "Qt", "Tailwind CSS"],
     "systems": ["RISC-V"],
     "familiar": ["Docker"]
-  },
-  "interests": {
-    "en": [
-      "Competitive chess",
-      "Philosophy, especially logic and reasoning",
-      "Hiking",
-      "AI and mathematical puzzles"
-    ],
-    "fr": [
-      "Échecs en compétition",
-      "Philosophie, en particulier la logique et le raisonnement",
-      "Randonnée",
-      "IA et énigmes mathématiques"
-    ]
   }
 }

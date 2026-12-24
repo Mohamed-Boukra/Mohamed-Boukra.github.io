@@ -24,7 +24,6 @@
     "projects": "Projects",
     "education": "Education",
     "skills": "Skills",
-    "beyondWork": "Beyond Work",
     "contact": "Contact"
   },
   "nav": {
@@ -124,13 +123,16 @@
       "tools": "Engineering & Tooling"
     },
     "provenIn": "Used in",
-    "exploreCertificates": "Explore certificates",
-    "exploreSkills": "Explore skills",
+    "exploreCertificates": "Walk through the gallery",
+    "exploreSkills": "Enter my skill universe",
     "backToPortfolio": "Back to portfolio",
     "corridorGrid": "Grid view",
     "corridorWalk": "Corridor view",
     "skillsSearchPlaceholder": "Search skills (e.g. teaching, mobile, C++)...",
-    "skillsSelectPrompt": "Select a skill node to see the projects and events that prove it."
+    "skillsSelectPrompt": "Select a skill node to see the projects and events that prove it.",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "nowPrefix": "Now:"
   },
   "roles": {
     "contestant": "Contestant",

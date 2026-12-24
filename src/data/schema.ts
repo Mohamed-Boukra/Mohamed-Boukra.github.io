@@ -112,10 +112,6 @@ export const IdentitySchema = z.object({
     systems: z.array(z.string()),
     familiar: z.array(z.string()),
   }),
-  interests: z.object({
-    en: z.array(z.string()),
-    fr: z.array(z.string()),
-  }),
 });
 
 export type Identity = z.infer<typeof IdentitySchema>;

@@ -24,7 +24,6 @@
     "projects": "Projets",
     "education": "Formation",
     "skills": "Compétences",
-    "beyondWork": "Hors travail",
     "contact": "Contact"
   },
   "nav": {
@@ -124,13 +123,16 @@
       "tools": "Ingénierie & Outils"
     },
     "provenIn": "Utilisé dans",
-    "exploreCertificates": "Explorer les attestations",
-    "exploreSkills": "Explorer les compétences",
+    "exploreCertificates": "Parcourir la galerie",
+    "exploreSkills": "Entrer dans l'univers",
     "backToPortfolio": "Retour au portfolio",
     "corridorGrid": "Vue grille",
     "corridorWalk": "Vue galerie",
     "skillsSearchPlaceholder": "Chercher (ex : teaching, mobile, C++)...",
-    "skillsSelectPrompt": "Sélectionnez une compétence pour voir les projets et événements associés."
+    "skillsSelectPrompt": "Sélectionnez une compétence pour voir les projets et événements associés.",
+    "readMore": "Lire la suite",
+    "readLess": "Réduire",
+    "nowPrefix": "En ce moment :"
   },
   "roles": {
     "contestant": "Candidat",
