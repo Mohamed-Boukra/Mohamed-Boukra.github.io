@@ -135,7 +135,7 @@ export function initBadges(lang: Locale): void {
   setupPhysics();
   window.addEventListener('resize', setupPhysics, { passive: true });
 
-  // Swing on appear
+  // Swing on appear (gentle synchronized breeze so badges never collide)
   const section = document.getElementById('contact');
   if (section && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(
@@ -143,7 +143,7 @@ export function initBadges(lang: Locale): void {
         if (entries.some((e) => e.isIntersecting)) {
           badges.forEach((b, i) => {
             const tail = b.nodes[b.nodes.length - 1]!;
-            tail.oldX -= (i % 2 === 0 ? 1 : -1) * (10 + i * 2);
+            tail.oldX -= 2.2 + i * 0.25;
           });
           io.disconnect();
         }
@@ -245,6 +245,8 @@ export function initBadges(lang: Locale): void {
 
         const prev = b.nodes[b.nodes.length - 2]!;
         const tail = b.nodes[b.nodes.length - 1]!;
+        const maxSwing = (stage.getBoundingClientRect().width / Math.max(1, badges.length)) * 0.32;
+        tail.x = Math.max(b.anchorX - maxSwing, Math.min(b.anchorX + maxSwing, tail.x));
         const targetAngle = Math.atan2(tail.x - prev.x, tail.y - prev.y) * 0.55;
         b.angle += (targetAngle - b.angle) * 0.2;
 

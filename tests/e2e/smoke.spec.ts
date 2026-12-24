@@ -83,35 +83,50 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/en/');
     await page.waitForTimeout(900);
-    await page.screenshot({ path: path.join(outDir, 'v4-desktop-hero-light.png'), animations: 'disabled' });
+    await page.screenshot({ path: path.join(outDir, 'v5-desktop-hero-light.png'), animations: 'disabled' });
 
     for (const sec of ['about', 'journey', 'competitions', 'projects', 'education', 'skills', 'contact']) {
       await page.locator(`#${sec}`).scrollIntoViewIfNeeded();
       await page.waitForTimeout(350);
-      await page.screenshot({ path: path.join(outDir, `v4-desktop-${sec}.png`), animations: 'disabled' });
+      await page.screenshot({ path: path.join(outDir, `v5-desktop-${sec}.png`), animations: 'disabled' });
     }
 
     await page.click('#theme-toggle');
     await page.locator('#hero').scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(outDir, 'v4-desktop-hero-dark.png'), animations: 'disabled' });
+    await page.screenshot({ path: path.join(outDir, 'v5-desktop-hero-dark.png'), animations: 'disabled' });
     await page.click('#theme-toggle');
 
-    for (const [name, route] of [
-      ['v4-explore-certs', '/en/explore/certificates/'],
-      ['v4-explore-skills', '/en/explore/skills/'],
+    // Certificate corridor at 1366x650, 1920x1080, 390x844
+    for (const [label, w, h] of [
+      ['1366', 1366, 650],
+      ['1920', 1920, 1080],
+      ['mobile', 390, 844],
     ] as const) {
-      await page.goto(route);
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/en/explore/certificates/');
       await page.waitForTimeout(550);
-      await page.screenshot({ path: path.join(outDir, `${name}-light.png`), animations: 'disabled' });
+      await page.screenshot({ path: path.join(outDir, `v5-explore-certs-${label}.png`), animations: 'disabled' });
     }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/en/explore/skills/');
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: path.join(outDir, 'v5-explore-skills-light.png'), animations: 'disabled' });
+
+    // Mobile 360px no horizontal scroll check + 390px light/dark screenshots
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/en/');
+    await page.waitForTimeout(500);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    expect(overflow, 'Horizontal overflow at 360px').toBe(false);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/en/');
     await page.waitForTimeout(700);
-    await page.screenshot({ path: path.join(outDir, 'v4-mobile-hero-light.png'), animations: 'disabled' });
+    await page.screenshot({ path: path.join(outDir, 'v5-mobile-hero-light.png'), animations: 'disabled' });
     await page.click('#theme-toggle');
     await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(outDir, 'v4-mobile-hero-dark.png'), animations: 'disabled' });
+    await page.screenshot({ path: path.join(outDir, 'v5-mobile-hero-dark.png'), animations: 'disabled' });
   });
 });

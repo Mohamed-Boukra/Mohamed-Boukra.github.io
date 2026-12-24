@@ -2510,3 +2510,9 @@ dialog.cert-dialog::backdrop {
     grid-template-columns: 1fr;
   }
 }
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}

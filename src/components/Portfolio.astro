@@ -392,10 +392,13 @@ const shellPayload = JSON.stringify({
                   <div class="case-facts-row">
                     <span>{proj.org}</span>
                     {formatEntryDate(proj, lang) && <span>· {formatEntryDate(proj, lang)}</span>}
-                    {teamSize && (
-                      <span>· {teamSize === 1 ? ui.labels.solo : `${ui.labels.teamOf} ${teamSize}`}</span>
+                    {c?.role ? (
+                      <span class="case-role-fact">· {c.role}</span>
+                    ) : (
+                      teamSize && (
+                        <span>· {teamSize === 1 ? ui.labels.solo : `${ui.labels.teamOf} ${teamSize}`}</span>
+                      )
                     )}
-                    {c?.role && <span class="case-role-fact">· {c.role}</span>}
                   </div>
                   <div class="project-links">
                     {proj.links?.map((link) => (
@@ -421,10 +424,10 @@ const shellPayload = JSON.stringify({
                 {c && (
                   <div class="case-tabs-wrap" data-case-tabs>
                     <div class="case-tabs-bar" role="tablist" aria-label={proj.text.title}>
-                      <button type="button" class="case-tab-btn is-active" data-tab-btn="problem" aria-selected="true">{tabLabels.problem}</button>
-                      <button type="button" class="case-tab-btn" data-tab-btn="myPart" aria-selected="false">{tabLabels.myPart}</button>
-                      <button type="button" class="case-tab-btn" data-tab-btn="how" aria-selected="false">{tabLabels.how}</button>
-                      <button type="button" class="case-tab-btn" data-tab-btn="results" aria-selected="false">{tabLabels.results}</button>
+                      <button type="button" role="tab" class="case-tab-btn is-active" data-tab-btn="problem" aria-selected="true">{tabLabels.problem}</button>
+                      <button type="button" role="tab" class="case-tab-btn" data-tab-btn="myPart" aria-selected="false">{tabLabels.myPart}</button>
+                      <button type="button" role="tab" class="case-tab-btn" data-tab-btn="how" aria-selected="false">{tabLabels.how}</button>
+                      <button type="button" role="tab" class="case-tab-btn" data-tab-btn="results" aria-selected="false">{tabLabels.results}</button>
                     </div>
 
                     <div class="case-tab-panels">
