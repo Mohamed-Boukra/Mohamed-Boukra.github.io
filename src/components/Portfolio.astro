@@ -1,11 +1,11 @@
 ---
 import Header from './Header.astro';
-import logoSvg from '../assets/logo.svg?raw';
 import {
   formatEntryDate,
   getProjectTeamSize,
   type PortfolioViewModel,
 } from '../lib/viewModel';
+import { PROJECT_CASES } from '../lib/projectCases';
 import type { Bullet } from '../data/schema';
 
 interface Props {
@@ -16,14 +16,11 @@ const { vm } = Astro.props;
 const { lang, ui, identity, stats } = vm;
 
 const renderBulletText = (b: Bullet) => (typeof b === 'string' ? b : b.text);
-
-const PROJECT_PIPELINES: Record<string, string[]> = {
-  'bea-kyc': ['Flutter + ML Kit', 'Challenge & Quality', 'Liveness & Anti-Spoof', 'ArcFace 1:1 / 1:N'],
-  'exam-scheduler': ['ENSIA Dataset (780)', 'CSP / GA / A* / Greedy', 'FastAPI SSE', 'Master Schedule'],
-  notibac: ['Flutter UI', 'SharedPreferences', 'Kotlin Service', 'System Overlay'],
-  afrah: ['Guest Browse (AR/EN/FR)', 'Wilaya & Capacity Filter', 'Firebase Auth/DB', 'Provider Portal'],
-  'jibli-m3ak': ['Dashboard', 'Announce Trip', 'Request Item', 'Messaging'],
-};
+const caseMap = PROJECT_CASES[lang];
+const tabLabels =
+  lang === 'fr'
+    ? { problem: 'Problème', myPart: 'Ma part', how: 'Fonctionnement', results: 'Résultats' }
+    : { problem: 'Problem', myPart: 'My part', how: 'How it works', results: 'Results' };
 
 const timelinePoints = [
   { id: 'comp-igo-2023', label: '2023 · IGO' },
@@ -345,101 +342,150 @@ const shellPayload = JSON.stringify({
       </div>
 
       <h3 class="sub-block-title">{ui.labels.featuredProjects}</h3>
-      <div class="project-featured-list">
-        {vm.projectsFeatured.map((proj) => {
-          const teamSize = getProjectTeamSize(proj.id);
-          const bullets = proj.text.bullets ?? [];
-          const firstBullets = bullets.slice(0, 3);
-          const extraBullets = bullets.slice(3);
-          const pipeline = PROJECT_PIPELINES[proj.id] ?? [];
-          return (
-            <article class="project-row" id={`project-${proj.id}`} data-reveal>
-              <div class="project-row-head">
-                <h3>{proj.text.title}</h3>
-                {proj.text.highlight && (
-                  <span class="project-highlight">{proj.text.highlight}</span>
-                )}
-                <div class="project-meta-line">
-                  {proj.org}
-                  {formatEntryDate(proj, lang) && ` · ${formatEntryDate(proj, lang)}`}
-                  {teamSize && (
-                    <span>
-                      {' '}
-                      · {teamSize === 1 ? ui.labels.solo : `${ui.labels.teamOf} ${teamSize}`}
-                    </span>
-                  )}
-                </div>
-                {proj.tags && proj.tags.length > 0 && (
-                  <div class="project-stack" aria-label={ui.labels.stack}>
-                    {proj.tags.map((tag) => (
-                      <span class="stack-item">{tag}</span>
-                    ))}
-                  </div>
-                )}
-                <div class="project-links">
-                  {proj.links?.map((link) => (
-                    <a href={link.url} target="_blank" rel="noopener">
-                      {link.label} ↗
-                    </a>
-                  ))}
-                  {proj.resolvedEvidence.map((ev) => (
-                    <a
-                      class="cert-btn"
-                      href={ev}
-                      target="_blank"
-                      rel="noopener"
-                      data-cert-src={ev}
-                      data-cert-title={proj.text.title}
-                    >
-                      {ui.labels.viewCertificate}
-                    </a>
+      <div class="case-file-layout" id="project-case-files" data-reveal>
+        <div class="case-index" role="tablist" aria-label={ui.labels.featuredProjects}>
+          {vm.projectsFeatured.map((proj, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class={`case-index-item${idx === 0 ? ' is-selected' : ''}`}
+              data-case-select={proj.id}
+              data-case-tags={(proj.tags ?? []).join(',')}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              id={`tab-${proj.id}`}
+            >
+              <div class="case-index-head">
+                <strong>{proj.text.title}</strong>
+                <span class="case-index-year">{formatEntryDate(proj, lang) || '2025'}</span>
+              </div>
+              <p class="case-index-summary">{proj.text.summary}</p>
+              {proj.tags && proj.tags.length > 0 && (
+                <div class="case-index-tags">
+                  {proj.tags.slice(0, 4).map((tag) => (
+                    <span class="stack-item" data-tag={tag}>{tag}</span>
                   ))}
                 </div>
+              )}
+            </button>
+          ))}
+        </div>
 
-                {pipeline.length > 0 && (
-                  <div class="project-pipeline" aria-label="Architecture pipeline">
-                    {pipeline.map((step, i) => (
-                      <>
-                        {i > 0 && <span class="pipeline-arrow" aria-hidden="true">→</span>}
-                        <span class="pipeline-step">{step}</span>
-                      </>
+        <div class="case-stage" id="case-stage">
+          {vm.projectsFeatured.map((proj, idx) => {
+            const c = caseMap[proj.id];
+            const teamSize = getProjectTeamSize(proj.id);
+            return (
+              <article
+                class={`case-panel${idx === 0 ? ' is-active' : ''}`}
+                id={`project-${proj.id}`}
+                data-case-panel={proj.id}
+                role="tabpanel"
+                aria-labelledby={`tab-${proj.id}`}
+              >
+                <div class="case-panel-head">
+                  <div class="case-panel-title-row">
+                    <h4>{proj.text.title}</h4>
+                    {proj.text.highlight && (
+                      <span class="project-highlight">{proj.text.highlight}</span>
+                    )}
+                  </div>
+                  <div class="case-facts-row">
+                    <span>{proj.org}</span>
+                    {formatEntryDate(proj, lang) && <span>· {formatEntryDate(proj, lang)}</span>}
+                    {teamSize && (
+                      <span>· {teamSize === 1 ? ui.labels.solo : `${ui.labels.teamOf} ${teamSize}`}</span>
+                    )}
+                    {c?.role && <span class="case-role-fact">· {c.role}</span>}
+                  </div>
+                  <div class="project-links">
+                    {proj.links?.map((link) => (
+                      <a href={link.url} target="_blank" rel="noopener">
+                        {link.label} ↗
+                      </a>
+                    ))}
+                    {proj.resolvedEvidence.map((ev) => (
+                      <a
+                        class="cert-btn"
+                        href={ev}
+                        target="_blank"
+                        rel="noopener"
+                        data-cert-src={ev}
+                        data-cert-title={proj.text.title}
+                      >
+                        {ui.labels.viewCertificate}
+                      </a>
                     ))}
                   </div>
-                )}
-              </div>
+                </div>
 
-              <div class="project-row-body">
-                <p>{proj.text.summary}</p>
-                {firstBullets.length > 0 && (
-                  <ul class="project-bullets">
-                    {firstBullets.map((b) => (
-                      <li>{renderBulletText(b)}</li>
-                    ))}
-                  </ul>
+                {c && (
+                  <div class="case-tabs-wrap" data-case-tabs>
+                    <div class="case-tabs-bar" role="tablist" aria-label={proj.text.title}>
+                      <button type="button" class="case-tab-btn is-active" data-tab-btn="problem" aria-selected="true">{tabLabels.problem}</button>
+                      <button type="button" class="case-tab-btn" data-tab-btn="myPart" aria-selected="false">{tabLabels.myPart}</button>
+                      <button type="button" class="case-tab-btn" data-tab-btn="how" aria-selected="false">{tabLabels.how}</button>
+                      <button type="button" class="case-tab-btn" data-tab-btn="results" aria-selected="false">{tabLabels.results}</button>
+                    </div>
+
+                    <div class="case-tab-panels">
+                      <section class="case-tab-pane is-active" data-tab-pane="problem">
+                        <h5 class="case-pane-mobile-title">{tabLabels.problem}</h5>
+                        <ul class="project-bullets">
+                          {c.problem.slice(0, 3).map((pt) => <li>{pt}</li>)}
+                        </ul>
+                      </section>
+
+                      <section class="case-tab-pane" data-tab-pane="myPart">
+                        <h5 class="case-pane-mobile-title">{tabLabels.myPart}</h5>
+                        <ul class="project-bullets">
+                          {c.myPart.slice(0, 3).map((pt) => <li>{pt}</li>)}
+                        </ul>
+                      </section>
+
+                      <section class="case-tab-pane" data-tab-pane="how">
+                        <h5 class="case-pane-mobile-title">{tabLabels.how}</h5>
+                        <div class="case-pipeline-interactive" data-pipeline-box>
+                          <div class="case-pipeline-steps">
+                            {c.pipeline.map((step, sIdx) => (
+                              <>
+                                {sIdx > 0 && <span class="pipeline-arrow" aria-hidden="true">→</span>}
+                                <button
+                                  type="button"
+                                  class={`pipeline-node${sIdx === 0 ? ' is-active' : ''}`}
+                                  data-pipe-detail={step.detail}
+                                >
+                                  {step.label}
+                                </button>
+                              </>
+                            ))}
+                          </div>
+                          <p class="case-pipeline-explain" data-pipe-output>
+                            {c.pipeline[0]?.detail}
+                          </p>
+                        </div>
+                      </section>
+
+                      <section class="case-tab-pane" data-tab-pane="results">
+                        <h5 class="case-pane-mobile-title">{tabLabels.results}</h5>
+                        <div class="case-metrics-grid">
+                          {c.metrics.map((m) => (
+                            <div class="case-metric-card">
+                              <strong class="case-metric-value">{m.value}</strong>
+                              <span class="case-metric-label">{m.label}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <ul class="project-bullets">
+                          {c.results.slice(0, 3).map((pt) => <li>{pt}</li>)}
+                        </ul>
+                      </section>
+                    </div>
+                  </div>
                 )}
-                {extraBullets.length > 0 && (
-                  <>
-                    <ul class="project-bullets" id={`extra-${proj.id}`} hidden>
-                      {extraBullets.map((b) => (
-                        <li>{renderBulletText(b)}</li>
-                      ))}
-                    </ul>
-                    <button
-                      type="button"
-                      class="btn-ghost read-more-btn"
-                      data-read-more={`extra-${proj.id}`}
-                      data-label-more={ui.labels.readMore}
-                      data-label-less={ui.labels.readLess}
-                      aria-expanded="false"
-                    >
-                      {ui.labels.readMore}
-                    </button>
-                  </>
-                )}
-              </div>
-            </article>
-          );
-        })}
+              </article>
+            );
+          })}
+        </div>
       </div>
 
       <div class="sub-block" data-reveal>

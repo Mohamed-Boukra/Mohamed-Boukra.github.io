@@ -219,139 +219,121 @@ function initCertLightbox(): void {
   });
 }
 
-function initContactActions(lang: Locale): void {
-  const copyBtn = document.getElementById('copy-email-btn');
-  copyBtn?.addEventListener('click', async () => {
-    const email = copyBtn.getAttribute('data-email');
-    if (!email) return;
-    try {
-      await navigator.clipboard.writeText(email);
-    } catch {
-      // fallback
-    }
-    const copiedLabel = copyBtn.getAttribute('data-label-copied') ?? 'Copied';
-    const copyLabel = copyBtn.getAttribute('data-label-copy') ?? 'Copy email';
-    copyBtn.textContent = copiedLabel;
-    window.setTimeout(() => {
-      copyBtn.textContent = copyLabel;
-    }, 2000);
-  });
+function initProjectCaseFiles(): void {
+  const root = document.getElementById('project-case-files');
+  if (!root) return;
 
-  // Reveal phone -> becomes Copy button
-  const phoneBtn = document.getElementById('reveal-phone-btn');
-  const phoneOut = document.getElementById('phone-output');
-  let revealedPhone = '';
-  phoneBtn?.addEventListener('click', async () => {
-    if (!revealedPhone) {
-      const b64 = phoneBtn.getAttribute('data-phone-b64');
-      if (!b64 || !phoneOut) return;
-      try {
-        revealedPhone = atob(b64);
-        phoneOut.textContent = revealedPhone;
-        phoneOut.hidden = false;
-        phoneBtn.textContent = phoneBtn.getAttribute('data-label-copy') ?? 'Copy';
-      } catch {
-        // ignore
-      }
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(revealedPhone);
-      const orig = phoneBtn.getAttribute('data-label-copy') ?? 'Copy';
-      phoneBtn.textContent = phoneBtn.getAttribute('data-label-copied') ?? 'Copied';
-      window.setTimeout(() => {
-        phoneBtn.textContent = orig;
-      }, 2000);
-    } catch {
-      // ignore
-    }
-  });
+  const indexBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-case-select]'));
+  const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-case-panel]'));
 
-  // Live Algiers local time
-  const timeEl = document.getElementById('algiers-time');
-  if (timeEl) {
-    const fmt = () => {
-      timeEl.textContent = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
-        timeZone: 'Africa/Algiers',
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(new Date());
-    };
-    fmt();
-    window.setInterval(fmt, 30000);
-  }
+  const selectProject = (id: string) => {
+    const activeBtn = indexBtns.find((b) => b.dataset.caseSelect === id) ?? indexBtns[0];
+    if (!activeBtn) return;
+    const activeId = activeBtn.dataset.caseSelect ?? '';
+    const activeTags = new Set((activeBtn.dataset.caseTags ?? '').split(',').filter(Boolean));
 
-  // Connection builder
-  const builder = document.getElementById('contact-builder');
-  const reasonBtns = document.querySelectorAll<HTMLButtonElement>('[data-reason]');
-  const subjectInput = document.getElementById('cb-subject') as HTMLInputElement | null;
-  const bodyInput = document.getElementById('cb-body') as HTMLTextAreaElement | null;
-  const sendLink = document.getElementById('cb-send') as HTMLAnchorElement | null;
-  const edge = document.getElementById('cb-edge');
-
-  if (builder && subjectInput && bodyInput && sendLink) {
-    const email = builder.getAttribute('data-email') ?? 'mohamed.boukra@ensia.edu.dz';
-    const templates: Record<'en' | 'fr', Record<string, { s: string; b: string }>> = {
-      en: {
-        internship: {
-          s: 'AI Engineering Internship Inquiry',
-          b: 'Hi Mohamed,\n\nI saw your work at ENSIA and would like to discuss an AI engineering internship opportunity.\n\nBest,',
-        },
-        research: {
-          s: 'Research Collaboration',
-          b: 'Hi Mohamed,\n\nI would love to connect regarding a research collaboration in AI or combinatorics.\n\nBest,',
-        },
-        olympiad: {
-          s: 'Olympiad Collaboration',
-          b: 'Hi Mohamed,\n\nReaching out regarding olympiad training, problem selection, or external relations.\n\nBest,',
-        },
-        hello: {
-          s: 'Hello from your portfolio',
-          b: 'Hi Mohamed,\n\nJust wanted to say hello and connect!\n\nBest,',
-        },
-      },
-      fr: {
-        internship: {
-          s: 'Opportunité de stage en ingénierie IA',
-          b: 'Bonjour Mohamed,\n\nJ’ai découvert votre parcours à l’ENSIA et j’aimerais échanger au sujet d’un stage en IA.\n\nCordialement,',
-        },
-        research: {
-          s: 'Collaboration de recherche',
-          b: 'Bonjour Mohamed,\n\nJe souhaite vous contacter au sujet d’une collaboration en IA ou en mathématiques.\n\nCordialement,',
-        },
-        olympiad: {
-          s: 'Collaboration olympiades',
-          b: 'Bonjour Mohamed,\n\nJe vous écris concernant l’entraînement ou l’organisation des olympiades.\n\nCordialement,',
-        },
-        hello: {
-          s: 'Bonjour depuis votre portfolio',
-          b: 'Bonjour Mohamed,\n\nUn simple message pour prendre contact !\n\nCordialement,',
-        },
-      },
-    };
-
-    const syncMailto = () => {
-      const s = encodeURIComponent(subjectInput.value);
-      const b = encodeURIComponent(bodyInput.value);
-      sendLink.href = `mailto:${email}?subject=${s}&body=${b}`;
-    };
-
-    reasonBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-reason') ?? 'hello';
-        const tpl = templates[lang][key] ?? templates[lang].hello!;
-        reasonBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        subjectInput.value = tpl.s;
-        bodyInput.value = tpl.b;
-        edge?.classList.add('is-linked');
-        syncMailto();
+    indexBtns.forEach((b) => {
+      const sel = b.dataset.caseSelect === activeId;
+      b.classList.toggle('is-selected', sel);
+      b.setAttribute('aria-selected', String(sel));
+      b.querySelectorAll<HTMLElement>('[data-tag]').forEach((tagEl) => {
+        const tag = tagEl.dataset.tag ?? '';
+        tagEl.classList.toggle('is-shared', !sel && activeTags.has(tag));
       });
     });
 
-    subjectInput.addEventListener('input', syncMailto);
-    bodyInput.addEventListener('input', syncMailto);
-    syncMailto();
+    panels.forEach((p) => {
+      p.classList.toggle('is-active', p.dataset.casePanel === activeId);
+    });
+  };
+
+  indexBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.caseSelect;
+      if (id) selectProject(id);
+    });
+  });
+
+  // 4-tab switching + interactive pipeline hover/focus/click inside each case panel
+  panels.forEach((panel) => {
+    const tabBtns = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-tab-btn]'));
+    const tabPanes = Array.from(panel.querySelectorAll<HTMLElement>('[data-tab-pane]'));
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.tabBtn;
+        tabBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-selected', String(on));
+        });
+        tabPanes.forEach((pane) => {
+          pane.classList.toggle('is-active', pane.dataset.tabPane === key);
+        });
+      });
+    });
+
+    const pipeBox = panel.querySelector<HTMLElement>('[data-pipeline-box]');
+    if (pipeBox) {
+      const pipeBtns = Array.from(pipeBox.querySelectorAll<HTMLButtonElement>('[data-pipe-detail]'));
+      const pipeOut = pipeBox.querySelector<HTMLElement>('[data-pipe-output]');
+      const activatePipe = (btn: HTMLButtonElement) => {
+        pipeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (pipeOut) pipeOut.textContent = btn.dataset.pipeDetail ?? '';
+      };
+      pipeBtns.forEach((b) => {
+        b.addEventListener('mouseenter', () => activatePipe(b));
+        b.addEventListener('focus', () => activatePipe(b));
+        b.addEventListener('click', () => activatePipe(b));
+      });
+    }
+  });
+
+  // Support deep links like #project-exam-scheduler
+  const syncFromHash = () => {
+    const h = window.location.hash;
+    if (h.startsWith('#project-')) {
+      const pid = h.replace('#project-', '');
+      if (indexBtns.some((b) => b.dataset.caseSelect === pid)) {
+        selectProject(pid);
+      }
+    }
+  };
+  syncFromHash();
+  window.addEventListener('hashchange', syncFromHash);
+}
+
+function initActiveNavHighlight(): void {
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.site-nav a[href*="#"]'));
+  if (!navLinks.length || !('IntersectionObserver' in window)) return;
+
+  const sectionMap = new Map<string, HTMLAnchorElement>();
+  for (const link of navLinks) {
+    const hashIdx = link.href.indexOf('#');
+    if (hashIdx !== -1) {
+      const id = link.href.slice(hashIdx + 1);
+      if (id) sectionMap.set(id, link);
+    }
   }
+
+  const sections = Array.from(sectionMap.keys())
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  if (!sections.length) return;
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      const top = visible[0];
+      if (!top) return;
+      navLinks.forEach((l) => l.classList.remove('is-active'));
+      sectionMap.get(top.target.id)?.classList.add('is-active');
+    },
+    { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.4] }
+  );
+
+  sections.forEach((s) => io.observe(s));
 }
 
 function initExploreScrollMemory(): void {
@@ -391,6 +373,8 @@ export function initApp(lang: Locale): void {
   initJourneyToggles();
   initCompetitionFilter();
   initProjectReadMore();
+  initProjectCaseFiles();
+  initActiveNavHighlight();
   initCertLightbox();
   initExploreScrollMemory();
 
