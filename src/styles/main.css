@@ -2073,6 +2073,134 @@ dialog.cert-dialog::backdrop {
   display: none;
 }
 
+/* Explore Skills: 2D Space Game */
+.space-stage {
+  position: relative;
+  min-height: 74vh;
+  background: #090b1a;
+}
+
+.space-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 74vh;
+  display: block;
+}
+
+.space-counter {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.space-overlay-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(26rem, 90%);
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  z-index: 6;
+}
+
+.space-overlay-card[hidden] {
+  display: none;
+}
+
+.space-controls-lines,
+.space-end-list {
+  margin: 0.75rem 0 1.15rem;
+  padding-left: 1.15rem;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.space-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.space-toast {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  max-width: 24rem;
+  padding: 0.55rem 0.85rem;
+  background: var(--header-bg);
+  border: 1px solid var(--primary);
+  font-size: 0.85rem;
+  z-index: 5;
+}
+
+.space-planet-card {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  max-width: 18rem;
+  padding: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  z-index: 5;
+}
+
+.space-log {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.space-touch-controls {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 760px) {
+  .space-touch-controls {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .touch-stick {
+    width: 5.5rem;
+    height: 5.5rem;
+    border-radius: 50%;
+    border: 2px solid rgba(154, 148, 255, 0.55);
+    background: rgba(14, 16, 48, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .touch-stick-knob {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--primary);
+  }
+  .touch-btns {
+    display: flex;
+    gap: 0.5rem;
+    pointer-events: auto;
+  }
+}
+
 /* Metro Map (Explore Skills) */
 .mini-metro {
   width: 6.5rem;
