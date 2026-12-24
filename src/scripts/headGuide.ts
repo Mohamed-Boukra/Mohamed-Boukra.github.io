@@ -105,18 +105,18 @@ const SPEECH_LINES: Record<'en' | 'fr', Record<string, string>> = {
     about: 'Numbers from verified records.',
     journey: 'Two branches: maths and informatics.',
     competitions: 'Filter by role or open the gallery.',
-    projects: 'Scroll through each exploded system.',
+    projects: 'Select any project to read its story.',
     education: 'ENSIA AI engineering, class of 2029.',
-    skills: 'Explore the metro map of skills.',
+    skills: 'Play the space game in Explore Skills.',
     contact: 'Drag or click a hanging badge.',
   },
   fr: {
     about: 'Chiffres issus de pièces vérifiées.',
     journey: 'Deux branches : maths et informatique.',
     competitions: 'Filtrez par rôle ou ouvrez la galerie.',
-    projects: 'Faites défiler chaque système éclaté.',
+    projects: 'Sélectionnez un projet pour voir les détails.',
     education: 'ENSIA ingénierie IA, promo 2029.',
-    skills: 'Explorez le plan de métro des compétences.',
+    skills: 'Jouez au jeu spatial dans Explorer.',
     contact: 'Tirez ou cliquez un badge suspendu.',
   },
 };
@@ -140,9 +140,11 @@ export function initHeadGuide(lang: 'en' | 'fr'): void {
     ring.style.strokeDashoffset = String(circumference);
   }
 
-  let modelLoaded = false;
-  let targetYaw = 0;
-  let targetPitch = 0;
+  let spriteLoaded = false;
+  let targetCol = 4; // center column (0..8)
+  let targetRow = 2; // center row (0..4)
+  let curCol = 4;
+  let curRow = 2;
   let speechDismissed = false;
   try {
     speechDismissed = localStorage.getItem('headSpeechDismissed') === '1';
@@ -151,94 +153,59 @@ export function initHeadGuide(lang: 'en' | 'fr'): void {
   }
   const spokenSections = new Set<string>();
 
-  const loadMatteHead = async () => {
-    if (modelLoaded || !hasWebGL()) return;
-    modelLoaded = true;
-    try {
-      const loader = new GLTFLoader();
-      loader.setMeshoptDecoder(MeshoptDecoder);
-      const gltf = await loader.loadAsync('/models/avatar-mobile.glb');
+  const loadSpriteHead = () => {
+    if (spriteLoaded) return;
+    spriteLoaded = true;
 
-      const canvas = document.createElement('canvas');
-      canvas.className = 'head-guide-canvas';
-      canvas.setAttribute('aria-hidden', 'true');
-      canvasWrap.appendChild(canvas);
+    const img = new Image();
+    img.src = '/images/head-sprite.webp';
+    img.decoding = 'async';
 
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const canvas = document.createElement('canvas');
+    canvas.className = 'head-guide-canvas';
+    canvas.width = 320;
+    canvas.height = 320;
+    canvas.setAttribute('aria-hidden', 'true');
+    canvasWrap.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-      camera.position.set(0, 0.08, 2.45); // framed on face with margin for hair
+    const COLS = 9;
+    const ROWS = 5;
+    const FRAME = 320;
 
-      const key = new THREE.DirectionalLight(0xffffff, 1.55);
-      key.position.set(1.6, 2.2, 2.8);
-      scene.add(key);
+    const drawFrame = () => {
+      if (!img.complete || img.naturalWidth === 0) return;
+      ctx.clearRect(0, 0, FRAME, FRAME);
 
-      const rim = new THREE.DirectionalLight(0xd8d6ff, 1.1);
-      rim.position.set(-2.0, 0.8, -1.6);
-      scene.add(rim);
+      const c0 = Math.max(0, Math.min(COLS - 1, Math.round(curCol)));
+      const r0 = Math.max(0, Math.min(ROWS - 1, Math.round(curRow)));
+      const c1 = Math.max(0, Math.min(COLS - 1, targetCol));
+      const r1 = Math.max(0, Math.min(ROWS - 1, targetRow));
 
-      const amb = new THREE.AmbientLight(0xffffff, 0.45);
-      scene.add(amb);
+      const blend = Math.min(1, Math.hypot(curCol - c0, curRow - r0));
+      ctx.globalAlpha = 1;
+      ctx.drawImage(img, c0 * FRAME, r0 * FRAME, FRAME, FRAME, 0, 0, FRAME, FRAME);
+      if ((c1 !== c0 || r1 !== r0) && blend > 0.05) {
+        ctx.globalAlpha = blend * 0.45;
+        ctx.drawImage(img, c1 * FRAME, r1 * FRAME, FRAME, FRAME, 0, 0, FRAME, FRAME);
+        ctx.globalAlpha = 1;
+      }
+    };
 
-      const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
-      const matteMat = new THREE.MeshStandardMaterial({
-        color: isDark() ? 0x9a94ff : 0x4d45e2,
-        roughness: 0.78,
-        metalness: 0.04,
-        flatShading: false,
-      });
+    const tick = () => {
+      if (document.visibilityState !== 'hidden' && !wrap.hidden) {
+        curCol += (targetCol - curCol) * 0.16;
+        curRow += (targetRow - curRow) * 0.16;
+        drawFrame();
+      }
+      if (!reducedMotion) requestAnimationFrame(tick);
+    };
 
-      const root = gltf.scene;
-      root.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) {
-          if (obj.geometry) {
-            obj.geometry.computeVertexNormals();
-          }
-          obj.material = matteMat;
-        }
-      });
-
-      const themeObs = new MutationObserver(() => {
-        matteMat.color.setHex(isDark() ? 0x9a94ff : 0x4d45e2);
-      });
-      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      const box = new THREE.Box3().setFromObject(root);
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-      const normScale = 1.28 / (Math.max(size.x, size.y, size.z) || 1);
-      root.scale.setScalar(normScale);
-      root.position.set(-center.x * normScale, -center.y * normScale, -center.z * normScale);
-
-      const group = new THREE.Group();
-      group.add(root);
-      scene.add(group);
-
-      const resize = () => {
-        const r = canvasWrap.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) {
-          renderer.setSize(r.width, r.height, false);
-          camera.aspect = r.width / r.height;
-          camera.updateProjectionMatrix();
-        }
-      };
-      resize();
-      window.addEventListener('resize', resize, { passive: true });
-
-      const loop = () => {
-        if (document.visibilityState !== 'hidden' && !wrap.hidden) {
-          group.rotation.y += (targetYaw - group.rotation.y) * 0.1;
-          group.rotation.x += (targetPitch - group.rotation.x) * 0.1;
-          renderer.render(scene, camera);
-        }
-        if (!reducedMotion) requestAnimationFrame(loop);
-      };
-      if (reducedMotion) renderer.render(scene, camera);
-      else requestAnimationFrame(loop);
-    } catch {
-      // keep clean icon fallback
-    }
+    img.addEventListener('load', () => {
+      drawFrame();
+      if (!reducedMotion) requestAnimationFrame(tick);
+    });
   };
 
   // Show after leaving hero + update reading progress ring
@@ -247,7 +214,7 @@ export function initHeadGuide(lang: 'en' | 'fr'): void {
     const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
     const shouldShow = heroBottom < 120;
     wrap.hidden = !shouldShow;
-    if (shouldShow && !modelLoaded) void loadMatteHead();
+    if (shouldShow && !spriteLoaded) loadSpriteHead();
 
     if (ring) {
       const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -258,16 +225,16 @@ export function initHeadGuide(lang: 'en' | 'fr'): void {
   updateVisibility();
   window.addEventListener('scroll', updateVisibility, { passive: true });
 
-  // Look toward hovered items
+  // Look toward pointer using 9x5 sprite grid
   window.addEventListener(
     'pointermove',
     (e) => {
       if (wrap.hidden) return;
       const r = wrap.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width / 2)) / Math.max(window.innerWidth * 0.5, 1);
-      const dy = (e.clientY - (r.top + r.height / 2)) / Math.max(window.innerHeight * 0.5, 1);
-      targetYaw = Math.max(-0.45, Math.min(0.45, dx * 0.55));
-      targetPitch = Math.max(-0.22, Math.min(0.22, dy * 0.25));
+      const dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / Math.max(window.innerWidth * 0.45, 1)));
+      const dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / Math.max(window.innerHeight * 0.45, 1)));
+      targetCol = Math.round(((dx + 1) / 2) * 8);
+      targetRow = Math.round(((dy + 1) / 2) * 4);
     },
     { passive: true }
   );
