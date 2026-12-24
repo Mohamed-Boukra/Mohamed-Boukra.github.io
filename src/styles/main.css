@@ -2453,7 +2453,190 @@ dialog.cert-dialog::backdrop {
   }
 }
 
-/* Exploded-View Project Chapters */
+/* Simple Project List + Details */
+.proj-split {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.proj-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.proj-list-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.proj-list-btn:hover,
+.proj-list-btn:focus-visible {
+  border-color: var(--primary);
+}
+
+.proj-list-btn.is-selected {
+  border-color: var(--primary);
+  border-left: 4px solid var(--primary);
+}
+
+.proj-list-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.proj-list-year {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.proj-mobile-inline {
+  display: none;
+}
+
+.proj-detail-pane {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.5rem 1.75rem;
+}
+
+.js-ready .proj-detail-card {
+  display: none;
+  animation: projFadeIn 0.24s ease;
+}
+
+.js-ready .proj-detail-card.is-active {
+  display: block;
+}
+
+@keyframes projFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.proj-detail-title {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.proj-detail-one {
+  margin: 0.45rem 0 0.65rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.proj-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.75rem;
+}
+
+.proj-detail-para {
+  margin: 0.65rem 0 1rem;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+.proj-detail-thumb {
+  margin-top: 1rem;
+  max-width: 16rem;
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 900px) {
+  .proj-split {
+    grid-template-columns: 1fr;
+  }
+  .proj-detail-pane {
+    display: none;
+  }
+  .proj-mobile-inline {
+    display: block;
+    padding: 0.75rem 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+  }
+  .proj-mobile-inline[hidden] {
+    display: none;
+  }
+}
+
+/* Skills on Main Page: Compact Clipped-Corner Chips */
+.skills-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+
+.skills-groups-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 2rem;
+}
+
+@media (max-width: 760px) {
+  .skills-groups-wrap {
+    grid-template-columns: 1fr;
+  }
+}
+
+.skill-chips-wrap {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.skill-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.skill-chip.is-filled {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .skill-chip.is-filled {
+  color: #0e1030;
+}
 .chapter-index {
   display: flex;
   flex-wrap: wrap;

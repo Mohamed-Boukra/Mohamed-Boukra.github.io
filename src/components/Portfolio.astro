@@ -1,12 +1,11 @@
 ---
 import Header from './Header.astro';
-import ExplodedProjectSvg from './ExplodedProjectSvg.astro';
 import {
   formatEntryDate,
   getProjectTeamSize,
   type PortfolioViewModel,
 } from '../lib/viewModel';
-import { PROJECT_CASES } from '../lib/projectCases';
+import { PROJECT_DETAILS } from '../lib/projectCases';
 import type { Bullet } from '../data/schema';
 
 interface Props {
@@ -17,9 +16,7 @@ const { vm } = Astro.props;
 const { lang, ui, identity, stats } = vm;
 
 const renderBulletText = (b: Bullet) => (typeof b === 'string' ? b : b.text);
-const caseMap = PROJECT_CASES[lang];
-const builtByMeLabel = lang === 'fr' ? 'Réalisé par moi' : 'Built by me';
-const resultsHeading = lang === 'fr' ? 'Résultats' : 'Results';
+const detailsMap = PROJECT_DETAILS[lang];
 
 const timelinePoints = [
   { id: 'comp-igo-2023', label: '2023 · IGO' },
@@ -342,104 +339,93 @@ const shellPayload = JSON.stringify({
 
       <h3 class="sub-block-title">{ui.labels.featuredProjects}</h3>
 
-      <nav class="chapter-index" aria-label={ui.labels.featuredProjects}>
-        {vm.projectsFeatured.map((proj, idx) => (
-          <a class="chapter-index-link" href={`#project-${proj.id}`} data-chapter-link={proj.id}>
-            <span class="chapter-index-num">0{idx + 1}</span>
-            <span>{proj.text.title.split('—')[0]?.trim()}</span>
-          </a>
-        ))}
-      </nav>
+      <div class="proj-split" id="projects-split" data-reveal>
+        <div class="proj-list" role="tablist" aria-label={ui.labels.featuredProjects}>
+          {vm.projectsFeatured.map((proj, idx) => (
+            <div class="proj-list-entry">
+              <button
+                type="button"
+                role="tab"
+                class={`proj-list-btn${idx === 0 ? ' is-selected' : ''}`}
+                data-proj-select={proj.id}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                id={`proj-tab-${proj.id}`}
+              >
+                <span class="proj-list-name">{proj.text.title}</span>
+                <span class="proj-list-year">{formatEntryDate(proj, lang) || '2025'}</span>
+              </button>
+              <div class="proj-mobile-inline" data-proj-mobile={proj.id} hidden={idx !== 0}>
+                <p class="proj-detail-one">{detailsMap[proj.id]?.oneSentence ?? proj.text.summary}</p>
+                <p class="proj-detail-para">{detailsMap[proj.id]?.paragraph ?? proj.text.summary}</p>
+              </div>
+            </div>
+          ))}
+        </div>
 
-      <div class="chapters-stack" id="project-chapters">
-        {vm.projectsFeatured.map((proj, idx) => {
-          const c = caseMap[proj.id];
-          const teamSize = getProjectTeamSize(proj.id);
-          return (
-            <article class="project-chapter" id={`project-${proj.id}`} data-project-chapter={proj.id}>
-              <div class="chapter-sticky">
-                <header class="chapter-head">
-                  <div class="chapter-head-top">
-                    <span class="chapter-num">0{idx + 1} / 0{vm.projectsFeatured.length}</span>
-                    <div class="chapter-meta">
-                      <span>{proj.org}</span>
-                      {formatEntryDate(proj, lang) && <span>· {formatEntryDate(proj, lang)}</span>}
-                      {teamSize && (
-                        <span>· {teamSize === 1 ? ui.labels.solo : `${ui.labels.teamOf} ${teamSize}`}</span>
-                      )}
-                    </div>
-                  </div>
-                  <div class="chapter-title-row">
-                    <h4>{proj.text.title}</h4>
-                    {proj.text.highlight && (
-                      <span class="project-highlight">{proj.text.highlight}</span>
-                    )}
-                  </div>
-                  <p class="chapter-problem">{c?.problemLine ?? proj.text.summary}</p>
-                  <div class="project-links">
-                    {proj.links?.map((link) => (
-                      <a href={link.url} target="_blank" rel="noopener">
-                        {link.label} ↗
-                      </a>
+        <div class="proj-detail-pane">
+          {vm.projectsFeatured.map((proj, idx) => {
+            const d = detailsMap[proj.id];
+            const teamSize = getProjectTeamSize(proj.id);
+            const imgEv = proj.resolvedEvidence.find((ev) => /\.(png|jpe?g|webp)$/i.test(ev));
+            return (
+              <article
+                class={`proj-detail-card${idx === 0 ? ' is-active' : ''}`}
+                id={`project-${proj.id}`}
+                data-proj-panel={proj.id}
+                role="tabpanel"
+                aria-labelledby={`proj-tab-${proj.id}`}
+              >
+                <h4 class="proj-detail-title">{proj.text.title}</h4>
+                <p class="proj-detail-one">{d?.oneSentence ?? proj.text.summary}</p>
+                <div class="proj-detail-meta">
+                  <span>{proj.org}</span>
+                  {formatEntryDate(proj, lang) && <span>· {formatEntryDate(proj, lang)}</span>}
+                  {teamSize && (
+                    <span>· {teamSize === 1 ? ui.labels.solo : `${ui.labels.teamOf} ${teamSize}`}</span>
+                  )}
+                </div>
+                {proj.text.highlight && (
+                  <p class="project-highlight">{proj.text.highlight}</p>
+                )}
+                <p class="proj-detail-para">{d?.paragraph ?? proj.text.summary}</p>
+                {proj.tags && proj.tags.length > 0 && (
+                  <div class="project-stack" aria-label={ui.labels.stack}>
+                    {proj.tags.map((tag) => (
+                      <span class="stack-item">{tag}</span>
                     ))}
-                    {proj.resolvedEvidence.map((ev) => (
-                      <a
-                        class="cert-btn"
-                        href={ev}
-                        target="_blank"
-                        rel="noopener"
-                        data-cert-src={ev}
-                        data-cert-title={proj.text.title}
-                      >
-                        {ui.labels.viewCertificate}
-                      </a>
-                    ))}
-                  </div>
-                </header>
-
-                {c && (
-                  <div class="chapter-stage">
-                    <div class="chapter-diagram">
-                      <ExplodedProjectSvg plates={c.plates} projectId={proj.id} />
-                    </div>
-
-                    <div class="chapter-detail-col">
-                      <ol class="chapter-steps">
-                        {c.plates.map((plate, pIdx) => (
-                          <li
-                            class={`chapter-step${pIdx === 0 ? ' is-active' : ''}`}
-                            data-step-idx={pIdx}
-                          >
-                            <div class="chapter-step-head">
-                              <span class="chapter-step-num">0{pIdx + 1}</span>
-                              <strong>{plate.label}</strong>
-                              {plate.builtByMe && (
-                                <span class="built-by-me-tag">{builtByMeLabel}</span>
-                              )}
-                            </div>
-                            <p>{plate.sentence}</p>
-                          </li>
-                        ))}
-                      </ol>
-
-                      <div class="chapter-results" data-chapter-results>
-                        <div class="chapter-results-kicker">{resultsHeading}</div>
-                        <div class="engraved-metrics-grid">
-                          {c.metrics.map((m) => (
-                            <div class="engraved-metric">
-                              <strong class="engraved-value">{m.value}</strong>
-                              <span class="engraved-label">{m.label}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 )}
-              </div>
-            </article>
-          );
-        })}
+                <div class="project-links">
+                  {proj.links?.map((link) => (
+                    <a href={link.url} target="_blank" rel="noopener">
+                      {link.label} ↗
+                    </a>
+                  ))}
+                  {proj.resolvedEvidence.map((ev) => (
+                    <a
+                      class="cert-btn"
+                      href={ev}
+                      target="_blank"
+                      rel="noopener"
+                      data-cert-src={ev}
+                      data-cert-title={proj.text.title}
+                    >
+                      {ui.labels.viewCertificate}
+                    </a>
+                  ))}
+                </div>
+                {imgEv && (
+                  <img
+                    class="proj-detail-thumb"
+                    src={imgEv.replace(/^\/certs\//, '/certs-webp/').replace(/\.(png|jpe?g)$/i, '.webp')}
+                    alt={proj.text.title}
+                    loading="lazy"
+                  />
+                )}
+              </article>
+            );
+          })}
+        </div>
       </div>
 
       <div class="sub-block" data-reveal>
@@ -513,25 +499,22 @@ const shellPayload = JSON.stringify({
         </a>
       </div>
 
-      <div class="skills-grid">
+      <p class="skills-legend" data-reveal>
+        <span class="skill-chip is-filled">{lang === 'fr' ? 'Utilisée dans 2+ projets' : 'Used in 2+ projects'}</span>
+        <span class="skill-chip">{lang === 'fr' ? 'Autre compétence' : 'Other skill'}</span>
+      </p>
+
+      <div class="skills-groups-wrap">
         {vm.skillGroups.map((group) => (
-          <div data-reveal>
+          <div class="skill-group-block" data-reveal>
             <h3 class="skill-group-title">{group.label}</h3>
-            <ul class="skill-list">
-              {group.items.map((item) => (
-                <li class="skill-row">
-                  <span class="skill-name">{item.name}</span>
-                  {item.projects.length > 0 && (
-                    <span class="skill-proofs">
-                      {ui.labels.provenIn}:{' '}
-                      {item.projects.map((p, i) => (
-                        <>
-                          {i > 0 && ', '}
-                          <a href={`#project-${p.id}`}>{p.title}</a>
-                        </>
-                      ))}
-                    </span>
-                  )}
+            <ul class="skill-chips-wrap">
+              {group.items.map((item, idx) => (
+                <li
+                  class={`skill-chip${item.projects.length >= 2 ? ' is-filled' : ''}`}
+                  style={`--chip-i:${idx}`}
+                >
+                  {item.name}
                 </li>
               ))}
             </ul>

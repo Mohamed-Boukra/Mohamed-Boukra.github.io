@@ -219,74 +219,67 @@ function initCertLightbox(): void {
   });
 }
 
-function initExplodedProjectChapters(): void {
-  const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-project-chapter]'));
-  const indexLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]'));
-  if (!chapters.length) return;
+function initSimpleProjectList(): void {
+  const root = document.getElementById('projects-split');
+  if (!root) return;
 
-  const isStatic = () => window.innerWidth <= 900 || REDUCED_MOTION();
+  const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-proj-select]'));
+  const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-proj-panel]'));
+  const mobileBoxes = Array.from(root.querySelectorAll<HTMLElement>('[data-proj-mobile]'));
 
-  const update = () => {
-    if (isStatic()) {
-      chapters.forEach((ch) => {
-        ch.classList.remove('is-closing');
-        const plates = ch.querySelectorAll<SVGGElement>('[data-plate-idx]');
-        plates.forEach((pl, idx) => {
-          pl.setAttribute('transform', `translate(190, ${68 + idx * 62})`);
-          pl.classList.add('is-active');
-        });
-      });
-      return;
-    }
+  const select = (id: string, focusBtn = false) => {
+    const target = btns.find((b) => b.dataset.projSelect === id) ?? btns[0];
+    if (!target) return;
+    const activeId = target.dataset.projSelect ?? '';
 
-    const vh = window.innerHeight || 900;
-    let currentChapterId = chapters[0]?.dataset.projectChapter ?? '';
-
-    for (const ch of chapters) {
-      const rect = ch.getBoundingClientRect();
-      const totalScrollable = Math.max(1, ch.offsetHeight - vh);
-      const raw = Math.max(0, Math.min(1, -rect.top / totalScrollable));
-
-      if (rect.top < vh * 0.45 && rect.bottom > vh * 0.25) {
-        currentChapterId = ch.dataset.projectChapter ?? currentChapterId;
-      }
-
-      // 0..0.72: explode plates one by one; 0.72..1.0: close plates & reveal engraved results
-      const isClosing = raw >= 0.76;
-      ch.classList.toggle('is-closing', isClosing);
-
-      const explodeAmount = raw < 0.76 ? Math.min(1, raw / 0.52) : Math.max(0, 1 - (raw - 0.76) / 0.2);
-      const activeIdx = isClosing ? -1 : Math.min(3, Math.floor((raw / 0.76) * 4));
-
-      const plates = ch.querySelectorAll<SVGGElement>('[data-plate-idx]');
-      plates.forEach((pl, idx) => {
-        const closedY = 128 + idx * 18;
-        const openY = 62 + idx * 68;
-        const y = closedY + (openY - closedY) * explodeAmount;
-        pl.setAttribute('transform', `translate(190, ${y.toFixed(1)})`);
-        pl.classList.toggle('is-active', idx === activeIdx);
-      });
-
-      const pulseDot = ch.querySelector<SVGCircleElement>('[data-pulse-dot]');
-      if (pulseDot) {
-        const py = 54 + raw * 238;
-        pulseDot.setAttribute('cy', py.toFixed(1));
-      }
-
-      const steps = ch.querySelectorAll<HTMLElement>('[data-step-idx]');
-      steps.forEach((st, idx) => {
-        st.classList.toggle('is-active', !isClosing && idx === activeIdx);
-      });
-    }
-
-    indexLinks.forEach((link) => {
-      link.classList.toggle('is-active', link.dataset.chapterLink === currentChapterId);
+    btns.forEach((b) => {
+      const on = b.dataset.projSelect === activeId;
+      b.classList.toggle('is-selected', on);
+      b.setAttribute('aria-selected', String(on));
     });
+    panels.forEach((p) => p.classList.toggle('is-active', p.dataset.projPanel === activeId));
+    mobileBoxes.forEach((m) => {
+      m.hidden = m.dataset.projMobile !== activeId;
+    });
+
+    try {
+      sessionStorage.setItem('selectedProjectId', activeId);
+    } catch {
+      // ignore
+    }
+    if (focusBtn) target.focus();
   };
 
-  update();
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update, { passive: true });
+  btns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.projSelect;
+      if (id) select(id);
+    });
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const next = btns[(idx + 1) % btns.length];
+        if (next?.dataset.projSelect) select(next.dataset.projSelect, true);
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const prev = btns[(idx - 1 + btns.length) % btns.length];
+        if (prev?.dataset.projSelect) select(prev.dataset.projSelect, true);
+      }
+    });
+  });
+
+  // Restore from hash or sessionStorage
+  const h = window.location.hash;
+  if (h.startsWith('#project-')) {
+    select(h.replace('#project-', ''));
+  } else {
+    try {
+      const savedProj = sessionStorage.getItem('selectedProjectId');
+      if (savedProj) select(savedProj);
+    } catch {
+      // ignore
+    }
+  }
 }
 
 function initActiveNavHighlight(): void {
@@ -359,7 +352,7 @@ export function initApp(lang: Locale): void {
   initJourneyToggles();
   initCompetitionFilter();
   initProjectReadMore();
-  initExplodedProjectChapters();
+  initSimpleProjectList();
   initActiveNavHighlight();
   initCertLightbox();
   initExploreScrollMemory();
