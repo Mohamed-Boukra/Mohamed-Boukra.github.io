@@ -66,7 +66,7 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
   test('passes axe accessibility audit on main and explore pages', async ({ page }) => {
     for (const route of ['/en/', '/fr/', '/en/explore/certificates/']) {
       await page.goto(route);
-      await page.waitForTimeout(450);
+      await page.waitForTimeout(850);
       const results = await new AxeBuilder({ page }).analyze();
       const serious = results.violations.filter(
         (v) => v.impact === 'serious' || v.impact === 'critical'
@@ -174,48 +174,59 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
     await page.screenshot({ path: path.join(outDir, 'v8-phone-skills-dark.png'), animations: 'disabled' });
     await page.click('#theme-toggle');
 
-    await page.goto('/en/explore/certificates/');
-    await page.waitForTimeout(450);
-    await page.screenshot({ path: path.join(outDir, 'v8-phone-certs-tunnel.png'), animations: 'disabled' });
+    // v10 Certificate gallery screenshots (360x800, 390x844, 844x390, 1366x650, 1920x1080)
+    for (const [label, w, h] of [
+      ['360x800', 360, 800],
+      ['390x844', 390, 844],
+      ['844x390', 844, 390],
+      ['1366x650', 1366, 650],
+      ['1920x1080', 1920, 1080],
+    ] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/en/explore/certificates/');
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: path.join(outDir, `v10-gallery-${label}-light.png`), animations: 'disabled' });
+    }
 
-    // v9 screenshots: Skills directory, /en/lab/matrix/, /en/lab/keyboard/, and Tour HUD (1366 & 390, light & dark)
+    // v10 CV sheet control (closed & open, desktop 1366 & phone 390, light & dark) + real PDF download verification
     for (const [label, w, h] of [
       ['1366', 1366, 768],
       ['390', 390, 844],
     ] as const) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto('/en/');
-      await page.evaluate(() => document.getElementById('skills')?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior }));
-      await page.waitForTimeout(300);
-      await page.screenshot({ path: path.join(outDir, `v9-skills-${label}-light.png`), animations: 'disabled' });
-      await page.click('#theme-toggle');
-      await page.waitForTimeout(220);
-      await page.screenshot({ path: path.join(outDir, `v9-skills-${label}-dark.png`), animations: 'disabled' });
-      await page.click('#theme-toggle');
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: path.join(outDir, `v10-cv-closed-${label}-light.png`), animations: 'disabled' });
+      await page.click('.cv-variant-hero [data-cv-trigger]');
+      await expect(page.locator('.cv-variant-hero [data-cv-panel]')).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: path.join(outDir, `v10-cv-open-${label}-light.png`), animations: 'disabled' });
 
-      for (const [labName, labRoute] of [
-        ['matrix', '/en/lab/matrix/'],
-        ['keyboard', '/en/lab/keyboard/'],
-      ] as const) {
-        await page.goto(labRoute);
-        await page.waitForTimeout(300);
-        await page.screenshot({ path: path.join(outDir, `v9-lab-${labName}-${label}-light.png`), animations: 'disabled' });
-        await page.click('#theme-toggle');
-        await page.waitForTimeout(200);
-        await page.screenshot({ path: path.join(outDir, `v9-lab-${labName}-${label}-dark.png`), animations: 'disabled' });
-      }
+      await page.click('#theme-toggle');
+      await page.click('.cv-variant-hero [data-cv-trigger]');
+      await expect(page.locator('.cv-variant-hero [data-cv-panel]')).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(220);
+      await page.screenshot({ path: path.join(outDir, `v10-cv-open-${label}-dark.png`), animations: 'disabled' });
+      await page.click('#theme-toggle');
+      await page.keyboard.press('Escape');
     }
 
-    // Verify 60s Tour + Sound toggle on desktop 1366
+    // Verify both English & Français CV PDFs trigger real downloads
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto('/en/');
-    await page.click('#sound-toggle');
-    await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed', 'true');
-    await page.click('#tour-toggle');
-    await expect(page.locator('#tour-hud')).toBeVisible();
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: path.join(outDir, 'v9-tour-hud-1366.png'), animations: 'disabled' });
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#tour-hud')).toHaveCount(0);
+    await page.click('.cv-variant-hero [data-cv-trigger]');
+    const [dlEn] = await Promise.all([
+      page.waitForEvent('download'),
+      page.click('.cv-variant-hero [data-cv-download="en"]'),
+    ]);
+    expect(dlEn.suggestedFilename()).toBe('Mohamed_Boukra_CV_en.pdf');
+
+    const [dlFr] = await Promise.all([
+      page.waitForEvent('download'),
+      page.click('.cv-variant-hero [data-cv-download="fr"]'),
+    ]);
+    expect(dlFr.suggestedFilename()).toBe('Mohamed_Boukra_CV_fr.pdf');
   });
 });

@@ -38,7 +38,7 @@ export function initScrollMotion(): void {
       tl.from(heroIntro, { y: 12, opacity: 0, duration: 0.4 }, 0.28);
     }
     if (heroActions) {
-      tl.from(heroActions, { y: 10, opacity: 0, duration: 0.35 }, 0.35);
+      tl.from(heroActions, { y: 10, opacity: 0, duration: 0.35, clearProps: 'transform' }, 0.35);
     }
   }
 
