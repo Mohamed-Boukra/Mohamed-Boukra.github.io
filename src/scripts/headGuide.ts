@@ -105,19 +105,19 @@ const SPEECH_LINES: Record<'en' | 'fr', Record<string, string>> = {
     about: 'Numbers from verified records.',
     journey: 'Two branches: maths and informatics.',
     competitions: 'Filter by role or open the gallery.',
-    projects: 'Click Read more for full details.',
+    projects: 'Scroll through each exploded system.',
     education: 'ENSIA AI engineering, class of 2029.',
-    skills: 'Enter the 3D skill universe.',
-    contact: 'Pick a topic to build an email.',
+    skills: 'Explore the metro map of skills.',
+    contact: 'Drag or click a hanging badge.',
   },
   fr: {
     about: 'Chiffres issus de pièces vérifiées.',
     journey: 'Deux branches : maths et informatique.',
     competitions: 'Filtrez par rôle ou ouvrez la galerie.',
-    projects: 'Cliquez Lire la suite pour les détails.',
+    projects: 'Faites défiler chaque système éclaté.',
     education: 'ENSIA ingénierie IA, promo 2029.',
-    skills: "Entrez dans l'univers 3D.",
-    contact: 'Choisissez un sujet pour écrire.',
+    skills: 'Explorez le plan de métro des compétences.',
+    contact: 'Tirez ou cliquez un badge suspendu.',
   },
 };
 
@@ -166,25 +166,44 @@ export function initHeadGuide(lang: 'en' | 'fr'): void {
 
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.NoToneMapping;
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
       camera.position.set(0, 0.08, 2.45); // framed on face with margin for hair
 
-      const key = new THREE.DirectionalLight(0xffffff, 1.05);
-      key.position.set(0.8, 1.4, 2.8);
+      const key = new THREE.DirectionalLight(0xffffff, 1.55);
+      key.position.set(1.6, 2.2, 2.8);
       scene.add(key);
 
-      const fill = new THREE.DirectionalLight(0xeeeeff, 0.45);
-      fill.position.set(-1.4, 0.6, 2.0);
-      scene.add(fill);
+      const rim = new THREE.DirectionalLight(0xd8d6ff, 1.1);
+      rim.position.set(-2.0, 0.8, -1.6);
+      scene.add(rim);
 
-      const amb = new THREE.AmbientLight(0xffffff, 1.4);
+      const amb = new THREE.AmbientLight(0xffffff, 0.45);
       scene.add(amb);
 
+      const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+      const matteMat = new THREE.MeshStandardMaterial({
+        color: isDark() ? 0x9a94ff : 0x4d45e2,
+        roughness: 0.78,
+        metalness: 0.04,
+        flatShading: false,
+      });
+
       const root = gltf.scene;
+      root.traverse((obj) => {
+        if (obj instanceof THREE.Mesh) {
+          if (obj.geometry) {
+            obj.geometry.computeVertexNormals();
+          }
+          obj.material = matteMat;
+        }
+      });
+
+      const themeObs = new MutationObserver(() => {
+        matteMat.color.setHex(isDark() ? 0x9a94ff : 0x4d45e2);
+      });
+      themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       const box = new THREE.Box3().setFromObject(root);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
