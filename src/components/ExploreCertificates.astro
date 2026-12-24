@@ -1,5 +1,4 @@
 ---
-import Header from './Header.astro';
 import { getViewModel } from '../lib/viewModel';
 import type { Locale } from '../lib/data';
 
@@ -28,15 +27,17 @@ const items = vm.competitions
   }));
 ---
 
-<Header lang={lang} ui={ui} />
-
-<main class="explore-full-main" id="main-content">
-  <div class="container explore-topbar explore-topbar-overlay">
+<main class="explore-full-main corridor-immersive-main" id="main-content">
+  <div class="corridor-overlay-bar">
     <a class="btn-ghost" href={`/${lang}/#competitions`} data-back-explore>
       ← {ui.labels.backToPortfolio}
     </a>
-    <div class="explore-title-wrap">
-      <h1>{ui.sections.competitions}</h1>
+    <div class="corridor-overlay-center">
+      <button type="button" class="cert-btn" id="corridor-step-prev" aria-label={lang === 'fr' ? 'Certificat précédent' : 'Previous certificate'}>←</button>
+      <div class="corridor-year-sign" id="corridor-year-sign" aria-live="polite">
+        {items[0]?.year ?? '2026'}
+      </div>
+      <button type="button" class="cert-btn" id="corridor-step-next" aria-label={lang === 'fr' ? 'Certificat suivant' : 'Next certificate'}>→</button>
     </div>
     <button
       type="button"
@@ -50,17 +51,14 @@ const items = vm.competitions
     </button>
   </div>
 
-  <!-- Full-viewport CSS 3D Gallery Corridor -->
-  <section class="corridor-viewport corridor-full" id="corridor-viewport" aria-label={ui.sections.competitions}>
+  <!-- Full-viewport 100dvh Gallery Corridor -->
+  <section class="corridor-viewport corridor-full corridor-full-100dvh" id="corridor-viewport" aria-label={ui.sections.competitions}>
     <div class="corridor-floor" aria-hidden="true"></div>
-    <div class="corridor-year-sign" id="corridor-year-sign" aria-live="polite">
-      {items[0]?.year ?? '2026'}
-    </div>
     <div class="corridor-stage" id="corridor-stage">
       {items.map((item, idx) => (
         <button
           type="button"
-          class={`corridor-frame corridor-frame-lg is-${item.side}`}
+          class="corridor-frame corridor-frame-immersive"
           data-corridor-item={idx}
           data-year={item.year}
           data-title={item.title}
@@ -153,72 +151,96 @@ const items = vm.competitions
   const dNext = document.getElementById('corridor-next');
   const dClose = document.getElementById('corridor-close');
 
-  const spacing = 340;
-  const maxDepth = Math.max(1, (frames.length - 1) * spacing);
-  let scrollDepth = 0;
+  const stepPrev = document.getElementById('corridor-step-prev');
+  const stepNext = document.getElementById('corridor-step-next');
+
   let activeIdx = 0;
+  let modalIdx = 0;
   let isGrid = false;
+  let lastWheelAt = 0;
 
   const layoutCorridor = () => {
-    if (isGrid) return;
-    const isNarrow = window.innerWidth < 760;
-    const xOffset = isNarrow ? 130 : 320;
-    let frontYear = frames[0]?.getAttribute('data-year') ?? '';
-    let bestZ = -Infinity;
+    if (isGrid || !frames.length) return;
+    const minDim = Math.min(window.innerWidth, window.innerHeight);
+    const sideStep = Math.max(115, minDim * 0.34);
+    const fanStep = Math.max(55, minDim * 0.14);
 
     frames.forEach((f, idx) => {
-      const z = -idx * spacing + scrollDepth;
-      const side = f.classList.contains('is-left') ? -1 : 1;
-      const x = side * xOffset;
-      const rotY = side * -24;
-      const isVisible = z <= 240 && z >= -2400;
-      f.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${rotY}deg)`;
-      f.style.opacity = isVisible ? '1' : '0';
-      f.style.pointerEvents = isVisible ? 'auto' : 'none';
-      if (z <= 120 && z > bestZ) {
-        bestZ = z;
-        frontYear = f.getAttribute('data-year') ?? frontYear;
-      }
+      const delta = idx - activeIdx;
+      const absD = Math.abs(delta);
+      const isFocused = delta === 0;
+      const dir = delta < 0 ? -1 : 1;
+      const x = isFocused ? 0 : dir * (sideStep + (absD - 1) * fanStep);
+      const z = isFocused ? 0 : -absD * 300;
+      const rotY = isFocused ? 0 : dir * -28;
+      const visible = absD <= 4;
+
+      f.classList.toggle('is-focused', isFocused);
+      f.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z}px) rotateY(${rotY}deg)`;
+      f.style.opacity = visible ? String(Math.max(0.25, 1 - absD * 0.2)) : '0';
+      f.style.pointerEvents = visible ? 'auto' : 'none';
+      f.style.zIndex = String(20 - absD);
     });
 
-    if (yearSign && frontYear) yearSign.textContent = frontYear;
-    if (progressBar) {
-      progressBar.style.width = `${Math.max(4, Math.min(100, (scrollDepth / maxDepth) * 100)).toFixed(1)}%`;
+    const cur = frames[activeIdx];
+    if (yearSign && cur) {
+      yearSign.textContent = cur.getAttribute('data-year') ?? '';
     }
+    if (progressBar) {
+      const pct = frames.length > 1 ? (activeIdx / (frames.length - 1)) * 100 : 100;
+      progressBar.style.width = `${Math.max(6, pct).toFixed(1)}%`;
+    }
+  };
+
+  const stepCorridor = (dir: number) => {
+    if (!frames.length) return;
+    activeIdx = Math.max(0, Math.min(frames.length - 1, activeIdx + dir));
+    layoutCorridor();
   };
 
   layoutCorridor();
   window.addEventListener('resize', layoutCorridor, { passive: true });
+  stepPrev?.addEventListener('click', () => stepCorridor(-1));
+  stepNext?.addEventListener('click', () => stepCorridor(1));
 
   viewport?.addEventListener(
     'wheel',
     (e) => {
       if (isGrid) return;
       e.preventDefault();
-      scrollDepth = Math.max(0, Math.min(maxDepth, scrollDepth + e.deltaY * 1.1));
-      layoutCorridor();
+      const now = Date.now();
+      if (now - lastWheelAt < 170) return;
+      lastWheelAt = now;
+      if (Math.abs(e.deltaY) > 4 || Math.abs(e.deltaX) > 4) {
+        stepCorridor(e.deltaY + e.deltaX > 0 ? 1 : -1);
+      }
     },
     { passive: false }
   );
 
-  // Touch swipe in corridor
-  let touchY = 0;
+  // Touch swipe in corridor (one certificate per swipe)
+  let touchStartX = 0;
+  let touchStartY = 0;
   viewport?.addEventListener(
     'touchstart',
     (e) => {
-      touchY = e.touches[0]?.clientY ?? 0;
+      touchStartX = e.touches[0]?.clientX ?? 0;
+      touchStartY = e.touches[0]?.clientY ?? 0;
     },
     { passive: true }
   );
   viewport?.addEventListener(
-    'touchmove',
+    'touchend',
     (e) => {
       if (isGrid) return;
-      const curY = e.touches[0]?.clientY ?? touchY;
-      const dy = touchY - curY;
-      touchY = curY;
-      scrollDepth = Math.max(0, Math.min(maxDepth, scrollDepth + dy * 2.2));
-      layoutCorridor();
+      const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+      const endY = e.changedTouches[0]?.clientY ?? touchStartY;
+      const dx = touchStartX - endX;
+      const dy = touchStartY - endY;
+      if (Math.abs(dx) > 30 || Math.abs(dy) > 30) {
+        const primary = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+        stepCorridor(primary > 0 ? 1 : -1);
+      }
     },
     { passive: true }
   );
@@ -227,6 +249,7 @@ const items = vm.competitions
     isGrid = !isGrid;
     if (viewport) viewport.hidden = isGrid;
     if (grid) grid.hidden = !isGrid;
+    document.querySelector('.corridor-immersive-main')?.classList.toggle('is-grid-mode', isGrid);
     modeBtn.setAttribute('aria-pressed', String(isGrid));
     modeBtn.textContent = isGrid
       ? modeBtn.getAttribute('data-label-walk') ?? 'Corridor view'
@@ -235,7 +258,7 @@ const items = vm.competitions
 
   const openModal = (idx: number) => {
     const safeIdx = ((idx % frames.length) + frames.length) % frames.length;
-    activeIdx = safeIdx;
+    modalIdx = safeIdx;
     const el = frames[safeIdx];
     if (!el || !dialog || !dTitle || !dMeta || !dImg || !dRaw) return;
     dTitle.textContent = el.getAttribute('data-title') ?? '';
@@ -249,28 +272,28 @@ const items = vm.competitions
   allBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.getAttribute('data-corridor-item') ?? '0');
+      if (!isGrid && btn.closest('#corridor-stage') && idx !== activeIdx) {
+        activeIdx = idx;
+        layoutCorridor();
+        return;
+      }
       openModal(idx);
     });
   });
 
-  dPrev?.addEventListener('click', () => openModal(activeIdx - 1));
-  dNext?.addEventListener('click', () => openModal(activeIdx + 1));
+  dPrev?.addEventListener('click', () => openModal(modalIdx - 1));
+  dNext?.addEventListener('click', () => openModal(modalIdx + 1));
   dClose?.addEventListener('click', () => dialog?.close());
 
   window.addEventListener('keydown', (e) => {
     if (dialog?.open) {
-      if (e.key === 'ArrowLeft') openModal(activeIdx - 1);
-      else if (e.key === 'ArrowRight') openModal(activeIdx + 1);
+      if (e.key === 'ArrowLeft') openModal(modalIdx - 1);
+      else if (e.key === 'ArrowRight') openModal(modalIdx + 1);
       return;
     }
     if (!isGrid) {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
-        scrollDepth = Math.min(maxDepth, scrollDepth + 200);
-        layoutCorridor();
-      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
-        scrollDepth = Math.max(0, scrollDepth - 200);
-        layoutCorridor();
-      }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') stepCorridor(1);
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') stepCorridor(-1);
     }
   });
 </script>
