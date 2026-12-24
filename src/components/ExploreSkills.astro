@@ -147,6 +147,6 @@ const payload = JSON.stringify(vm.skillNodes);
       // ignore
     }
   };
+  markReturning();
   document.querySelector('[data-back-explore]')?.addEventListener('click', markReturning);
-  window.addEventListener('pagehide', markReturning);
 </script>

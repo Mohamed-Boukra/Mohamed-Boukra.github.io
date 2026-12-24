@@ -349,6 +349,12 @@ function initExploreScrollMemory(): void {
   });
   window.addEventListener('pagehide', saveScrollState);
 
+  let restoredTargetY: number | null = null;
+  const applyRestoredScroll = () => {
+    if (restoredTargetY === null) return;
+    window.scrollTo({ top: restoredTargetY, behavior: 'instant' as ScrollBehavior });
+  };
+
   const tryRestore = () => {
     if (!isMainPage) return;
     try {
@@ -360,14 +366,20 @@ function initExploreScrollMemory(): void {
         if ('scrollRestoration' in history) {
           history.scrollRestoration = 'manual';
         }
+        if (window.location.hash) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
         const y = Number(saved);
         if (Number.isFinite(y)) {
-          const doScroll = () => window.scrollTo({ top: y, behavior: 'auto' });
-          window.requestAnimationFrame(() => {
-            doScroll();
-            window.setTimeout(doScroll, 80);
-          });
+          restoredTargetY = y;
+          applyRestoredScroll();
+          window.requestAnimationFrame(applyRestoredScroll);
+          window.addEventListener('load', applyRestoredScroll, { once: true });
+          void document.fonts?.ready.then(applyRestoredScroll);
+          window.setTimeout(applyRestoredScroll, 160);
         }
+      } else if (restoredTargetY !== null) {
+        applyRestoredScroll();
       }
     } catch {
       // ignore

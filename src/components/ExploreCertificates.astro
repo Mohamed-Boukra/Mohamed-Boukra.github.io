@@ -154,8 +154,8 @@ const items = vm.competitions
       // ignore
     }
   };
+  markReturning();
   document.querySelector('[data-back-explore]')?.addEventListener('click', markReturning);
-  window.addEventListener('pagehide', markReturning);
 
   const viewport = document.getElementById('corridor-viewport');
   const grid = document.getElementById('corridor-grid');
