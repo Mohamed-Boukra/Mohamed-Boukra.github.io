@@ -79,14 +79,23 @@ function initMobileNav(): void {
   const setOpen = (open: boolean) => {
     drawer.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
+    if (window.innerWidth <= 768) {
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
   };
 
   toggle.addEventListener('click', () => {
     setOpen(Boolean(drawer.hidden));
   });
 
-  drawer.querySelectorAll('a').forEach((a) => {
-    a.addEventListener('click', () => setOpen(false));
+  drawer.querySelectorAll('a, button').forEach((el) => {
+    el.addEventListener('click', () => setOpen(false));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!drawer.hidden && !drawer.contains(e.target as Node) && !toggle.contains(e.target as Node)) {
+      setOpen(false);
+    }
   });
 }
 
