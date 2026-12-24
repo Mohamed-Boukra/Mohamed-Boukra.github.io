@@ -5,6 +5,7 @@ import {
   getProjectTeamSize,
   type PortfolioViewModel,
 } from '../lib/viewModel';
+import { SKILL_ICON_PATHS } from '../lib/skillIcons';
 import type { Bullet } from '../data/schema';
 
 interface Props {
@@ -442,38 +443,51 @@ const shellPayload = JSON.stringify({
   </section>
 
   <!-- 7. SKILLS -->
-  <section class="section" id="skills" data-bg-mode="network">
+  <section class="section skills-directory-section" id="skills" data-bg-mode="none">
     <div class="container">
       <div class="section-head" data-reveal>
         <h2>{ui.sections.skills}</h2>
       </div>
 
-      <p class="skills-index-legend" data-reveal>
-        <strong class="skills-legend-core">{lang === 'fr' ? 'Gras' : 'Bold'}</strong>
-        <span>= {lang === 'fr' ? '2+ projets' : 'used in 2+ projects'}</span>
+      <p class="skills-dir-legend" data-reveal>
+        <strong>{lang === 'fr' ? 'Gras' : 'Bold'}</strong>
+        <span>= {lang === 'fr' ? 'utilisée dans 2+ projets' : 'used in 2+ projects'}</span>
         <span aria-hidden="true">·</span>
-        <span class="skills-legend-muted">{lang === 'fr' ? 'Régulier = autre compétence' : 'Muted = single-project or foundation'}</span>
+        <span class="muted">{lang === 'fr' ? 'Régulier = autre compétence' : 'Regular = single-project or foundation'}</span>
       </p>
 
-      <div class="skills-index-table">
-        {vm.skillGroups.map((group) => (
-          <div class="skills-index-row" data-reveal>
-            <h3 class="skills-index-group">{group.label}</h3>
-            <p class="skills-index-items">
-              {group.items.map((item, idx) => (
-                <>
-                  {idx > 0 && <span class="skills-index-slash" aria-hidden="true">/</span>}
-                  <span
-                    tabindex="0"
-                    class={`skill-index-item${item.projects.length >= 2 ? ' is-core' : ''}`}
-                  >
-                    {item.name}
-                  </span>
-                </>
-              ))}
-            </p>
-          </div>
-        ))}
+      <div class="skills-dir-grid">
+        {vm.skillGroups.map((group) => {
+          const sortedItems = [...group.items].sort(
+            (a, b) => Number(b.projects.length >= 2) - Number(a.projects.length >= 2)
+          );
+          return (
+            <section class="skills-quarter" data-reveal aria-labelledby={`sg-${group.key}`}>
+              <h3 class="skills-quarter-title" id={`sg-${group.key}`}>{group.label}</h3>
+              <div class="skills-quarter-rule" aria-hidden="true"></div>
+              <ul class="skills-quarter-list">
+                {sortedItems.map((item) => {
+                  const iconPath = SKILL_ICON_PATHS[item.name] ?? '<circle cx="12" cy="12" r="6"/>';
+                  const isCore = item.projects.length >= 2;
+                  return (
+                    <li class={`skills-dir-item${isCore ? ' is-core' : ''}`}>
+                      <svg
+                        class="skill-dir-icon"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                        set:html={iconPath}
+                      />
+                      <span class="skill-dir-name">{item.name}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
       </div>
     </div>
   </section>

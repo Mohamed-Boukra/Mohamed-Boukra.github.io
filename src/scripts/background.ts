@@ -1,4 +1,4 @@
-type BgMode = 'flow' | 'lattice' | 'path' | 'network' | 'logo';
+type BgMode = 'flow' | 'lattice' | 'path' | 'network' | 'logo' | 'none';
 
 interface Particle {
   x: number;
@@ -216,6 +216,7 @@ export function initBackgroundCanvas(): void {
 
   const drawFrame = (animate: boolean) => {
     ctx.clearRect(0, 0, width, height);
+    if (mode === 'none') return;
     if (animate) time += 0.016;
 
     for (let i = 0; i < count; i++) {
