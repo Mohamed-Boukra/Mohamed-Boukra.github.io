@@ -4089,3 +4089,230 @@ body {
   object-fit: cover;
   display: block;
 }
+
+/* Folded-Paper CV Sheet Control (v10) */
+.cv-sheet-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.cv-sheet-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.cv-sheet-btn:hover,
+.cv-sheet-btn:focus-visible,
+.cv-sheet-wrap.is-open .cv-sheet-btn {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.cv-paper-icon {
+  position: relative;
+  width: 20px;
+  height: 25px;
+  background: var(--bg);
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cv-paper-fold {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 7px;
+  height: 7px;
+  background: var(--primary);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  transition: transform 0.24s ease;
+}
+
+.cv-sheet-btn:hover .cv-paper-fold,
+.cv-sheet-wrap.is-open .cv-paper-fold {
+  transform: scale(1.28) translate(-1px, 1px);
+}
+
+.cv-paper-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 11px;
+  margin-top: 3px;
+}
+
+.cv-paper-lines span {
+  display: block;
+  height: 1.5px;
+  background: currentColor;
+  opacity: 0.65;
+}
+
+.cv-paper-lines span:last-child {
+  width: 7px;
+}
+
+.cv-sheet-panel {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  width: min(23rem, 90vw);
+  padding: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  box-shadow: var(--shadow-md);
+  z-index: 70;
+  animation: cvUnfold 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cv-variant-hero .cv-sheet-panel {
+  right: auto;
+  left: 0;
+}
+
+.cv-sheet-panel[hidden],
+.cv-sheet-backdrop[hidden] {
+  display: none;
+}
+
+@keyframes cvUnfold {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.cv-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.7rem;
+  font-size: 0.875rem;
+}
+
+.cv-close-btn {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.2rem;
+}
+
+.cv-cards-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.cv-mini-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.55rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.cv-mini-sheet:hover,
+.cv-mini-sheet:focus-visible {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.cv-mini-sheet.is-downloading {
+  transform: translateY(5px);
+  border-color: var(--primary);
+}
+
+.cv-mini-preview-wrap {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #ffffff;
+}
+
+.cv-mini-preview-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cv-mini-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.cv-mini-lang {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.cv-mini-size {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.cv-mini-status {
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 0.9rem;
+}
+
+/* No-JS fallback: keep plain links reachable */
+html:not(.js-ready) .cv-sheet-panel {
+  position: static;
+  display: block;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .cv-variant-header .cv-paper-label {
+    display: none;
+  }
+  .cv-variant-header .cv-sheet-btn {
+    padding: 0.4rem 0.6rem;
+  }
+  .cv-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 11, 26, 0.45);
+    z-index: 68;
+  }
+  .cv-sheet-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    border-radius: 14px 14px 0 0;
+    padding: 1rem 1rem max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 70;
+    animation: cvSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes cvSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-sheet-panel {
+    animation: none;
+  }
+}

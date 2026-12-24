@@ -1,0 +1,89 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import type { Locale } from '../lib/data';
+
+interface Props {
+  lang: Locale;
+  variant?: 'header' | 'hero' | 'drawer';
+}
+
+const { lang, variant = 'hero' } = Astro.props;
+
+const kbSize = (file: string) => {
+  try {
+    const bytes = fs.statSync(path.resolve(process.cwd(), 'public', file)).size;
+    return `${Math.round(bytes / 1024)} KB`;
+  } catch {
+    return '106 KB';
+  }
+};
+
+const enSize = kbSize('Mohamed_Boukra_CV_en.pdf');
+const frSize = kbSize('Mohamed_Boukra_CV_fr.pdf');
+const triggerLabel = lang === 'fr' ? 'CV' : 'CV';
+const ariaLabel = lang === 'fr' ? 'Télécharger le CV (Anglais / Français)' : 'Download CV (English / Français)';
+---
+
+<div class={`cv-sheet-wrap cv-variant-${variant}`} data-cv-sheet-wrap>
+  <button
+    type="button"
+    class="cv-sheet-btn"
+    data-cv-trigger
+    aria-expanded="false"
+    aria-haspopup="true"
+    aria-label={ariaLabel}
+  >
+    <span class="cv-paper-icon" aria-hidden="true">
+      <span class="cv-paper-fold"></span>
+      <span class="cv-paper-lines">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </span>
+    <span class="cv-paper-label">{triggerLabel}</span>
+  </button>
+
+  <div class="cv-sheet-backdrop" data-cv-backdrop hidden></div>
+
+  <div class="cv-sheet-panel" data-cv-panel role="region" aria-label={ariaLabel} hidden>
+    <div class="cv-panel-head">
+      <strong>{lang === 'fr' ? 'Choisir la langue du CV' : 'Choose CV version'}</strong>
+      <button type="button" class="btn-ghost cv-close-btn" data-cv-close aria-label={lang === 'fr' ? 'Fermer' : 'Close'}>×</button>
+    </div>
+    <div class="cv-cards-pair">
+      <a
+        class="cv-mini-sheet"
+        href="/Mohamed_Boukra_CV_en.pdf"
+        download="Mohamed_Boukra_CV_en.pdf"
+        data-cv-download="en"
+      >
+        <div class="cv-mini-preview-wrap">
+          <img src="/images/cv-preview-en.webp" alt="Mohamed Boukra CV English preview" loading="lazy" />
+        </div>
+        <div class="cv-mini-meta">
+          <span class="cv-mini-lang">English</span>
+          <span class="cv-mini-size">PDF · {enSize}</span>
+        </div>
+        <span class="cv-mini-status" data-cv-status aria-hidden="true">↓</span>
+      </a>
+
+      <a
+        class="cv-mini-sheet"
+        href="/Mohamed_Boukra_CV_fr.pdf"
+        download="Mohamed_Boukra_CV_fr.pdf"
+        data-cv-download="fr"
+      >
+        <div class="cv-mini-preview-wrap">
+          <img src="/images/cv-preview-fr.webp" alt="Mohamed Boukra CV Français preview" loading="lazy" />
+        </div>
+        <div class="cv-mini-meta">
+          <span class="cv-mini-lang">Français</span>
+          <span class="cv-mini-size">PDF · {frSize}</span>
+        </div>
+        <span class="cv-mini-status" data-cv-status aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </div>
+</div>

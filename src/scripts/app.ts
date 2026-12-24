@@ -430,11 +430,75 @@ function initSoundToggle(lang: Locale): void {
   });
 }
 
+function initCvSheets(): void {
+  const wraps = Array.from(document.querySelectorAll<HTMLElement>('[data-cv-sheet-wrap]'));
+  if (!wraps.length) return;
+
+  const closeAll = () => {
+    wraps.forEach((w) => {
+      const btn = w.querySelector<HTMLButtonElement>('[data-cv-trigger]');
+      const panel = w.querySelector<HTMLElement>('[data-cv-panel]');
+      const backdrop = w.querySelector<HTMLElement>('[data-cv-backdrop]');
+      w.classList.remove('is-open');
+      btn?.setAttribute('aria-expanded', 'false');
+      if (panel) panel.hidden = true;
+      if (backdrop) backdrop.hidden = true;
+    });
+  };
+
+  wraps.forEach((wrap) => {
+    const trigger = wrap.querySelector<HTMLButtonElement>('[data-cv-trigger]');
+    const panel = wrap.querySelector<HTMLElement>('[data-cv-panel]');
+    const backdrop = wrap.querySelector<HTMLElement>('[data-cv-backdrop]');
+    const closeBtn = wrap.querySelector<HTMLButtonElement>('[data-cv-close]');
+    const links = Array.from(wrap.querySelectorAll<HTMLAnchorElement>('[data-cv-download]'));
+
+    if (!trigger || !panel) return;
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = panel.hidden;
+      closeAll();
+      if (willOpen) {
+        wrap.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        panel.hidden = false;
+        if (backdrop) backdrop.hidden = false;
+      }
+    });
+
+    closeBtn?.addEventListener('click', closeAll);
+    backdrop?.addEventListener('click', closeAll);
+
+    links.forEach((a) => {
+      a.addEventListener('click', () => {
+        const status = a.querySelector<HTMLElement>('[data-cv-status]');
+        a.classList.add('is-downloading');
+        if (status) status.textContent = '✓';
+        window.setTimeout(() => {
+          a.classList.remove('is-downloading');
+          if (status) status.textContent = '↓';
+        }, 1400);
+      });
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement | null;
+    if (t && !t.closest('[data-cv-sheet-wrap]')) closeAll();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAll();
+  });
+}
+
 export function initApp(lang: Locale): void {
   document.documentElement.classList.add('js-ready');
   initLogoIntro();
   initThemeToggle();
   initSoundToggle(lang);
+  initCvSheets();
   initLangSwitch();
   initMobileNav();
   initJourneyToggles();

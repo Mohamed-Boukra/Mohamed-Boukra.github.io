@@ -1,5 +1,6 @@
 ---
 import Header from './Header.astro';
+import CvSheet from './CvSheet.astro';
 import {
   formatEntryDate,
   getProjectTeamSize,
@@ -83,14 +84,7 @@ const shellPayload = JSON.stringify({
         </p>
         <div class="hero-actions" data-hero-actions>
           <a class="btn-primary" href="#projects">{ui.hero.ctaWork}</a>
-          <a
-            class="btn-secondary"
-            href={`/Mohamed_Boukra_CV_${lang}.pdf`}
-            target="_blank"
-            rel="noopener"
-          >
-            {ui.hero.ctaCv}
-          </a>
+          <CvSheet lang={lang} variant="hero" />
         </div>
         <p class="hero-now">
           <strong>{ui.labels.nowPrefix}</strong> {vm.nowLine}

@@ -1,6 +1,7 @@
 ---
 import type { Locale, UiStrings } from '../lib/data';
 import logoSvg from '../assets/logo.svg?raw';
+import CvSheet from './CvSheet.astro';
 
 interface Props {
   lang: Locale;
@@ -65,9 +66,9 @@ const cvHref = `/Mohamed_Boukra_CV_${lang}.pdf`;
       >
         {ui.header.terminalLabel}
       </button>
-      <a class="btn-primary header-cv" href={cvHref} target="_blank" rel="noopener">
-        {ui.header.cvLabel}
-      </a>
+      <div class="header-cv-wrap">
+        <CvSheet lang={lang} variant="header" />
+      </div>
       <button
         type="button"
         class="btn-ghost nav-toggle"
@@ -91,9 +92,9 @@ const cvHref = `/Mohamed_Boukra_CV_${lang}.pdf`;
       <button type="button" class="btn-ghost" id="mobile-sound-btn" aria-pressed="false">
         {lang === 'fr' ? 'Son : Off' : 'Sound: Off'}
       </button>
-      <a class="mobile-cv" href={cvHref} target="_blank" rel="noopener">
-        {ui.header.cvLabel}
-      </a>
+      <div class="mobile-cv-sheet-slot">
+        <CvSheet lang={lang} variant="drawer" />
+      </div>
     </nav>
   </div>
 </header>
