@@ -1884,6 +1884,89 @@ dialog.cert-dialog::backdrop {
   transition: width 0.12s linear;
 }
 
+/* 3D Skill Universe */
+.universe-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.universe-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 1.25rem;
+  padding-inline: var(--gutter);
+  padding-bottom: 1.5rem;
+  align-items: stretch;
+}
+
+.universe-layout[hidden],
+.skills-grid[hidden] {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .universe-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.universe-stage {
+  position: relative;
+  min-height: 70vh;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.universe-canvas-wrap,
+.universe-labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.universe-labels {
+  pointer-events: none;
+}
+
+.universe-label {
+  position: absolute;
+  transform: translate(-50%, -135%);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.45rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.universe-label.is-selected {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.universe-timebar {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0.85rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.85rem;
+  background: var(--header-bg);
+  border: 1px solid var(--border);
+}
+
+.universe-timebar input[type="range"] {
+  flex: 1;
+}
+
 /* Scroll reveal helpers (progressive enhancement: visible without JS) */
 .js-ready [data-reveal] {
   opacity: 0;

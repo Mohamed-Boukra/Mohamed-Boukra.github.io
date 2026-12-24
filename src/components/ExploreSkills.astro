@@ -15,122 +15,103 @@ const payload = JSON.stringify(vm.skillNodes);
 
 <Header lang={lang} ui={ui} />
 
-<main class="explore-main" id="main-content">
-  <div class="container explore-topbar">
-    <a class="btn-ghost" href={`/${lang}/#skills`}>
+<main class="explore-full-main" id="main-content">
+  <div class="container explore-topbar explore-topbar-overlay">
+    <a class="btn-ghost" href={`/${lang}/#skills`} data-back-explore>
       ← {ui.labels.backToPortfolio}
     </a>
     <div class="explore-title-wrap">
       <h1>{ui.sections.skills}</h1>
     </div>
-    <input
-      type="search"
-      class="skills-search"
-      id="skills-search"
-      placeholder={ui.labels.skillsSearchPlaceholder}
-      aria-label={ui.labels.skillsSearchPlaceholder}
-    />
+    <div class="universe-controls">
+      <input
+        type="search"
+        class="skills-search"
+        id="skills-search"
+        placeholder={ui.labels.skillsSearchPlaceholder}
+        aria-label={ui.labels.skillsSearchPlaceholder}
+      />
+      <button type="button" class="btn-secondary" id="universe-reset">
+        {lang === 'fr' ? 'Réinitialiser' : 'Reset view'}
+      </button>
+      <button
+        type="button"
+        class="btn-secondary"
+        id="universe-list-toggle"
+        aria-pressed="false"
+        data-label-list={lang === 'fr' ? 'Vue liste' : 'List view'}
+        data-label-3d={lang === 'fr' ? 'Univers 3D' : '3D Universe'}
+      >
+        {lang === 'fr' ? 'Vue liste' : 'List view'}
+      </button>
+    </div>
   </div>
 
-  <section class="container skills-space-wrap">
-    <div class="skills-space" id="skills-space">
-      <svg class="skills-edges" id="skills-edges" aria-hidden="true"></svg>
-      {vm.skillNodes.map((node) => (
-        <button type="button" class="skill-point" data-skill-id={node.id}>
-          {node.name}
-        </button>
-      ))}
+  <section class="universe-layout" id="universe-space-wrap">
+    <div class="universe-stage">
+      <div class="universe-canvas-wrap" id="universe-canvas-wrap"></div>
+      <div class="universe-labels" id="universe-labels" aria-hidden="true"></div>
+      <div class="universe-timebar">
+        <button type="button" class="cert-btn" id="universe-play">Play</button>
+        <input
+          type="range"
+          id="universe-year"
+          min="2023"
+          max="2026"
+          step="1"
+          value="2026"
+          aria-label="Timeline year"
+        />
+        <strong id="universe-year-val">2026</strong>
+      </div>
     </div>
+
     <aside class="skills-detail" id="skills-detail">
       <p class="muted">{ui.labels.skillsSelectPrompt}</p>
     </aside>
+  </section>
+
+  <!-- Plain accessible list view (keyboard / reduced motion / no WebGL) -->
+  <section class="container skills-grid" id="universe-list-wrap" hidden>
+    {vm.skillGroups.map((group) => (
+      <div>
+        <h3 class="skill-group-title">{group.label}</h3>
+        <ul class="skill-list">
+          {group.items.map((item) => (
+            <li class="skill-row">
+              <span class="skill-name">{item.name}</span>
+              {item.projects.length > 0 && (
+                <span class="skill-proofs">
+                  {ui.labels.provenIn}:{' '}
+                  {item.projects.map((p, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      <a href={`/${lang}/#project-${p.id}`}>{p.title}</a>
+                    </>
+                  ))}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
   </section>
 </main>
 
 <script id="skills-embedding-data" type="application/json" set:html={payload}></script>
 <script>
   import { initApp } from '../scripts/app';
+  import { initSkillUniverse } from '../scripts/skillUniverse';
   const lang = document.body.dataset.lang === 'fr' ? 'fr' : 'en';
   initApp(lang);
+  initSkillUniverse(lang);
 
-  interface SkillNodeData {
-    id: string;
-    name: string;
-    x: number;
-    y: number;
-    keywords: string[];
-    proofs: { id: string; title: string; kind: string }[];
-  }
-
-  const stage = document.getElementById('skills-space');
-  const edgesSvg = document.getElementById('skills-edges');
-  const detailEl = document.getElementById('skills-detail');
-  const searchInput = document.getElementById('skills-search') as HTMLInputElement | null;
-  const dataEl = document.getElementById('skills-embedding-data');
-
-  if (stage && edgesSvg && detailEl && dataEl?.textContent) {
-    const nodes = JSON.parse(dataEl.textContent) as SkillNodeData[];
-    const buttons = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-skill-id]'));
-
-    const drawEdges = (node: SkillNodeData) => {
-      edgesSvg.innerHTML = '';
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
-      const cx = node.x * w;
-      const cy = node.y * h;
-      const neighbors = nodes
-        .filter((n) => n.id !== node.id)
-        .map((n) => ({ n, d: Math.hypot(n.x - node.x, n.y - node.y) }))
-        .sort((a, b) => a.d - b.d)
-        .slice(0, 4);
-
-      for (const { n } of neighbors) {
-        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        line.setAttribute('x1', String(cx));
-        line.setAttribute('y1', String(cy));
-        line.setAttribute('x2', String(n.x * w));
-        line.setAttribute('y2', String(n.y * h));
-        line.setAttribute('class', 'skill-edge-line');
-        edgesSvg.appendChild(line);
-      }
-    };
-
-    buttons.forEach((btn) => {
-      const id = btn.getAttribute('data-skill-id')!;
-      const node = nodes.find((n) => n.id === id);
-      if (!node) return;
-      btn.style.left = `${node.x * 100}%`;
-      btn.style.top = `${node.y * 100}%`;
-
-      btn.addEventListener('click', () => {
-        buttons.forEach((b) => b.classList.toggle('is-selected', b === btn));
-        drawEdges(node);
-        const list = node.proofs.length
-          ? `<ul class="skills-detail-list">${node.proofs
-              .map(
-                (p) =>
-                  `<li><a href="/${lang}/${p.kind === 'project' ? `#project-${p.id}` : '#journey'}">${p.title}</a></li>`
-              )
-              .join('')}</ul>`
-          : `<p class="muted">${node.keywords.slice(0, 5).join(' · ')}</p>`;
-        detailEl.innerHTML = `<strong>${node.name}</strong>${list}`;
-      });
-    });
-
-    searchInput?.addEventListener('input', () => {
-      const q = searchInput.value.trim().toLowerCase();
-      buttons.forEach((btn) => {
-        const id = btn.getAttribute('data-skill-id')!;
-        const node = nodes.find((n) => n.id === id);
-        if (!node || !q) {
-          btn.classList.remove('is-match', 'is-dimmed');
-          return;
-        }
-        const hay = `${node.name} ${node.keywords.join(' ')} ${node.proofs.map((p) => p.title).join(' ')}`.toLowerCase();
-        const matched = hay.includes(q);
-        btn.classList.toggle('is-match', matched);
-        btn.classList.toggle('is-dimmed', !matched);
-      });
-    });
-  }
+  document.querySelector('[data-back-explore]')?.addEventListener('click', () => {
+    try {
+      sessionStorage.setItem('returningFromExplore', '1');
+    } catch {
+      // ignore
+    }
+  });
 </script>
