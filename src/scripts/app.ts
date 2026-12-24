@@ -455,13 +455,6 @@ export function initApp(lang: Locale): void {
   // Scroll animations & Journey path
   void import('./motion').then((m) => m.initScrollMotion()).catch(() => {});
 
-  // Lazy 60-second Tour
-  const launchTour = () => {
-    void import('./tour').then((m) => m.startGuidedTour(lang)).catch(() => {});
-  };
-  document.getElementById('tour-toggle')?.addEventListener('click', launchTour);
-  document.getElementById('mobile-tour-btn')?.addEventListener('click', launchTour);
-
   // Lazy fullscreen xterm.js terminal
   let terminalLoaded = false;
   const openTerminal = async () => {

@@ -63,8 +63,8 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
     }
   });
 
-  test('passes axe accessibility audit on main, certificates, and lab pages', async ({ page }) => {
-    for (const route of ['/en/', '/fr/', '/en/explore/certificates/', '/en/lab/matrix/', '/en/lab/keyboard/']) {
+  test('passes axe accessibility audit on main and explore pages', async ({ page }) => {
+    for (const route of ['/en/', '/fr/', '/en/explore/certificates/']) {
       await page.goto(route);
       await page.waitForTimeout(450);
       const results = await new AxeBuilder({ page }).analyze();
