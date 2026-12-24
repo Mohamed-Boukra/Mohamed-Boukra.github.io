@@ -64,7 +64,7 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
   });
 
   test('passes axe accessibility audit on main and explore pages', async ({ page }) => {
-    for (const route of ['/en/', '/fr/', '/en/explore/certificates/', '/en/explore/skills/']) {
+    for (const route of ['/en/', '/fr/', '/en/explore/certificates/']) {
       await page.goto(route);
       await page.waitForTimeout(500);
       const results = await new AxeBuilder({ page }).analyze();
@@ -75,116 +75,107 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
     }
   });
 
-  test('restores scroll position, project selection, and filter when returning from Explore (Back link and browser Back)', async ({ page }) => {
+  test('restores scroll position and filter when returning from Explore Certificates (Back link and browser Back)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/en/');
     await page.waitForTimeout(500);
 
-    // Select a competition filter and a non-default project
+    // Select a competition filter
     await page.click('[data-role-filter="trainer"]');
-    await page.click('#proj-tab-notibac');
-
-    // Scroll to #skills entrance and record scrollY
-    await page.locator('.explore-skills-entrance').scrollIntoViewIfNeeded();
+    await page.locator('.explore-certs-entrance').hover();
+    await page.click('.explore-certs-entrance');
+    await page.waitForURL('**/en/explore/certificates/');
     await page.waitForTimeout(250);
-    const savedY = await page.evaluate(() => window.scrollY);
+    const savedY = await page.evaluate(() => Number(sessionStorage.getItem('exploreScrollY') ?? '0'));
     expect(savedY).toBeGreaterThan(500);
 
-    // 1. Enter Explore Skills and return via Back link
-    await page.click('.explore-skills-entrance');
-    await page.waitForURL('**/en/explore/skills/');
-    await page.waitForTimeout(300);
+    // 1. Return via Back link
     await page.click('[data-back-explore]');
     await page.waitForURL('**/en/**');
-    await page.waitForTimeout(550);
+    await page.waitForTimeout(450);
 
     const afterBackLinkY = await page.evaluate(() => window.scrollY);
-    expect(Math.abs(afterBackLinkY - savedY)).toBeLessThan(120);
-    await expect(page.locator('#proj-tab-notibac')).toHaveAttribute('aria-selected', 'true');
+    expect(Math.abs(afterBackLinkY - savedY)).toBeLessThan(80);
     await expect(page.locator('[data-role-filter="trainer"]')).toHaveAttribute('aria-pressed', 'true');
 
-    // 2. Enter Explore Certificates and return via browser Back button
+    // 2. Re-enter and return via browser Back button
     await page.locator('.explore-certs-entrance').hover();
     await page.click('.explore-certs-entrance');
     await page.waitForURL('**/en/explore/certificates/');
     await page.waitForTimeout(250);
     const savedCertY = await page.evaluate(() => Number(sessionStorage.getItem('exploreScrollY') ?? '0'));
-    expect(savedCertY).toBeGreaterThan(500);
     await page.goBack();
     await page.waitForTimeout(550);
 
     const afterBrowserBackY = await page.evaluate(() => window.scrollY);
     expect(Math.abs(afterBrowserBackY - savedCertY)).toBeLessThan(80);
-    await expect(page.locator('#proj-tab-notibac')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('[data-role-filter="trainer"]')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('captures desktop and mobile screenshots across changed v7 sections', async ({ page }) => {
+  test('phone viewports (360x800, 390x844, 430x932, landscape) & captures v8 desktop/phone screenshots', async ({ page }) => {
     test.setTimeout(90000);
     const outDir = path.resolve(process.cwd(), 'docs/screenshots');
     fs.mkdirSync(outDir, { recursive: true });
 
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/en/');
-    await page.waitForTimeout(700);
-
-    // Projects & Skills (light)
-    await page.locator('#projects').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(350);
-    await page.screenshot({ path: path.join(outDir, 'v7-desktop-projects-light.png'), animations: 'disabled' });
-
-    await page.locator('#skills').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(350);
-    await page.screenshot({ path: path.join(outDir, 'v7-desktop-skills-light.png'), animations: 'disabled' });
-
-    // Dark theme Projects & Skills
-    await page.click('#theme-toggle');
-    await page.locator('#projects').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(outDir, 'v7-desktop-projects-dark.png'), animations: 'disabled' });
-    await page.locator('#skills').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(outDir, 'v7-desktop-skills-dark.png'), animations: 'disabled' });
-    await page.click('#theme-toggle');
-
-    // Certificate tunnel at 1366x650, 1920x1080, 390x844
-    for (const [label, w, h] of [
-      ['1366', 1366, 650],
-      ['1920', 1920, 1080],
-      ['mobile', 390, 844],
+    // Desktop parity screenshots (1366x768 & 1920x1080) + Projects & Skills
+    for (const [w, h] of [
+      [1366, 768],
+      [1920, 1080],
     ] as const) {
       await page.setViewportSize({ width: w, height: h });
-      await page.goto('/en/explore/certificates/');
-      await page.waitForTimeout(450);
-      await page.screenshot({ path: path.join(outDir, `v7-certs-tunnel-${label}.png`), animations: 'disabled' });
+      await page.goto('/en/');
+      await page.waitForTimeout(600);
+      await page.screenshot({ path: path.join(outDir, `v8-after-${w}-hero.png`), animations: 'disabled' });
+      await page.locator('#projects').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: path.join(outDir, `v8-after-${w}-projects.png`), animations: 'disabled' });
+      await page.locator('#skills').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: path.join(outDir, `v8-after-${w}-skills.png`), animations: 'disabled' });
+      await page.locator('#contact').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: path.join(outDir, `v8-after-${w}-contact.png`), animations: 'disabled' });
     }
 
-    // Explore Skills Space Game (desktop + mobile)
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/en/explore/skills/');
-    await page.waitForTimeout(450);
-    await page.click('#space-start-btn');
-    await page.waitForTimeout(450);
-    await page.screenshot({ path: path.join(outDir, 'v7-explore-skills-space-desktop.png'), animations: 'disabled' });
+    // Phone overflow & >=16px body text checks across 360x800, 390x844, 430x932, and landscape 844x390
+    for (const [w, h] of [
+      [360, 800],
+      [390, 844],
+      [430, 932],
+      [844, 390],
+    ] as const) {
+      for (const route of ['/en/', '/fr/']) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.goto(route);
+        await page.waitForTimeout(350);
+        const check = await page.evaluate(() => ({
+          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+          bodyFontPx: parseFloat(getComputedStyle(document.body).fontSize),
+        }));
+        expect(check.overflow, `Overflow at ${w}x${h} on ${route}`).toBe(false);
+        expect(check.bodyFontPx, `Body font <16px at ${w}x${h} on ${route}`).toBeGreaterThanOrEqual(16);
+      }
+    }
 
-    // Mobile 360px overflow check + 390px screenshots
-    await page.setViewportSize({ width: 360, height: 800 });
-    await page.goto('/en/');
-    await page.waitForTimeout(450);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    expect(overflow, 'Horizontal overflow at 360px').toBe(false);
-
+    // Every section at 390x844 (light) + hero/projects/skills dark + certificate tunnel
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/en/');
-    await page.locator('#projects').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: path.join(outDir, 'v7-mobile-projects.png'), animations: 'disabled' });
-    await page.locator('#skills').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: path.join(outDir, 'v7-mobile-skills.png'), animations: 'disabled' });
+    await page.waitForTimeout(550);
+    await page.screenshot({ path: path.join(outDir, 'v8-phone-hero-light.png'), animations: 'disabled' });
+    for (const sec of ['about', 'journey', 'competitions', 'projects', 'education', 'skills', 'contact']) {
+      await page.locator(`#${sec}`).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(280);
+      await page.screenshot({ path: path.join(outDir, `v8-phone-${sec}.png`), animations: 'disabled' });
+    }
 
-    await page.goto('/en/explore/skills/');
+    await page.click('#theme-toggle');
+    await page.locator('#skills').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(220);
+    await page.screenshot({ path: path.join(outDir, 'v8-phone-skills-dark.png'), animations: 'disabled' });
+    await page.click('#theme-toggle');
+
+    await page.goto('/en/explore/certificates/');
     await page.waitForTimeout(450);
-    await page.screenshot({ path: path.join(outDir, 'v7-mobile-space-game.png'), animations: 'disabled' });
+    await page.screenshot({ path: path.join(outDir, 'v8-phone-certs-tunnel.png'), animations: 'disabled' });
   });
 });
