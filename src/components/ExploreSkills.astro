@@ -139,11 +139,14 @@ const payload = JSON.stringify(vm.skillNodes);
   initApp(lang);
   initSpaceGame(lang);
 
-  document.querySelector('[data-back-explore]')?.addEventListener('click', () => {
+  const markReturning = () => {
     try {
       sessionStorage.setItem('returningFromExplore', '1');
+      sessionStorage.setItem('skipHeroIntro', '1');
     } catch {
       // ignore
     }
-  });
+  };
+  document.querySelector('[data-back-explore]')?.addEventListener('click', markReturning);
+  window.addEventListener('pagehide', markReturning);
 </script>

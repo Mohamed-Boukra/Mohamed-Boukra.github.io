@@ -128,22 +128,38 @@ function initCompetitionFilter(): void {
   const groups = document.querySelectorAll<HTMLElement>('[data-comp-year-group]');
   if (buttons.length === 0) return;
 
+  const applyFilter = (role: string) => {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-role-filter') === role)));
+    items.forEach((item) => {
+      const roles = (item.getAttribute('data-comp-roles') ?? '').split(/\s+/).filter(Boolean);
+      item.hidden = role !== 'all' && !roles.includes(role);
+    });
+    groups.forEach((group) => {
+      const visible = group.querySelectorAll('[data-comp-roles]:not([hidden])').length;
+      group.hidden = visible === 0;
+    });
+    try {
+      sessionStorage.setItem('selectedCompFilter', role);
+    } catch {
+      // ignore
+    }
+  };
+
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const role = btn.getAttribute('data-role-filter') ?? 'all';
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-
-      items.forEach((item) => {
-        const roles = (item.getAttribute('data-comp-roles') ?? '').split(/\s+/).filter(Boolean);
-        item.hidden = role !== 'all' && !roles.includes(role);
-      });
-
-      groups.forEach((group) => {
-        const visible = group.querySelectorAll('[data-comp-roles]:not([hidden])').length;
-        group.hidden = visible === 0;
-      });
+      applyFilter(role);
     });
   });
+
+  try {
+    const savedFilter = sessionStorage.getItem('selectedCompFilter');
+    if (savedFilter && savedFilter !== 'all') {
+      applyFilter(savedFilter);
+    }
+  } catch {
+    // ignore
+  }
 
   // Olympiad timeline strip: click scrolls to entry
   document.querySelectorAll<HTMLButtonElement>('[data-timeline-target]').forEach((btn) => {
@@ -316,31 +332,50 @@ function initActiveNavHighlight(): void {
 }
 
 function initExploreScrollMemory(): void {
-  // Save scrollY when entering an explore page
-  document.querySelectorAll<HTMLAnchorElement>('[data-explore-entrance]').forEach((link) => {
-    link.addEventListener('click', () => {
-      try {
-        sessionStorage.setItem('exploreScrollY', String(window.scrollY));
-      } catch {
-        // ignore
-      }
-    });
-  });
+  const isMainPage = Boolean(document.getElementById('projects-split'));
 
-  // Restore exact scrollY if returning from explore
-  try {
-    const saved = sessionStorage.getItem('exploreScrollY');
-    if (saved && sessionStorage.getItem('returningFromExplore') === '1') {
-      sessionStorage.removeItem('returningFromExplore');
-      sessionStorage.removeItem('exploreScrollY');
-      const y = Number(saved);
-      if (Number.isFinite(y)) {
-        window.requestAnimationFrame(() => window.scrollTo(0, y));
-      }
+  const saveScrollState = () => {
+    if (!isMainPage) return;
+    try {
+      sessionStorage.setItem('exploreScrollY', String(window.scrollY));
+    } catch {
+      // ignore
     }
-  } catch {
-    // ignore
-  }
+  };
+
+  // Save scrollY when entering an explore page or leaving the main page (for browser Back)
+  document.querySelectorAll<HTMLAnchorElement>('[data-explore-entrance]').forEach((link) => {
+    link.addEventListener('click', saveScrollState);
+  });
+  window.addEventListener('pagehide', saveScrollState);
+
+  const tryRestore = () => {
+    if (!isMainPage) return;
+    try {
+      const saved = sessionStorage.getItem('exploreScrollY');
+      if (saved && sessionStorage.getItem('returningFromExplore') === '1') {
+        sessionStorage.removeItem('returningFromExplore');
+        sessionStorage.removeItem('exploreScrollY');
+        sessionStorage.removeItem('skipHeroIntro');
+        if ('scrollRestoration' in history) {
+          history.scrollRestoration = 'manual';
+        }
+        const y = Number(saved);
+        if (Number.isFinite(y)) {
+          const doScroll = () => window.scrollTo({ top: y, behavior: 'auto' });
+          window.requestAnimationFrame(() => {
+            doScroll();
+            window.setTimeout(doScroll, 80);
+          });
+        }
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  tryRestore();
+  window.addEventListener('pageshow', tryRestore);
 }
 
 export function initApp(lang: Locale): void {

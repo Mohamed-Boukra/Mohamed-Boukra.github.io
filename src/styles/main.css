@@ -1899,6 +1899,119 @@ dialog.cert-dialog::backdrop {
   font-size: 1.05rem;
 }
 
+/* Certificate Tunnel Carousel */
+.tunnel-viewport {
+  flex: 1;
+  position: relative;
+  height: calc(100dvh - 3.5rem);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem 0.85rem;
+  background: var(--bg);
+}
+
+.tunnel-viewport[hidden] {
+  display: none;
+}
+
+.tunnel-perspective-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.tunnel-stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+}
+
+.tunnel-frame {
+  position: absolute;
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, border-color 0.2s ease;
+}
+
+.tunnel-frame img {
+  display: block;
+  width: clamp(12rem, min(46vw, 56vh), 34rem);
+  height: clamp(8.5rem, min(32vw, 44vh), 23rem);
+  object-fit: contain;
+}
+
+.tunnel-frame.is-center {
+  border-color: var(--primary);
+  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.26);
+}
+
+.tunnel-center-caption {
+  position: relative;
+  z-index: 6;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.tunnel-center-caption strong {
+  font-size: 0.95rem;
+}
+
+.tunnel-center-caption span {
+  font-size: 0.8rem;
+}
+
+.tunnel-thumbs {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  gap: 0.4rem;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 0.25rem;
+}
+
+.tunnel-thumb {
+  flex-shrink: 0;
+  width: 3.1rem;
+  height: 2.2rem;
+  padding: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.tunnel-thumb.is-active {
+  border-color: var(--primary);
+  opacity: 1;
+}
+
+.tunnel-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .corridor-floor {
   position: absolute;
   inset: 42% -40% -20%;

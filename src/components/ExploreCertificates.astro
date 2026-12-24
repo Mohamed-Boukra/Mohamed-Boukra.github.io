@@ -15,7 +15,7 @@ const toWebpPath = (ev: string) =>
 
 const items = vm.competitions
   .filter((c) => c.resolvedEvidence.length > 0)
-  .map((c, idx) => ({
+  .map((c) => ({
     id: c.id,
     title: c.text.title,
     org: c.org,
@@ -23,7 +23,6 @@ const items = vm.competitions
     role: c.role ? ui.roles[c.role] : '',
     webp: toWebpPath(c.resolvedEvidence[0]!),
     rawUrl: c.resolvedEvidence[0]!,
-    side: idx % 2 === 0 ? 'left' : 'right',
   }));
 ---
 
@@ -51,31 +50,52 @@ const items = vm.competitions
     </button>
   </div>
 
-  <!-- Full-viewport 100dvh Gallery Corridor -->
-  <section class="corridor-viewport corridor-full corridor-full-100dvh" id="corridor-viewport" aria-label={ui.sections.competitions}>
-    <div class="corridor-floor" aria-hidden="true"></div>
-    <div class="corridor-stage" id="corridor-stage">
+  <!-- Full-screen Tunnel Carousel (images only) -->
+  <section class="tunnel-viewport" id="corridor-viewport" aria-label={ui.sections.competitions}>
+    <svg class="tunnel-perspective-lines" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" y1="0" x2="500" y2="270" />
+      <line x1="1000" y1="0" x2="500" y2="270" />
+      <line x1="0" y1="600" x2="500" y2="270" />
+      <line x1="1000" y1="600" x2="500" y2="270" />
+      <line x1="0" y1="300" x2="500" y2="270" />
+      <line x1="1000" y1="300" x2="500" y2="270" />
+    </svg>
+
+    <div class="tunnel-stage" id="corridor-stage">
       {items.map((item, idx) => (
         <button
           type="button"
-          class="corridor-frame corridor-frame-immersive"
+          class="tunnel-frame"
           data-corridor-item={idx}
           data-year={item.year}
+          data-role={item.role}
           data-title={item.title}
           data-meta={`${item.year} · ${item.role} · ${item.org}`}
           data-webp={item.webp}
           data-raw={item.rawUrl}
+          aria-label={item.title}
         >
           <img src={item.webp} alt={item.title} loading="lazy" />
-          <span class="corridor-caption">
-            <strong>{item.title}</strong>
-            <span>{item.year} · {item.role}</span>
-          </span>
         </button>
       ))}
     </div>
-    <div class="corridor-progress-track" aria-hidden="true">
-      <div class="corridor-progress-bar" id="corridor-progress-bar"></div>
+
+    <div class="tunnel-center-caption" id="tunnel-caption" aria-live="polite">
+      <strong id="tunnel-cap-title">{items[0]?.title}</strong>
+      <span class="muted" id="tunnel-cap-sub">{items[0]?.role} · {items[0]?.year}</span>
+    </div>
+
+    <div class="tunnel-thumbs" id="tunnel-thumbs" aria-label="Thumbnails">
+      {items.map((item, idx) => (
+        <button
+          type="button"
+          class={`tunnel-thumb${idx === 0 ? ' is-active' : ''}`}
+          data-thumb-idx={idx}
+          aria-label={item.title}
+        >
+          <img src={item.webp} alt="" loading="lazy" />
+        </button>
+      ))}
     </div>
   </section>
 
@@ -126,20 +146,25 @@ const items = vm.competitions
   const lang = document.body.dataset.lang === 'fr' ? 'fr' : 'en';
   initApp(lang);
 
-  document.querySelector('[data-back-explore]')?.addEventListener('click', () => {
+  const markReturning = () => {
     try {
       sessionStorage.setItem('returningFromExplore', '1');
+      sessionStorage.setItem('skipHeroIntro', '1');
     } catch {
       // ignore
     }
-  });
+  };
+  document.querySelector('[data-back-explore]')?.addEventListener('click', markReturning);
+  window.addEventListener('pagehide', markReturning);
 
   const viewport = document.getElementById('corridor-viewport');
   const grid = document.getElementById('corridor-grid');
   const modeBtn = document.getElementById('corridor-mode-btn');
   const yearSign = document.getElementById('corridor-year-sign');
-  const progressBar = document.getElementById('corridor-progress-bar');
+  const capTitle = document.getElementById('tunnel-cap-title');
+  const capSub = document.getElementById('tunnel-cap-sub');
   const frames = Array.from(document.querySelectorAll<HTMLButtonElement>('#corridor-stage [data-corridor-item]'));
+  const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-thumb-idx]'));
   const allBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-corridor-item]'));
 
   const dialog = document.getElementById('corridor-dialog') as HTMLDialogElement | null;
@@ -150,7 +175,6 @@ const items = vm.competitions
   const dPrev = document.getElementById('corridor-prev');
   const dNext = document.getElementById('corridor-next');
   const dClose = document.getElementById('corridor-close');
-
   const stepPrev = document.getElementById('corridor-step-prev');
   const stepNext = document.getElementById('corridor-step-next');
 
@@ -159,49 +183,64 @@ const items = vm.competitions
   let isGrid = false;
   let lastWheelAt = 0;
 
-  const layoutCorridor = () => {
+  const layoutTunnel = () => {
     if (isGrid || !frames.length) return;
-    const minDim = Math.min(window.innerWidth, window.innerHeight);
-    const sideStep = Math.max(115, minDim * 0.34);
-    const fanStep = Math.max(55, minDim * 0.14);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const minDim = Math.min(vw, vh);
+    const firstSideOffset = Math.max(120, Math.min(380, vw * 0.27));
+    const stepOffset = Math.max(55, minDim * 0.14);
 
     frames.forEach((f, idx) => {
       const delta = idx - activeIdx;
       const absD = Math.abs(delta);
-      const isFocused = delta === 0;
+      const isCenter = delta === 0;
       const dir = delta < 0 ? -1 : 1;
-      const x = isFocused ? 0 : dir * (sideStep + (absD - 1) * fanStep);
-      const z = isFocused ? 0 : -absD * 300;
-      const rotY = isFocused ? 0 : dir * -28;
+      const x = isCenter ? 0 : dir * (firstSideOffset + (absD - 1) * stepOffset);
+      const z = isCenter ? 0 : -150 - (absD - 1) * 160;
+      const rotY = isCenter ? 0 : dir * -46;
+      const scale = isCenter ? 1 : Math.max(0.55, 0.86 - (absD - 1) * 0.1);
       const visible = absD <= 4;
 
-      f.classList.toggle('is-focused', isFocused);
-      f.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z}px) rotateY(${rotY}deg)`;
-      f.style.opacity = visible ? String(Math.max(0.25, 1 - absD * 0.2)) : '0';
+      f.classList.toggle('is-center', isCenter);
+      f.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z}px) rotateY(${rotY}deg) scale(${scale})`;
+      f.style.opacity = visible ? String(isCenter ? 1 : Math.max(0.32, 0.82 - (absD - 1) * 0.18)) : '0';
       f.style.pointerEvents = visible ? 'auto' : 'none';
       f.style.zIndex = String(20 - absD);
     });
 
     const cur = frames[activeIdx];
-    if (yearSign && cur) {
-      yearSign.textContent = cur.getAttribute('data-year') ?? '';
+    if (cur) {
+      const yr = cur.getAttribute('data-year') ?? '';
+      const role = cur.getAttribute('data-role') ?? '';
+      if (yearSign) yearSign.textContent = yr;
+      if (capTitle) capTitle.textContent = cur.getAttribute('data-title') ?? '';
+      if (capSub) capSub.textContent = role ? `${role} · ${yr}` : yr;
     }
-    if (progressBar) {
-      const pct = frames.length > 1 ? (activeIdx / (frames.length - 1)) * 100 : 100;
-      progressBar.style.width = `${Math.max(6, pct).toFixed(1)}%`;
-    }
+
+    thumbs.forEach((t, idx) => {
+      t.classList.toggle('is-active', idx === activeIdx);
+    });
   };
 
-  const stepCorridor = (dir: number) => {
+  const stepTunnel = (dir: number) => {
     if (!frames.length) return;
     activeIdx = Math.max(0, Math.min(frames.length - 1, activeIdx + dir));
-    layoutCorridor();
+    layoutTunnel();
   };
 
-  layoutCorridor();
-  window.addEventListener('resize', layoutCorridor, { passive: true });
-  stepPrev?.addEventListener('click', () => stepCorridor(-1));
-  stepNext?.addEventListener('click', () => stepCorridor(1));
+  layoutTunnel();
+  window.addEventListener('resize', layoutTunnel, { passive: true });
+  stepPrev?.addEventListener('click', () => stepTunnel(-1));
+  stepNext?.addEventListener('click', () => stepTunnel(1));
+
+  thumbs.forEach((t) => {
+    t.addEventListener('click', () => {
+      const idx = Number(t.getAttribute('data-thumb-idx') ?? '0');
+      activeIdx = idx;
+      layoutTunnel();
+    });
+  });
 
   viewport?.addEventListener(
     'wheel',
@@ -212,38 +251,26 @@ const items = vm.competitions
       if (now - lastWheelAt < 170) return;
       lastWheelAt = now;
       if (Math.abs(e.deltaY) > 4 || Math.abs(e.deltaX) > 4) {
-        stepCorridor(e.deltaY + e.deltaX > 0 ? 1 : -1);
+        stepTunnel(e.deltaY + e.deltaX > 0 ? 1 : -1);
       }
     },
     { passive: false }
   );
 
-  // Touch swipe in corridor (one certificate per swipe)
   let touchStartX = 0;
   let touchStartY = 0;
-  viewport?.addEventListener(
-    'touchstart',
-    (e) => {
-      touchStartX = e.touches[0]?.clientX ?? 0;
-      touchStartY = e.touches[0]?.clientY ?? 0;
-    },
-    { passive: true }
-  );
-  viewport?.addEventListener(
-    'touchend',
-    (e) => {
-      if (isGrid) return;
-      const endX = e.changedTouches[0]?.clientX ?? touchStartX;
-      const endY = e.changedTouches[0]?.clientY ?? touchStartY;
-      const dx = touchStartX - endX;
-      const dy = touchStartY - endY;
-      if (Math.abs(dx) > 30 || Math.abs(dy) > 30) {
-        const primary = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-        stepCorridor(primary > 0 ? 1 : -1);
-      }
-    },
-    { passive: true }
-  );
+  viewport?.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0]?.clientX ?? 0;
+    touchStartY = e.touches[0]?.clientY ?? 0;
+  }, { passive: true });
+  viewport?.addEventListener('touchend', (e) => {
+    if (isGrid) return;
+    const dx = touchStartX - (e.changedTouches[0]?.clientX ?? touchStartX);
+    const dy = touchStartY - (e.changedTouches[0]?.clientY ?? touchStartY);
+    if (Math.abs(dx) > 28 || Math.abs(dy) > 28) {
+      stepTunnel((Math.abs(dx) > Math.abs(dy) ? dx : dy) > 0 ? 1 : -1);
+    }
+  }, { passive: true });
 
   modeBtn?.addEventListener('click', () => {
     isGrid = !isGrid;
@@ -252,7 +279,7 @@ const items = vm.competitions
     document.querySelector('.corridor-immersive-main')?.classList.toggle('is-grid-mode', isGrid);
     modeBtn.setAttribute('aria-pressed', String(isGrid));
     modeBtn.textContent = isGrid
-      ? modeBtn.getAttribute('data-label-walk') ?? 'Corridor view'
+      ? modeBtn.getAttribute('data-label-walk') ?? 'Tunnel view'
       : modeBtn.getAttribute('data-label-grid') ?? 'Grid view';
   });
 
@@ -274,7 +301,7 @@ const items = vm.competitions
       const idx = Number(btn.getAttribute('data-corridor-item') ?? '0');
       if (!isGrid && btn.closest('#corridor-stage') && idx !== activeIdx) {
         activeIdx = idx;
-        layoutCorridor();
+        layoutTunnel();
         return;
       }
       openModal(idx);
@@ -292,8 +319,8 @@ const items = vm.competitions
       return;
     }
     if (!isGrid) {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') stepCorridor(1);
-      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') stepCorridor(-1);
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') stepTunnel(1);
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') stepTunnel(-1);
     }
   });
 </script>

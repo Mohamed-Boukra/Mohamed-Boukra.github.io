@@ -8,29 +8,38 @@ export function initScrollMotion(): void {
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reducedMotion) return;
 
+  let skipHero = false;
+  try {
+    skipHero = sessionStorage.getItem('skipHeroIntro') === '1';
+  } catch {
+    // ignore
+  }
+
   // Hero entrance: line-by-line title, Arabic name, intro, actions
   const heroLines = document.querySelectorAll('[data-hero-title] .line');
   const heroAr = document.querySelector('[data-hero-ar]');
   const heroIntro = document.querySelector('[data-hero-intro]');
   const heroActions = document.querySelector('[data-hero-actions]');
 
-  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  if (heroLines.length > 0) {
-    tl.fromTo(
-      heroLines,
-      { y: 18, clipPath: 'inset(0 0 100% 0)' },
-      { y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.5, stagger: 0.08 },
-      0.05
-    );
-  }
-  if (heroAr) {
-    tl.from(heroAr, { y: 12, opacity: 0, duration: 0.4 }, 0.2);
-  }
-  if (heroIntro) {
-    tl.from(heroIntro, { y: 12, opacity: 0, duration: 0.4 }, 0.28);
-  }
-  if (heroActions) {
-    tl.from(heroActions, { y: 10, opacity: 0, duration: 0.35 }, 0.35);
+  if (!skipHero) {
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    if (heroLines.length > 0) {
+      tl.fromTo(
+        heroLines,
+        { y: 18, clipPath: 'inset(0 0 100% 0)' },
+        { y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.5, stagger: 0.08 },
+        0.05
+      );
+    }
+    if (heroAr) {
+      tl.from(heroAr, { y: 12, opacity: 0, duration: 0.4 }, 0.2);
+    }
+    if (heroIntro) {
+      tl.from(heroIntro, { y: 12, opacity: 0, duration: 0.4 }, 0.28);
+    }
+    if (heroActions) {
+      tl.from(heroActions, { y: 10, opacity: 0, duration: 0.35 }, 0.35);
+    }
   }
 
   // Section & item reveals that replay gracefully when scrolling back up
