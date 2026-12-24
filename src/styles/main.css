@@ -2089,3 +2089,169 @@ dialog.cert-dialog::backdrop {
     transform: none;
   }
 }
+
+/* Contact Hanging Olympiad Badges */
+.badges-rack {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
+  padding-top: 2.25rem;
+}
+
+.badges-rack.is-physics {
+  display: block;
+  min-height: 22rem;
+}
+
+.badges-rail {
+  position: absolute;
+  top: 0.75rem;
+  left: 2%;
+  right: 2%;
+  height: 3px;
+  background: var(--border-strong);
+}
+
+.badges-lanyards {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--primary);
+  z-index: 1;
+}
+
+.olympiad-badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  z-index: 2;
+}
+
+.badges-rack.is-physics .olympiad-badge {
+  position: absolute;
+  width: min(11.5rem, 18%);
+  transform-origin: top center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.badges-rack.is-physics .olympiad-badge:active {
+  cursor: grabbing;
+}
+
+.badge-flip-btn {
+  width: 100%;
+  min-height: 12.25rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  perspective: 900px;
+  cursor: pointer;
+  color: inherit;
+  text-align: center;
+  position: relative;
+}
+
+.badge-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 1.15rem 0.75rem 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  backface-visibility: hidden;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.badge-back {
+  transform: rotateY(180deg);
+  border-color: var(--primary);
+}
+
+.olympiad-badge.is-flipped .badge-front {
+  transform: rotateY(180deg);
+}
+
+.olympiad-badge.is-flipped .badge-back {
+  transform: rotateY(360deg);
+}
+
+.badge-slot {
+  position: absolute;
+  top: 0.45rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.85rem;
+  height: 0.32rem;
+  border-radius: 99px;
+  background: var(--border-strong);
+}
+
+.badge-tag {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.badge-title {
+  font-size: 0.95rem;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.badge-sub {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  word-break: break-word;
+}
+
+.badge-action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-decoration: none;
+}
+
+.badge-action-link:hover,
+.badge-action-link:focus-visible {
+  border-color: var(--primary);
+}
+
+.algiers-map-svg {
+  width: 4.5rem;
+  height: 2.6rem;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .badges-rack {
+    grid-template-columns: 1fr;
+    padding-top: 0.5rem;
+  }
+  .badges-rail,
+  .badges-lanyards {
+    display: none;
+  }
+  .badge-flip-btn {
+    min-height: 8.5rem;
+  }
+}

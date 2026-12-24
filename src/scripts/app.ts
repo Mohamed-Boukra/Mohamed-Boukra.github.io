@@ -392,13 +392,13 @@ export function initApp(lang: Locale): void {
   initCompetitionFilter();
   initProjectReadMore();
   initCertLightbox();
-  initContactActions(lang);
   initExploreScrollMemory();
 
-  // Background canvas + hero 2D portrait + lazy 3D Head Guide
+  // Background canvas + hero 2D portrait + lazy 3D Head Guide + Contact hanging badges
   void import('./background').then((m) => m.initBackgroundCanvas()).catch(() => {});
   void import('./portrait').then((m) => m.initPortraitStage()).catch(() => {});
   void import('./headGuide').then((m) => m.initHeadGuide(lang)).catch(() => {});
+  void import('./badges').then((m) => m.initBadges(lang)).catch(() => {});
 
   // Scroll animations & Journey path
   void import('./motion').then((m) => m.initScrollMotion()).catch(() => {});

@@ -266,7 +266,7 @@ export function initBackgroundCanvas(): void {
 
       // Fade particles to near zero behind text blocks
       const behindText = isBehindText(p.x, p.y);
-      const baseAlpha = mode === 'logo' ? 0.46 : p.accent ? 0.38 : 0.25;
+      const baseAlpha = mode === 'logo' ? 0.11 : p.accent ? 0.36 : 0.24;
       ctx.globalAlpha = behindText ? 0.03 : baseAlpha;
       ctx.fillStyle = isBlueLogo || p.accent ? colorPrimary : colorMuted;
       if (!behindText && p.accent && mode === 'path' && i % 14 === 0) {

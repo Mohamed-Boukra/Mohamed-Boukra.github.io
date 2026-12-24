@@ -549,91 +549,107 @@ const shellPayload = JSON.stringify({
         <p class="section-lead">{ui.contact.subline}</p>
       </div>
 
-      <div class="contact-layout">
-        <div class="contact-grid" data-reveal>
-          <div class="contact-row">
-            <span class="contact-label">{ui.labels.emailLabel}</span>
-            <a class="contact-value" href={`mailto:${identity.email}`}>{identity.email}</a>
-            <button
-              type="button"
-              class="btn-secondary"
-              id="copy-email-btn"
-              data-email={identity.email}
-              data-label-copy={ui.labels.copyEmail}
-              data-label-copied={ui.labels.copied}
-            >
-              {ui.labels.copyEmail}
-            </button>
-          </div>
+      <div class="badges-rack" id="contact-badges-stage" data-reveal>
+        <div class="badges-rail" aria-hidden="true"></div>
+        <svg class="badges-lanyards" id="badges-lanyards-svg" aria-hidden="true"></svg>
 
-          <div class="contact-row">
-            <span class="contact-label">{ui.labels.phoneLabel}</span>
-            <span class="contact-value" id="phone-output" hidden></span>
-            <button
-              type="button"
-              class="btn-secondary"
-              id="reveal-phone-btn"
-              data-phone-b64={identity.phoneB64}
-              data-label-copy={lang === 'fr' ? 'Copier' : 'Copy'}
-              data-label-copied={ui.labels.copied}
-            >
-              {ui.labels.showPhone}
-            </button>
-          </div>
-
-          <div class="contact-row">
-            <span class="contact-label">{ui.labels.locationLabel}</span>
-            <span class="contact-value">
-              {identity.location[lang]} · <span id="algiers-time">--:--</span>
+        <!-- Badge 1: Email -->
+        <article class="olympiad-badge" data-badge-item data-badge-kind="email" data-email={identity.email}>
+          <button type="button" class="badge-flip-btn" aria-pressed="false">
+            <span class="badge-face badge-front">
+              <span class="badge-slot" aria-hidden="true"></span>
+              <span class="badge-tag">01 · {ui.labels.emailLabel}</span>
+              <strong class="badge-title">{lang === 'fr' ? 'Courriel' : 'Email'}</strong>
+              <span class="badge-sub">{identity.email}</span>
             </span>
-          </div>
-
-          <div class="contact-row">
-            <span class="contact-label">Links</span>
-            <a class="btn-secondary" href={identity.github} target="_blank" rel="noopener">
-              {ui.contact.github} ↗
-            </a>
-            <a class="btn-secondary" href={identity.linkedin} target="_blank" rel="noopener">
-              {ui.contact.linkedin} ↗
-            </a>
-          </div>
-        </div>
-
-        <!-- Connection Builder -->
-        <div class="contact-builder" id="contact-builder" data-email={identity.email} data-reveal>
-          <div class="cb-nodes">
-            <span class="cb-node">{lang === 'fr' ? 'Vous' : 'You'}</span>
-            <span class="cb-edge" id="cb-edge" aria-hidden="true"></span>
-            <span class="cb-node cb-node-mb" set:html={logoSvg} />
-          </div>
-
-          <div class="cb-reasons" role="group" aria-label="Topic">
-            <button type="button" class="filter-btn" data-reason="internship" aria-pressed="false">
-              {lang === 'fr' ? 'Stage IA' : 'Internship'}
-            </button>
-            <button type="button" class="filter-btn" data-reason="research" aria-pressed="false">
-              {lang === 'fr' ? 'Recherche' : 'Research'}
-            </button>
-            <button type="button" class="filter-btn" data-reason="olympiad" aria-pressed="false">
-              {lang === 'fr' ? 'Olympiades' : 'Olympiad'}
-            </button>
-            <button type="button" class="filter-btn" data-reason="hello" aria-pressed="false">
-              {lang === 'fr' ? 'Bonjour' : 'Just hello'}
-            </button>
-          </div>
-
-          <label class="cb-field">
-            <span class="muted">{lang === 'fr' ? 'Objet' : 'Subject'}</span>
-            <input type="text" id="cb-subject" value={lang === 'fr' ? 'Contact depuis mohamedboukra.cv' : 'Hello from mohamedboukra.cv'} />
-          </label>
-          <label class="cb-field">
-            <span class="muted">{lang === 'fr' ? 'Message' : 'Message'}</span>
-            <textarea id="cb-body" rows="3">{lang === 'fr' ? 'Bonjour Mohamed,' : 'Hi Mohamed,'}</textarea>
-          </label>
-          <a class="btn-primary" id="cb-send" href={`mailto:${identity.email}`}>
-            {lang === 'fr' ? 'Ouvrir dans votre messagerie' : 'Send email'}
+            <span class="badge-face badge-back">
+              <span class="badge-slot" aria-hidden="true"></span>
+              <strong class="badge-title" data-badge-feedback>{lang === 'fr' ? 'Copié' : 'Copied'}</strong>
+              <span class="badge-sub">{identity.email}</span>
+            </span>
+          </button>
+          <a class="badge-action-link" href={`mailto:${identity.email}`}>
+            {lang === 'fr' ? 'Écrire ↗' : 'Send mail ↗'}
           </a>
-        </div>
+        </article>
+
+        <!-- Badge 2: GitHub -->
+        <article class="olympiad-badge" data-badge-item data-badge-kind="github">
+          <button type="button" class="badge-flip-btn" aria-pressed="false">
+            <span class="badge-face badge-front">
+              <span class="badge-slot" aria-hidden="true"></span>
+              <span class="badge-tag">02 · CODE</span>
+              <strong class="badge-title">{ui.contact.github}</strong>
+              <span class="badge-sub">@Mohamed-Boukra</span>
+            </span>
+            <span class="badge-face badge-back">
+              <span class="badge-slot" aria-hidden="true"></span>
+              <strong class="badge-title">github.com/Mohamed-Boukra</strong>
+              <span class="badge-sub">{lang === 'fr' ? 'Dépôts & code' : 'Repositories & code'}</span>
+            </span>
+          </button>
+          <a class="badge-action-link" href={identity.github} target="_blank" rel="noopener">
+            {lang === 'fr' ? 'Ouvrir GitHub ↗' : 'Open GitHub ↗'}
+          </a>
+        </article>
+
+        <!-- Badge 3: LinkedIn -->
+        <article class="olympiad-badge" data-badge-item data-badge-kind="linkedin">
+          <button type="button" class="badge-flip-btn" aria-pressed="false">
+            <span class="badge-face badge-front">
+              <span class="badge-slot" aria-hidden="true"></span>
+              <span class="badge-tag">03 · NETWORK</span>
+              <strong class="badge-title">{ui.contact.linkedin}</strong>
+              <span class="badge-sub">Mohamed Boukra</span>
+            </span>
+            <span class="badge-face badge-back">
+              <span class="badge-slot" aria-hidden="true"></span>
+              <strong class="badge-title">in/mohamed-boukra</strong>
+              <span class="badge-sub">{lang === 'fr' ? 'Profil professionnel' : 'Professional profile'}</span>
+            </span>
+          </button>
+          <a class="badge-action-link" href={identity.linkedin} target="_blank" rel="noopener">
+            {lang === 'fr' ? 'Ouvrir LinkedIn ↗' : 'Open LinkedIn ↗'}
+          </a>
+        </article>
+
+        <!-- Badge 4: Phone -->
+        <article class="olympiad-badge" data-badge-item data-badge-kind="phone" data-phone-b64={identity.phoneB64}>
+          <button type="button" class="badge-flip-btn" aria-pressed="false">
+            <span class="badge-face badge-front">
+              <span class="badge-slot" aria-hidden="true"></span>
+              <span class="badge-tag">04 · {ui.labels.phoneLabel}</span>
+              <strong class="badge-title">{lang === 'fr' ? 'Téléphone' : 'Phone'}</strong>
+              <span class="badge-sub">{ui.labels.showPhone}</span>
+            </span>
+            <span class="badge-face badge-back">
+              <span class="badge-slot" aria-hidden="true"></span>
+              <strong class="badge-title" data-phone-display>+213 •••</strong>
+              <span class="badge-sub">{lang === 'fr' ? 'Algérie (UTC+1)' : 'Algeria (UTC+1)'}</span>
+            </span>
+          </button>
+        </article>
+
+        <!-- Badge 5: Algiers -->
+        <article class="olympiad-badge" data-badge-item data-badge-kind="algiers">
+          <button type="button" class="badge-flip-btn" aria-pressed="false">
+            <span class="badge-face badge-front">
+              <span class="badge-slot" aria-hidden="true"></span>
+              <span class="badge-tag">05 · {ui.labels.locationLabel}</span>
+              <strong class="badge-title">{lang === 'fr' ? 'Alger' : 'Algiers'}</strong>
+              <span class="badge-sub">{identity.location[lang]}</span>
+            </span>
+            <span class="badge-face badge-back">
+              <span class="badge-slot" aria-hidden="true"></span>
+              <strong class="badge-title" id="algiers-time">--:--</strong>
+              <svg class="algiers-map-svg" viewBox="0 0 80 48" aria-hidden="true">
+                <path d="M8,14 Q28,8 46,16 T72,12 L72,42 L8,42 Z" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.45" />
+                <circle cx="38" cy="14" r="3.5" fill="var(--primary)" />
+              </svg>
+              <span class="badge-sub">36.75° N, 3.05° E</span>
+            </span>
+          </button>
+        </article>
       </div>
     </div>
   </section>
