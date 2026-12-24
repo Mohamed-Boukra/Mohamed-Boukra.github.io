@@ -1,4 +1,5 @@
 import type { Locale } from '../lib/data';
+import { playUiClick } from './sound';
 
 interface RopeNode {
   x: number;
@@ -40,6 +41,7 @@ export function initBadges(lang: Locale): void {
 
   // Badge flip & actions (works on all screen sizes + reduced motion)
   const activateBadge = async (item: HTMLElement, btn: HTMLButtonElement) => {
+    playUiClick(420, 0.03);
     const kind = item.dataset.badgeKind;
     const flipped = item.classList.toggle('is-flipped');
     btn.setAttribute('aria-pressed', String(flipped));

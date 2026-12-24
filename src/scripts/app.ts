@@ -51,7 +51,36 @@ function initThemeToggle(): void {
   setTheme(getTheme());
   const btn = document.getElementById('theme-toggle');
   btn?.addEventListener('click', () => {
-    setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+    const next = getTheme() === 'dark' ? 'light' : 'dark';
+    const docAny = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+    if (!docAny.startViewTransition || REDUCED_MOTION()) {
+      setTheme(next);
+      return;
+    }
+
+    const r = btn.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const maxR = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = docAny.startViewTransition(() => setTheme(next));
+    void transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`],
+        },
+        {
+          duration: 420,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        }
+      );
+    });
   });
 }
 
@@ -309,7 +338,21 @@ function initExploreScrollMemory(): void {
 
   // Save scrollY when entering an explore page or leaving the main page (for browser Back)
   document.querySelectorAll<HTMLAnchorElement>('[data-explore-entrance]').forEach((link) => {
-    link.addEventListener('click', saveScrollState);
+    link.addEventListener('click', (e) => {
+      saveScrollState();
+      if (REDUCED_MOTION() || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const href = link.getAttribute('href');
+      if (!href) return;
+      e.preventDefault();
+      const wipe = document.createElement('div');
+      wipe.className = 'mb-page-wipe';
+      wipe.innerHTML = '<div class="mb-wipe-dark"></div><div class="mb-wipe-blue"></div>';
+      document.body.appendChild(wipe);
+      requestAnimationFrame(() => wipe.classList.add('is-covering'));
+      window.setTimeout(() => {
+        window.location.href = href;
+      }, 360);
+    });
   });
   window.addEventListener('pagehide', saveScrollState);
 
@@ -354,10 +397,36 @@ function initExploreScrollMemory(): void {
   window.addEventListener('pageshow', tryRestore);
 }
 
+function initSoundToggle(lang: Locale): void {
+  const btn = document.getElementById('sound-toggle');
+  if (!btn) return;
+  const sync = async () => {
+    const mod = await import('./sound');
+    const on = mod.isSoundEnabled();
+    btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = on
+      ? lang === 'fr'
+        ? 'Son : On'
+        : 'Sound: On'
+      : lang === 'fr'
+        ? 'Son : Off'
+        : 'Sound: Off';
+  };
+  void sync();
+  btn.addEventListener('click', async () => {
+    const mod = await import('./sound');
+    const next = !mod.isSoundEnabled();
+    mod.setSoundEnabled(next);
+    if (next) mod.playUiClick(540, 0.03);
+    void sync();
+  });
+}
+
 export function initApp(lang: Locale): void {
   document.documentElement.classList.add('js-ready');
   initLogoIntro();
   initThemeToggle();
+  initSoundToggle(lang);
   initLangSwitch();
   initMobileNav();
   initJourneyToggles();
@@ -368,14 +437,22 @@ export function initApp(lang: Locale): void {
   initCertLightbox();
   initExploreScrollMemory();
 
-  // Background canvas + hero 2D portrait + lazy 3D Head Guide + Contact hanging badges
+  // Background canvas + hero 2D portrait + lazy 3D Head Guide + Contact hanging badges + smart cursor/previews
   void import('./background').then((m) => m.initBackgroundCanvas()).catch(() => {});
   void import('./portrait').then((m) => m.initPortraitStage()).catch(() => {});
   void import('./headGuide').then((m) => m.initHeadGuide(lang)).catch(() => {});
   void import('./badges').then((m) => m.initBadges(lang)).catch(() => {});
+  void import('./smartCursor').then((m) => m.initSmartCursorAndPreviews(lang)).catch(() => {});
 
   // Scroll animations & Journey path
   void import('./motion').then((m) => m.initScrollMotion()).catch(() => {});
+
+  // Lazy 60-second Tour
+  const launchTour = () => {
+    void import('./tour').then((m) => m.startGuidedTour(lang)).catch(() => {});
+  };
+  document.getElementById('tour-toggle')?.addEventListener('click', launchTour);
+  document.getElementById('mobile-tour-btn')?.addEventListener('click', launchTour);
 
   // Lazy fullscreen xterm.js terminal
   let terminalLoaded = false;

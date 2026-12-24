@@ -3,6 +3,7 @@ import '@fontsource/ubuntu-mono';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { getTheme, setTheme, type Locale } from '../scripts/app';
+import { playUiClick } from '../scripts/sound';
 import { completeShellInput, executeCommand, type TerminalContext } from './commands';
 import { buildVirtualFs, HOME_DIR, type TerminalPayload } from './vfs';
 
@@ -242,6 +243,7 @@ export function initShellRuntime(_lang: Locale): void {
   };
 
   term.onData((data) => {
+    playUiClick(560, 0.018);
     if (headAnimStop) {
       if (data === 'q' || data === 'Q' || data === '\u0003') {
         headAnimStop();

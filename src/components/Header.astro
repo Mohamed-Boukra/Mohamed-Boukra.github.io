@@ -49,6 +49,23 @@ const cvHref = `/Mohamed_Boukra_CV_${lang}.pdf`;
       <button
         type="button"
         class="btn-ghost"
+        id="tour-toggle"
+        title={lang === 'fr' ? 'Visite guidée (60 s)' : '60-second tour'}
+      >
+        {lang === 'fr' ? 'Visite' : 'Tour'}
+      </button>
+      <button
+        type="button"
+        class="btn-ghost"
+        id="sound-toggle"
+        aria-pressed="false"
+        title={lang === 'fr' ? 'Son des interactions' : 'UI sound'}
+      >
+        {lang === 'fr' ? 'Son : Off' : 'Sound: Off'}
+      </button>
+      <button
+        type="button"
+        class="btn-ghost"
         id="terminal-toggle"
         aria-label={ui.header.terminalAria}
         aria-expanded="false"
@@ -79,6 +96,9 @@ const cvHref = `/Mohamed_Boukra_CV_${lang}.pdf`;
       <a href="#competitions">{ui.nav.competitions}</a>
       <a href="#projects">{ui.nav.projects}</a>
       <a href="#contact">{ui.nav.contact}</a>
+      <button type="button" class="btn-ghost" id="mobile-tour-btn">
+        {lang === 'fr' ? 'Visite guidée (60 s)' : '60-second tour'}
+      </button>
       <a class="mobile-cv" href={cvHref} target="_blank" rel="noopener">
         {ui.header.cvLabel}
       </a>
