@@ -75,58 +75,59 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
     }
   });
 
-  test('captures desktop and mobile screenshots across sections and explore pages', async ({ page }) => {
+  test('captures desktop and mobile screenshots across project chapters and metro map', async ({ page }) => {
     test.setTimeout(90000);
     const outDir = path.resolve(process.cwd(), 'docs/screenshots');
     fs.mkdirSync(outDir, { recursive: true });
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/en/');
-    await page.waitForTimeout(900);
-    await page.screenshot({ path: path.join(outDir, 'v5-desktop-hero-light.png'), animations: 'disabled' });
-
-    for (const sec of ['about', 'journey', 'competitions', 'projects', 'education', 'skills', 'contact']) {
-      await page.locator(`#${sec}`).scrollIntoViewIfNeeded();
-      await page.waitForTimeout(350);
-      await page.screenshot({ path: path.join(outDir, `v5-desktop-${sec}.png`), animations: 'disabled' });
-    }
-
-    await page.click('#theme-toggle');
-    await page.locator('#hero').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(outDir, 'v5-desktop-hero-dark.png'), animations: 'disabled' });
-    await page.click('#theme-toggle');
-
-    // Certificate corridor at 1366x650, 1920x1080, 390x844
-    for (const [label, w, h] of [
-      ['1366', 1366, 650],
-      ['1920', 1920, 1080],
-      ['mobile', 390, 844],
-    ] as const) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.goto('/en/explore/certificates/');
-      await page.waitForTimeout(550);
-      await page.screenshot({ path: path.join(outDir, `v5-explore-certs-${label}.png`), animations: 'disabled' });
-    }
-
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/en/explore/skills/');
     await page.waitForTimeout(800);
-    await page.screenshot({ path: path.join(outDir, 'v5-explore-skills-light.png'), animations: 'disabled' });
 
-    // Mobile 360px no horizontal scroll check + 390px light/dark screenshots
+    // Screenshot each project chapter (pinned scrolling must never trap)
+    for (const pid of ['bea-kyc', 'exam-scheduler', 'notibac', 'afrah', 'jibli-m3ak']) {
+      await page.locator(`#project-${pid}`).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(350);
+      await page.screenshot({ path: path.join(outDir, `v6-desktop-project-${pid}.png`), animations: 'disabled' });
+    }
+
+    // Verify we can scroll past all pinned chapters to contact
+    await page.locator('#contact').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await expect(page.locator('#contact')).toBeInViewport();
+
+    // Dark mode project chapter
+    await page.click('#theme-toggle');
+    await page.locator('#project-bea-kyc').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(outDir, 'v6-desktop-project-bea-kyc-dark.png'), animations: 'disabled' });
+    await page.click('#theme-toggle');
+
+    // Metro map light + dark + route planner check
+    await page.goto('/en/explore/skills/');
+    await page.waitForTimeout(1100);
+    await page.screenshot({ path: path.join(outDir, 'v6-explore-skills-light.png'), animations: 'disabled' });
+    await page.click('#metro-route-go');
+    await expect(page.locator('#skills-detail')).toContainText(/Route found|No connecting route/);
+    await page.click('#theme-toggle');
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: path.join(outDir, 'v6-explore-skills-dark.png'), animations: 'disabled' });
+
+    // Mobile 360px overflow check + 390px project chapter & metro map
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto('/en/');
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(450);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     expect(overflow, 'Horizontal overflow at 360px').toBe(false);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/en/');
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: path.join(outDir, 'v5-mobile-hero-light.png'), animations: 'disabled' });
-    await page.click('#theme-toggle');
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(outDir, 'v5-mobile-hero-dark.png'), animations: 'disabled' });
+    await page.locator('#project-bea-kyc').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: path.join(outDir, 'v6-mobile-project-bea-kyc.png'), animations: 'disabled' });
+
+    await page.goto('/en/explore/skills/');
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(outDir, 'v6-mobile-explore-skills.png'), animations: 'disabled' });
   });
 });
