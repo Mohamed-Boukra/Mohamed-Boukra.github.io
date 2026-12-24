@@ -2012,6 +2012,140 @@ dialog.cert-dialog::backdrop {
   display: block;
 }
 
+/* Floating Round Gallery Controls (v10: no app bar) */
+.tunnel-immersive-only {
+  position: relative;
+}
+
+.tunnel-float-btn {
+  position: fixed;
+  z-index: 30;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.tunnel-float-btn:hover,
+.tunnel-float-btn:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: scale(1.04);
+}
+
+.tunnel-float-back {
+  top: max(0.85rem, env(safe-area-inset-top));
+  left: max(0.85rem, env(safe-area-inset-left));
+}
+
+.tunnel-float-grid {
+  top: max(0.85rem, env(safe-area-inset-top));
+  right: max(0.85rem, env(safe-area-inset-right));
+}
+
+.tunnel-viewport-full {
+  height: 100dvh;
+  padding: max(0.85rem, env(safe-area-inset-top)) 1rem max(0.85rem, env(safe-area-inset-bottom));
+}
+
+.tunnel-center-group {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 0;
+}
+
+.tunnel-center-group .tunnel-stage {
+  flex: 0 1 auto;
+  min-height: clamp(11rem, 48vh, 26rem);
+}
+
+.tunnel-bg-year {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -56%);
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 22vw, 17rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+  opacity: 0.065;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.tunnel-bg-year.is-changing {
+  opacity: 0.015;
+  transform: translate(-50%, -52%);
+}
+
+.tunnel-bottom-strip {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+}
+
+.tunnel-strip-arrow {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tunnel-strip-arrow:hover,
+.tunnel-strip-arrow:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.corridor-grid-padded {
+  padding-top: 4.5rem;
+}
+
+@media (max-width: 768px) {
+  .tunnel-viewport-full .tunnel-frame img {
+    width: 84vw;
+    max-width: 24rem;
+    height: clamp(9rem, 52vw, 16rem);
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .tunnel-viewport-full .tunnel-frame img {
+    width: auto;
+    height: 58vh;
+    max-width: 72vw;
+  }
+  .tunnel-center-group .tunnel-stage {
+    min-height: 60vh;
+  }
+}
+
 .corridor-floor {
   position: absolute;
   inset: 42% -40% -20%;

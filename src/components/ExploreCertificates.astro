@@ -26,32 +26,40 @@ const items = vm.competitions
   }));
 ---
 
-<main class="explore-full-main corridor-immersive-main" id="main-content">
-  <div class="corridor-overlay-bar">
-    <a class="btn-ghost" href={`/${lang}/#competitions`} data-back-explore>
-      ← {ui.labels.backToPortfolio}
-    </a>
-    <div class="corridor-overlay-center">
-      <button type="button" class="cert-btn" id="corridor-step-prev" aria-label={lang === 'fr' ? 'Certificat précédent' : 'Previous certificate'}>←</button>
-      <div class="corridor-year-sign" id="corridor-year-sign" aria-live="polite">
-        {items[0]?.year ?? '2026'}
-      </div>
-      <button type="button" class="cert-btn" id="corridor-step-next" aria-label={lang === 'fr' ? 'Certificat suivant' : 'Next certificate'}>→</button>
-    </div>
-    <button
-      type="button"
-      class="btn-secondary"
-      id="corridor-mode-btn"
-      aria-pressed="false"
-      data-label-grid={ui.labels.corridorGrid}
-      data-label-walk={ui.labels.corridorWalk}
-    >
-      {ui.labels.corridorGrid}
-    </button>
-  </div>
+<main class="explore-full-main corridor-immersive-main tunnel-immersive-only" id="main-content">
+  <!-- Floating round Back & Grid buttons (no app bar) -->
+  <a
+    class="tunnel-float-btn tunnel-float-back"
+    href={`/${lang}/#competitions`}
+    data-back-explore
+    aria-label={ui.labels.backToPortfolio}
+    title={ui.labels.backToPortfolio}
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 12H5M12 19l-7-7 7-7" />
+    </svg>
+  </a>
 
-  <!-- Full-screen Tunnel Carousel (images only) -->
-  <section class="tunnel-viewport" id="corridor-viewport" aria-label={ui.sections.competitions}>
+  <button
+    type="button"
+    class="tunnel-float-btn tunnel-float-grid"
+    id="corridor-mode-btn"
+    aria-pressed="false"
+    aria-label={ui.labels.corridorGrid}
+    title={ui.labels.corridorGrid}
+    data-label-grid={ui.labels.corridorGrid}
+    data-label-walk={ui.labels.corridorWalk}
+  >
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" />
+      <rect x="14" y="3" width="7" height="7" />
+      <rect x="3" y="14" width="7" height="7" />
+      <rect x="14" y="14" width="7" height="7" />
+    </svg>
+  </button>
+
+  <!-- Full-screen Tunnel Carousel -->
+  <section class="tunnel-viewport tunnel-viewport-full" id="corridor-viewport" aria-label={ui.sections.competitions}>
     <svg class="tunnel-perspective-lines" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
       <line x1="0" y1="0" x2="500" y2="270" />
       <line x1="1000" y1="0" x2="500" y2="270" />
@@ -61,46 +69,56 @@ const items = vm.competitions
       <line x1="1000" y1="300" x2="500" y2="270" />
     </svg>
 
-    <div class="tunnel-stage" id="corridor-stage">
-      {items.map((item, idx) => (
-        <button
-          type="button"
-          class="tunnel-frame"
-          data-corridor-item={idx}
-          data-year={item.year}
-          data-role={item.role}
-          data-title={item.title}
-          data-meta={`${item.year} · ${item.role} · ${item.org}`}
-          data-webp={item.webp}
-          data-raw={item.rawUrl}
-          aria-label={item.title}
-        >
-          <img src={item.webp} alt={item.title} loading="lazy" />
-        </button>
-      ))}
+    <div class="tunnel-center-group">
+      <div class="tunnel-bg-year" id="corridor-year-sign" aria-live="polite">
+        {items[0]?.year ?? '2026'}
+      </div>
+
+      <div class="tunnel-stage" id="corridor-stage">
+        {items.map((item, idx) => (
+          <button
+            type="button"
+            class="tunnel-frame"
+            data-corridor-item={idx}
+            data-year={item.year}
+            data-role={item.role}
+            data-title={item.title}
+            data-meta={`${item.year} · ${item.role} · ${item.org}`}
+            data-webp={item.webp}
+            data-raw={item.rawUrl}
+            aria-label={item.title}
+          >
+            <img src={item.webp} alt={item.title} loading="lazy" />
+          </button>
+        ))}
+      </div>
+
+      <div class="tunnel-center-caption" id="tunnel-caption" aria-live="polite">
+        <strong id="tunnel-cap-title">{items[0]?.title}</strong>
+        <span class="muted" id="tunnel-cap-sub">{items[0]?.role} · {items[0]?.year}</span>
+      </div>
     </div>
 
-    <div class="tunnel-center-caption" id="tunnel-caption" aria-live="polite">
-      <strong id="tunnel-cap-title">{items[0]?.title}</strong>
-      <span class="muted" id="tunnel-cap-sub">{items[0]?.role} · {items[0]?.year}</span>
-    </div>
-
-    <div class="tunnel-thumbs" id="tunnel-thumbs" aria-label="Thumbnails">
-      {items.map((item, idx) => (
-        <button
-          type="button"
-          class={`tunnel-thumb${idx === 0 ? ' is-active' : ''}`}
-          data-thumb-idx={idx}
-          aria-label={item.title}
-        >
-          <img src={item.webp} alt="" loading="lazy" />
-        </button>
-      ))}
+    <div class="tunnel-bottom-strip">
+      <button type="button" class="tunnel-strip-arrow" id="corridor-step-prev" aria-label={lang === 'fr' ? 'Certificat précédent' : 'Previous certificate'}>←</button>
+      <div class="tunnel-thumbs" id="tunnel-thumbs" aria-label="Thumbnails">
+        {items.map((item, idx) => (
+          <button
+            type="button"
+            class={`tunnel-thumb${idx === 0 ? ' is-active' : ''}`}
+            data-thumb-idx={idx}
+            aria-label={item.title}
+          >
+            <img src={item.webp} alt="" loading="lazy" />
+          </button>
+        ))}
+      </div>
+      <button type="button" class="tunnel-strip-arrow" id="corridor-step-next" aria-label={lang === 'fr' ? 'Certificat suivant' : 'Next certificate'}>→</button>
     </div>
   </section>
 
   <!-- Grid toggle view -->
-  <section class="container corridor-grid" id="corridor-grid" hidden>
+  <section class="container corridor-grid corridor-grid-padded" id="corridor-grid" hidden>
     {items.map((item, idx) => (
       <button
         type="button"
@@ -188,8 +206,9 @@ const items = vm.competitions
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const minDim = Math.min(vw, vh);
-    const firstSideOffset = Math.max(120, Math.min(380, vw * 0.27));
-    const stepOffset = Math.max(55, minDim * 0.14);
+    const isPhone = vw <= 768;
+    const firstSideOffset = isPhone ? vw * 0.62 : Math.max(130, Math.min(390, vw * 0.27));
+    const stepOffset = isPhone ? vw * 0.22 : Math.max(55, minDim * 0.14);
 
     frames.forEach((f, idx) => {
       const delta = idx - activeIdx;
@@ -197,9 +216,9 @@ const items = vm.competitions
       const isCenter = delta === 0;
       const dir = delta < 0 ? -1 : 1;
       const x = isCenter ? 0 : dir * (firstSideOffset + (absD - 1) * stepOffset);
-      const z = isCenter ? 0 : -150 - (absD - 1) * 160;
-      const rotY = isCenter ? 0 : dir * -46;
-      const scale = isCenter ? 1 : Math.max(0.55, 0.86 - (absD - 1) * 0.1);
+      const z = isCenter ? 0 : -140 - (absD - 1) * 150;
+      const rotY = isCenter ? 0 : dir * -44;
+      const scale = isCenter ? 1 : Math.max(0.55, 0.85 - (absD - 1) * 0.1);
       const visible = absD <= 4;
 
       f.classList.toggle('is-center', isCenter);
@@ -213,7 +232,13 @@ const items = vm.competitions
     if (cur) {
       const yr = cur.getAttribute('data-year') ?? '';
       const role = cur.getAttribute('data-role') ?? '';
-      if (yearSign) yearSign.textContent = yr;
+      if (yearSign && yearSign.textContent !== yr) {
+        yearSign.classList.add('is-changing');
+        window.setTimeout(() => {
+          yearSign.textContent = yr;
+          yearSign.classList.remove('is-changing');
+        }, 110);
+      }
       if (capTitle) capTitle.textContent = cur.getAttribute('data-title') ?? '';
       if (capSub) capSub.textContent = role ? `${role} · ${yr}` : yr;
     }
@@ -278,9 +303,11 @@ const items = vm.competitions
     if (grid) grid.hidden = !isGrid;
     document.querySelector('.corridor-immersive-main')?.classList.toggle('is-grid-mode', isGrid);
     modeBtn.setAttribute('aria-pressed', String(isGrid));
-    modeBtn.textContent = isGrid
+    const lbl = isGrid
       ? modeBtn.getAttribute('data-label-walk') ?? 'Tunnel view'
       : modeBtn.getAttribute('data-label-grid') ?? 'Grid view';
+    modeBtn.setAttribute('aria-label', lbl);
+    modeBtn.setAttribute('title', lbl);
   });
 
   const openModal = (idx: number) => {
