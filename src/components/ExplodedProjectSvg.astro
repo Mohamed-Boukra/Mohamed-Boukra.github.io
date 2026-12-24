@@ -1,0 +1,110 @@
+---
+import type { ExplodedPlate, PlateGlyph } from '../lib/projectCases';
+
+interface Props {
+  plates: ExplodedPlate[];
+  projectId: string;
+}
+
+const { plates, projectId } = Astro.props;
+
+// Isometric plate helper: center (190, baseY), width 128, height 48 in iso space
+const drawGlyph = (g: PlateGlyph): string => {
+  switch (g) {
+    case 'face-frame':
+      return `<path d="M-24,-10 h10 M-24,-10 v8 M14,-10 h10 M24,-10 v8 M-24,10 h10 M-24,10 v-8 M14,10 h10 M24,10 v-8" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="0" cy="0" rx="9" ry="11" fill="none" stroke="var(--primary)" stroke-width="1.8"/>`;
+    case 'checks':
+      return `<rect x="-26" y="-12" width="52" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M-16,0 l5,5 l10,-10 M4,-4 h14 M4,4 h10" fill="none" stroke="var(--primary)" stroke-width="2"/>`;
+    case 'liveness':
+      return `<path d="M-28,0 q7,-12 14,0 t14,0 t14,0 t14,0" fill="none" stroke="var(--primary)" stroke-width="2.2"/><circle cx="0" cy="0" r="13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+    case 'arcface':
+      return `<circle cx="-14" cy="0" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="14" cy="0" r="7" fill="none" stroke="var(--primary)" stroke-width="1.8"/><path d="M-7,0 h14" stroke="var(--primary)" stroke-width="2"/>`;
+    case 'dataset':
+      return `<rect x="-24" y="-12" width="48" height="24" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="-24" y1="-4" x2="24" y2="-4" stroke="currentColor" stroke-width="1"/><line x1="-24" y1="4" x2="24" y2="4" stroke="currentColor" stroke-width="1"/><line x1="-8" y1="-12" x2="-8" y2="12" stroke="currentColor" stroke-width="1"/><line x1="8" y1="-12" x2="8" y2="12" stroke="var(--primary)" stroke-width="1.6"/>`;
+    case 'solvers':
+      return `<circle cx="0" cy="-10" r="4" fill="var(--primary)"/><circle cx="-16" cy="8" r="4" fill="currentColor"/><circle cx="16" cy="8" r="4" fill="currentColor"/><path d="M0,-6 L-16,4 M0,-6 L16,4 M-12,8 L12,8" stroke="currentColor" stroke-width="1.6"/>`;
+    case 'sse':
+      return `<path d="M-26,6 L-12,-6 L0,4 L14,-8 L26,2" fill="none" stroke="var(--primary)" stroke-width="2.2"/><circle cx="26" cy="2" r="3" fill="var(--primary)"/>`;
+    case 'timetable':
+      return `<rect x="-26" y="-13" width="52" height="26" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="-20" y="-8" width="14" height="7" fill="var(--primary)" opacity="0.8"/><rect x="2" y="-8" width="18" height="7" fill="currentColor" opacity="0.35"/><rect x="-8" y="3" width="22" height="7" fill="var(--primary)" opacity="0.6"/>`;
+    case 'flashcard':
+      return `<rect x="-22" y="-12" width="44" height="24" rx="3" fill="none" stroke="var(--primary)" stroke-width="2"/><line x1="-12" y1="-3" x2="12" y2="-3" stroke="currentColor" stroke-width="2"/><line x1="-8" y1="5" x2="8" y2="5" stroke="currentColor" stroke-width="1.5"/>`;
+    case 'prefs':
+      return `<path d="M-22,-8 h44 M-22,0 h44 M-22,8 h44" stroke="currentColor" stroke-width="1.5"/><circle cx="-8" cy="-8" r="3.5" fill="var(--primary)"/><circle cx="10" cy="0" r="3.5" fill="var(--primary)"/><circle cx="-2" cy="8" r="3.5" fill="var(--primary)"/>`;
+    case 'service':
+      return `<circle cx="0" cy="0" r="10" fill="none" stroke="var(--primary)" stroke-width="2.2"/><path d="M0,-14 v4 M0,10 v4 M-14,0 h4 M10,0 h4" stroke="currentColor" stroke-width="2"/>`;
+    case 'overlay':
+      return `<rect x="-26" y="-12" width="38" height="24" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/><rect x="-6" y="-6" width="32" height="18" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>`;
+    case 'browse':
+      return `<rect x="-26" y="-10" width="15" height="20" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="-7" y="-10" width="15" height="20" fill="none" stroke="var(--primary)" stroke-width="2"/><rect x="12" y="-10" width="15" height="20" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+    case 'filter':
+      return `<path d="M-22,-10 h44 L6,2 v10 l-12,-4 v-6 Z" fill="none" stroke="var(--primary)" stroke-width="2"/>`;
+    case 'firebase':
+      return `<ellipse cx="0" cy="-8" rx="18" ry="5" fill="none" stroke="var(--primary)" stroke-width="1.8"/><path d="M-18,-8 v16 c0,3 8,5 18,5 s18,-2 18,-5 v-16" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+    case 'portal':
+      return `<rect x="-24" y="-12" width="48" height="24" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="-12" cy="0" r="5" fill="var(--primary)"/><path d="M-2,-4 h18 M-2,4 h12" stroke="currentColor" stroke-width="1.8"/>`;
+    case 'dashboard':
+      return `<rect x="-26" y="-12" width="22" height="10" fill="var(--primary)" opacity="0.75"/><rect x="2" y="-12" width="24" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="-26" y="2" width="52" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+    case 'trip-route':
+      return `<circle cx="-20" cy="6" r="4" fill="var(--primary)"/><circle cx="20" cy="-6" r="4" fill="var(--primary)"/><path d="M-16,6 Q0,-14 16,-6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>`;
+    case 'request':
+      return `<polygon points="0,-13 20,-4 0,5 -20,-4" fill="none" stroke="var(--primary)" stroke-width="1.8"/><path d="M-20,-4 v12 l20,9 l20,-9 v-12" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+    case 'chat':
+      return `<rect x="-24" y="-11" width="28" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="-4" y="-1" width="28" height="14" rx="3" fill="var(--surface)" stroke="var(--primary)" stroke-width="1.8"/>`;
+  }
+};
+---
+
+<svg
+  class="exploded-svg"
+  viewBox="0 0 380 340"
+  role="img"
+  aria-label={`Exploded system architecture for ${projectId}`}
+  data-exploded-svg
+>
+  <defs>
+    <linearGradient id={`pulse-grad-${projectId}`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--primary)" stop-opacity="0" />
+      <stop offset="50%" stop-color="var(--primary)" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="var(--primary)" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <!-- Vertical light pulse axis -->
+  <line
+    x1="190"
+    y1="36"
+    x2="190"
+    y2="304"
+    stroke={`url(#pulse-grad-${projectId})`}
+    stroke-width="2.5"
+    class="exploded-axis"
+  />
+  <circle cx="190" cy="70" r="5" fill="var(--primary)" class="exploded-pulse-dot" data-pulse-dot />
+
+  {plates.map((plate, idx) => {
+    const restY = 128 + idx * 28;
+    return (
+      <g
+        class={`exploded-plate${idx === 0 ? ' is-active' : ''}`}
+        data-plate-idx={idx}
+        style={`--rest-y:${restY}px`}
+        transform={`translate(190, ${restY})`}
+      >
+        <!-- Isometric bevel depth -->
+        <polygon
+          points="-130,0 0,48 130,0 130,11 0,59 -130,11"
+          class="plate-bevel"
+        />
+        <!-- Isometric top face -->
+        <polygon
+          points="0,-48 130,0 0,48 -130,0"
+          class="plate-top"
+        />
+        <!-- Custom site-drawn glyph projected onto plate -->
+        <g class="plate-glyph" transform="scale(1, 0.56)" set:html={drawGlyph(plate.glyph)} />
+        <text x="138" y="4" class="plate-num">0{idx + 1}</text>
+      </g>
+    );
+  })}
+</svg>

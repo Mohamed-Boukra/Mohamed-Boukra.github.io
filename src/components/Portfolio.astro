@@ -1,5 +1,6 @@
 ---
 import Header from './Header.astro';
+import ExplodedProjectSvg from './ExplodedProjectSvg.astro';
 import {
   formatEntryDate,
   getProjectTeamSize,
@@ -17,10 +18,8 @@ const { lang, ui, identity, stats } = vm;
 
 const renderBulletText = (b: Bullet) => (typeof b === 'string' ? b : b.text);
 const caseMap = PROJECT_CASES[lang];
-const tabLabels =
-  lang === 'fr'
-    ? { problem: 'Problème', myPart: 'Ma part', how: 'Fonctionnement', results: 'Résultats' }
-    : { problem: 'Problem', myPart: 'My part', how: 'How it works', results: 'Results' };
+const builtByMeLabel = lang === 'fr' ? 'Réalisé par moi' : 'Built by me';
+const resultsHeading = lang === 'fr' ? 'Résultats' : 'Results';
 
 const timelinePoints = [
   { id: 'comp-igo-2023', label: '2023 · IGO' },
@@ -342,64 +341,41 @@ const shellPayload = JSON.stringify({
       </div>
 
       <h3 class="sub-block-title">{ui.labels.featuredProjects}</h3>
-      <div class="case-file-layout" id="project-case-files" data-reveal>
-        <div class="case-index" role="tablist" aria-label={ui.labels.featuredProjects}>
-          {vm.projectsFeatured.map((proj, idx) => (
-            <button
-              type="button"
-              role="tab"
-              class={`case-index-item${idx === 0 ? ' is-selected' : ''}`}
-              data-case-select={proj.id}
-              data-case-tags={(proj.tags ?? []).join(',')}
-              aria-selected={idx === 0 ? 'true' : 'false'}
-              id={`tab-${proj.id}`}
-            >
-              <div class="case-index-head">
-                <strong>{proj.text.title}</strong>
-                <span class="case-index-year">{formatEntryDate(proj, lang) || '2025'}</span>
-              </div>
-              <p class="case-index-summary">{proj.text.summary}</p>
-              {proj.tags && proj.tags.length > 0 && (
-                <div class="case-index-tags">
-                  {proj.tags.slice(0, 4).map((tag) => (
-                    <span class="stack-item" data-tag={tag}>{tag}</span>
-                  ))}
-                </div>
-              )}
-            </button>
-          ))}
-        </div>
 
-        <div class="case-stage" id="case-stage">
-          {vm.projectsFeatured.map((proj, idx) => {
-            const c = caseMap[proj.id];
-            const teamSize = getProjectTeamSize(proj.id);
-            return (
-              <article
-                class={`case-panel${idx === 0 ? ' is-active' : ''}`}
-                id={`project-${proj.id}`}
-                data-case-panel={proj.id}
-                role="tabpanel"
-                aria-labelledby={`tab-${proj.id}`}
-              >
-                <div class="case-panel-head">
-                  <div class="case-panel-title-row">
+      <nav class="chapter-index" aria-label={ui.labels.featuredProjects}>
+        {vm.projectsFeatured.map((proj, idx) => (
+          <a class="chapter-index-link" href={`#project-${proj.id}`} data-chapter-link={proj.id}>
+            <span class="chapter-index-num">0{idx + 1}</span>
+            <span>{proj.text.title.split('—')[0]?.trim()}</span>
+          </a>
+        ))}
+      </nav>
+
+      <div class="chapters-stack" id="project-chapters">
+        {vm.projectsFeatured.map((proj, idx) => {
+          const c = caseMap[proj.id];
+          const teamSize = getProjectTeamSize(proj.id);
+          return (
+            <article class="project-chapter" id={`project-${proj.id}`} data-project-chapter={proj.id}>
+              <div class="chapter-sticky">
+                <header class="chapter-head">
+                  <div class="chapter-head-top">
+                    <span class="chapter-num">0{idx + 1} / 0{vm.projectsFeatured.length}</span>
+                    <div class="chapter-meta">
+                      <span>{proj.org}</span>
+                      {formatEntryDate(proj, lang) && <span>· {formatEntryDate(proj, lang)}</span>}
+                      {teamSize && (
+                        <span>· {teamSize === 1 ? ui.labels.solo : `${ui.labels.teamOf} ${teamSize}`}</span>
+                      )}
+                    </div>
+                  </div>
+                  <div class="chapter-title-row">
                     <h4>{proj.text.title}</h4>
                     {proj.text.highlight && (
                       <span class="project-highlight">{proj.text.highlight}</span>
                     )}
                   </div>
-                  <div class="case-facts-row">
-                    <span>{proj.org}</span>
-                    {formatEntryDate(proj, lang) && <span>· {formatEntryDate(proj, lang)}</span>}
-                    {c?.role ? (
-                      <span class="case-role-fact">· {c.role}</span>
-                    ) : (
-                      teamSize && (
-                        <span>· {teamSize === 1 ? ui.labels.solo : `${ui.labels.teamOf} ${teamSize}`}</span>
-                      )
-                    )}
-                  </div>
+                  <p class="chapter-problem">{c?.problemLine ?? proj.text.summary}</p>
                   <div class="project-links">
                     {proj.links?.map((link) => (
                       <a href={link.url} target="_blank" rel="noopener">
@@ -419,76 +395,51 @@ const shellPayload = JSON.stringify({
                       </a>
                     ))}
                   </div>
-                </div>
+                </header>
 
                 {c && (
-                  <div class="case-tabs-wrap" data-case-tabs>
-                    <div class="case-tabs-bar" role="tablist" aria-label={proj.text.title}>
-                      <button type="button" role="tab" class="case-tab-btn is-active" data-tab-btn="problem" aria-selected="true">{tabLabels.problem}</button>
-                      <button type="button" role="tab" class="case-tab-btn" data-tab-btn="myPart" aria-selected="false">{tabLabels.myPart}</button>
-                      <button type="button" role="tab" class="case-tab-btn" data-tab-btn="how" aria-selected="false">{tabLabels.how}</button>
-                      <button type="button" role="tab" class="case-tab-btn" data-tab-btn="results" aria-selected="false">{tabLabels.results}</button>
+                  <div class="chapter-stage">
+                    <div class="chapter-diagram">
+                      <ExplodedProjectSvg plates={c.plates} projectId={proj.id} />
                     </div>
 
-                    <div class="case-tab-panels">
-                      <section class="case-tab-pane is-active" data-tab-pane="problem">
-                        <h5 class="case-pane-mobile-title">{tabLabels.problem}</h5>
-                        <ul class="project-bullets">
-                          {c.problem.slice(0, 3).map((pt) => <li>{pt}</li>)}
-                        </ul>
-                      </section>
+                    <div class="chapter-detail-col">
+                      <ol class="chapter-steps">
+                        {c.plates.map((plate, pIdx) => (
+                          <li
+                            class={`chapter-step${pIdx === 0 ? ' is-active' : ''}`}
+                            data-step-idx={pIdx}
+                          >
+                            <div class="chapter-step-head">
+                              <span class="chapter-step-num">0{pIdx + 1}</span>
+                              <strong>{plate.label}</strong>
+                              {plate.builtByMe && (
+                                <span class="built-by-me-tag">{builtByMeLabel}</span>
+                              )}
+                            </div>
+                            <p>{plate.sentence}</p>
+                          </li>
+                        ))}
+                      </ol>
 
-                      <section class="case-tab-pane" data-tab-pane="myPart">
-                        <h5 class="case-pane-mobile-title">{tabLabels.myPart}</h5>
-                        <ul class="project-bullets">
-                          {c.myPart.slice(0, 3).map((pt) => <li>{pt}</li>)}
-                        </ul>
-                      </section>
-
-                      <section class="case-tab-pane" data-tab-pane="how">
-                        <h5 class="case-pane-mobile-title">{tabLabels.how}</h5>
-                        <div class="case-pipeline-interactive" data-pipeline-box>
-                          <div class="case-pipeline-steps">
-                            {c.pipeline.map((step, sIdx) => (
-                              <>
-                                {sIdx > 0 && <span class="pipeline-arrow" aria-hidden="true">→</span>}
-                                <button
-                                  type="button"
-                                  class={`pipeline-node${sIdx === 0 ? ' is-active' : ''}`}
-                                  data-pipe-detail={step.detail}
-                                >
-                                  {step.label}
-                                </button>
-                              </>
-                            ))}
-                          </div>
-                          <p class="case-pipeline-explain" data-pipe-output>
-                            {c.pipeline[0]?.detail}
-                          </p>
-                        </div>
-                      </section>
-
-                      <section class="case-tab-pane" data-tab-pane="results">
-                        <h5 class="case-pane-mobile-title">{tabLabels.results}</h5>
-                        <div class="case-metrics-grid">
+                      <div class="chapter-results" data-chapter-results>
+                        <div class="chapter-results-kicker">{resultsHeading}</div>
+                        <div class="engraved-metrics-grid">
                           {c.metrics.map((m) => (
-                            <div class="case-metric-card">
-                              <strong class="case-metric-value">{m.value}</strong>
-                              <span class="case-metric-label">{m.label}</span>
+                            <div class="engraved-metric">
+                              <strong class="engraved-value">{m.value}</strong>
+                              <span class="engraved-label">{m.label}</span>
                             </div>
                           ))}
                         </div>
-                        <ul class="project-bullets">
-                          {c.results.slice(0, 3).map((pt) => <li>{pt}</li>)}
-                        </ul>
-                      </section>
+                      </div>
                     </div>
                   </div>
                 )}
-              </article>
-            );
-          })}
-        </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       <div class="sub-block" data-reveal>
