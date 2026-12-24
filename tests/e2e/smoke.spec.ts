@@ -91,7 +91,7 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
 
     // 1. Return via Back link
     await page.click('[data-back-explore]');
-    await page.waitForURL('**/en/**');
+    await page.waitForURL((u) => u.pathname === '/en/');
     await page.waitForTimeout(450);
 
     const afterBackLinkY = await page.evaluate(() => window.scrollY);
@@ -105,11 +105,98 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
     await page.waitForTimeout(250);
     const savedCertY = await page.evaluate(() => Number(sessionStorage.getItem('exploreScrollY') ?? '0'));
     await page.goBack();
+    await page.waitForURL((u) => u.pathname === '/en/');
     await page.waitForTimeout(550);
 
     const afterBrowserBackY = await page.evaluate(() => window.scrollY);
     expect(Math.abs(afterBrowserBackY - savedCertY)).toBeLessThan(80);
     await expect(page.locator('[data-role-filter="trainer"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.mb-page-wipe')).toHaveCount(0);
+
+    // 3. Re-enter and return via history.back() (simulating Alt+Left / phone back)
+    await page.locator('.explore-certs-entrance').hover();
+    await page.click('.explore-certs-entrance');
+    await page.waitForURL('**/en/explore/certificates/');
+    await page.waitForTimeout(250);
+    const savedCert3Y = await page.evaluate(() => Number(sessionStorage.getItem('exploreScrollY') ?? '0'));
+    await page.evaluate(() => window.history.back());
+    await page.waitForURL((u) => u.pathname === '/en/');
+    await page.waitForTimeout(550);
+
+    const afterAltLeftY = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(afterAltLeftY - savedCert3Y)).toBeLessThan(80);
+    await expect(page.locator('.mb-page-wipe')).toHaveCount(0);
+  });
+
+  test('phone header CV bottom sheet and mobile menu open inside viewport from mid-page at 360x800 and 390x844', async ({ page }) => {
+    for (const [w, h] of [
+      [360, 800],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/en/');
+      await page.waitForTimeout(450);
+
+      // Scroll to middle of the page instantaneously
+      await page.evaluate(() => {
+        const el = document.getElementById('projects');
+        if (el) window.scrollTo({ top: el.offsetTop, behavior: 'instant' as ScrollBehavior });
+      });
+      await page.waitForTimeout(100);
+      const midY = await page.evaluate(() => window.scrollY);
+      expect(midY).toBeGreaterThan(800);
+
+      // 1. Open header CV button -> bottom sheet fixed to viewport as direct child of body
+      await page.locator('.header-cv-wrap [data-cv-trigger]').evaluate((el: HTMLElement) => el.click());
+      const cvPanel = page.locator('[data-cv-panel]:not([hidden])');
+      await expect(cvPanel).toBeVisible();
+      await page.waitForTimeout(280);
+      const cvCheck = await page.evaluate(() => {
+        const openPanel = Array.from(document.querySelectorAll<HTMLElement>('[data-cv-panel]')).find((p) => !p.hidden);
+        const r = openPanel?.getBoundingClientRect();
+        return {
+          inBody: openPanel?.parentElement === document.body,
+          top: r?.top ?? -1,
+          bottom: r?.bottom ?? 9999,
+          scrollLocked: document.documentElement.style.overflow === 'hidden',
+          scrollY: window.scrollY,
+        };
+      });
+      expect(cvCheck.inBody).toBe(true);
+      expect(cvCheck.top).toBeGreaterThanOrEqual(0);
+      expect(cvCheck.bottom).toBeLessThanOrEqual(h + 1);
+      expect(cvCheck.scrollLocked).toBe(true);
+      expect(Math.abs(cvCheck.scrollY - midY)).toBeLessThan(10);
+
+      // Close on Escape
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-cv-panel]:not([hidden])')).toHaveCount(0);
+
+      // 2. Open header mobile menu -> fixed under header as direct child of body
+      await page.locator('#nav-toggle').evaluate((el: HTMLElement) => el.click());
+      const mobileNav = page.locator('#mobile-nav');
+      await expect(mobileNav).toBeVisible();
+      const navCheck = await page.evaluate(() => {
+        const nav = document.getElementById('mobile-nav')!;
+        const r = nav.getBoundingClientRect();
+        return {
+          inBody: nav.parentElement === document.body,
+          top: r.top,
+          bottom: r.bottom,
+          scrollLocked: document.documentElement.style.overflow === 'hidden',
+          scrollY: window.scrollY,
+        };
+      });
+      expect(navCheck.inBody).toBe(true);
+      expect(navCheck.top).toBeGreaterThanOrEqual(40);
+      expect(navCheck.bottom).toBeLessThanOrEqual(h + 1);
+      expect(navCheck.scrollLocked).toBe(true);
+      expect(Math.abs(navCheck.scrollY - midY)).toBeLessThan(10);
+
+      // Close on Escape
+      await page.keyboard.press('Escape');
+      await expect(mobileNav).toBeHidden();
+    }
   });
 
   test('phone viewports (360x800, 390x844, 430x932, landscape) & captures v8 desktop/phone screenshots', async ({ page }) => {
@@ -198,19 +285,20 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
       await page.waitForTimeout(450);
       await page.screenshot({ path: path.join(outDir, `v10-cv-closed-${label}-light.png`), animations: 'disabled' });
       await page.click('.cv-variant-hero [data-cv-trigger]');
-      await expect(page.locator('.cv-variant-hero [data-cv-panel]')).toBeVisible();
+      await expect(page.locator('[data-cv-panel]:not([hidden])')).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(250);
       await page.screenshot({ path: path.join(outDir, `v10-cv-open-${label}-light.png`), animations: 'disabled' });
 
+      await page.keyboard.press('Escape');
       await page.click('#theme-toggle');
       await page.click('.cv-variant-hero [data-cv-trigger]');
-      await expect(page.locator('.cv-variant-hero [data-cv-panel]')).toBeVisible();
+      await expect(page.locator('[data-cv-panel]:not([hidden])')).toBeVisible();
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(220);
       await page.screenshot({ path: path.join(outDir, `v10-cv-open-${label}-dark.png`), animations: 'disabled' });
-      await page.click('#theme-toggle');
       await page.keyboard.press('Escape');
+      await page.click('#theme-toggle');
     }
 
     // Verify both English & Français CV PDFs trigger real downloads

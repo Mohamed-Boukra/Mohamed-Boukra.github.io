@@ -100,20 +100,53 @@ function initLangSwitch(): void {
   });
 }
 
+let scrollLockCount = 0;
+let lockedScrollY = 0;
+
+function setBodyScrollLock(locked: boolean): void {
+  if (locked) {
+    if (scrollLockCount === 0) {
+      lockedScrollY = window.scrollY;
+      document.documentElement.style.overflow = 'hidden';
+    }
+    scrollLockCount++;
+  } else {
+    scrollLockCount = Math.max(0, scrollLockCount - 1);
+    if (scrollLockCount === 0) {
+      document.documentElement.style.overflow = '';
+      if (Math.abs(window.scrollY - lockedScrollY) > 2) {
+        window.scrollTo({ top: lockedScrollY, behavior: 'instant' as ScrollBehavior });
+      }
+    }
+  }
+}
+
+function resetBodyScrollLock(): void {
+  scrollLockCount = 0;
+  document.documentElement.style.overflow = '';
+}
+
 function initMobileNav(): void {
   const toggle = document.getElementById('nav-toggle');
   const drawer = document.getElementById('mobile-nav');
   if (!toggle || !drawer) return;
 
+  // Portal to document.body so .site-header's backdrop-filter never breaks position:fixed
+  if (drawer.parentElement !== document.body) {
+    document.body.appendChild(drawer);
+  }
+
+  let isOpen = false;
   const setOpen = (open: boolean) => {
+    if (isOpen === open) return;
+    isOpen = open;
     drawer.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    if (window.innerWidth <= 768) {
-      document.body.style.overflow = open ? 'hidden' : '';
-    }
+    setBodyScrollLock(open);
   };
 
-  toggle.addEventListener('click', () => {
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
     setOpen(Boolean(drawer.hidden));
   });
 
@@ -122,10 +155,18 @@ function initMobileNav(): void {
   });
 
   document.addEventListener('click', (e) => {
-    if (!drawer.hidden && !drawer.contains(e.target as Node) && !toggle.contains(e.target as Node)) {
+    if (isOpen && !drawer.contains(e.target as Node) && !toggle.contains(e.target as Node)) {
       setOpen(false);
     }
   });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen) setOpen(false);
+  });
+
+  const resetDrawer = () => setOpen(false);
+  window.addEventListener('pagehide', resetDrawer);
+  window.addEventListener('pageshow', resetDrawer);
 }
 
 function initJourneyToggles(): void {
@@ -336,25 +377,14 @@ function initExploreScrollMemory(): void {
     }
   };
 
-  // Save scrollY when entering an explore page or leaving the main page (for browser Back)
+  // Save scrollY when entering an explore page or leaving the main page (for browser Back / Alt+Left)
   document.querySelectorAll<HTMLAnchorElement>('[data-explore-entrance]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      saveScrollState();
-      if (REDUCED_MOTION() || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      const href = link.getAttribute('href');
-      if (!href) return;
-      e.preventDefault();
-      const wipe = document.createElement('div');
-      wipe.className = 'mb-page-wipe';
-      wipe.innerHTML = '<div class="mb-wipe-dark"></div><div class="mb-wipe-blue"></div>';
-      document.body.appendChild(wipe);
-      requestAnimationFrame(() => wipe.classList.add('is-covering'));
-      window.setTimeout(() => {
-        window.location.href = href;
-      }, 360);
-    });
+    link.addEventListener('click', saveScrollState);
   });
-  window.addEventListener('pagehide', saveScrollState);
+  window.addEventListener('pagehide', () => {
+    saveScrollState();
+    resetBodyScrollLock();
+  });
 
   let restoredTargetY: number | null = null;
   const applyRestoredScroll = () => {
@@ -434,43 +464,66 @@ function initCvSheets(): void {
   const wraps = Array.from(document.querySelectorAll<HTMLElement>('[data-cv-sheet-wrap]'));
   if (!wraps.length) return;
 
+  const entries = wraps
+    .map((wrap) => ({
+      wrap,
+      trigger: wrap.querySelector<HTMLButtonElement>('[data-cv-trigger]'),
+      panel: wrap.querySelector<HTMLElement>('[data-cv-panel]'),
+      backdrop: wrap.querySelector<HTMLElement>('[data-cv-backdrop]'),
+      closeBtn: wrap.querySelector<HTMLButtonElement>('[data-cv-close]'),
+      links: Array.from(wrap.querySelectorAll<HTMLAnchorElement>('[data-cv-download]')),
+      portaled: false,
+    }))
+    .filter((e): e is typeof e & { trigger: HTMLButtonElement; panel: HTMLElement } =>
+      Boolean(e.trigger && e.panel)
+    );
+
+  let anyPortaledOpen = false;
+
   const closeAll = () => {
-    wraps.forEach((w) => {
-      const btn = w.querySelector<HTMLButtonElement>('[data-cv-trigger]');
-      const panel = w.querySelector<HTMLElement>('[data-cv-panel]');
-      const backdrop = w.querySelector<HTMLElement>('[data-cv-backdrop]');
-      w.classList.remove('is-open');
-      btn?.setAttribute('aria-expanded', 'false');
-      if (panel) panel.hidden = true;
-      if (backdrop) backdrop.hidden = true;
+    entries.forEach((e) => {
+      e.wrap.classList.remove('is-open');
+      e.trigger.setAttribute('aria-expanded', 'false');
+      e.panel.hidden = true;
+      if (e.backdrop) e.backdrop.hidden = true;
+      if (e.portaled) {
+        if (e.backdrop) e.wrap.appendChild(e.backdrop);
+        e.wrap.appendChild(e.panel);
+        e.portaled = false;
+      }
     });
+    if (anyPortaledOpen) {
+      anyPortaledOpen = false;
+      setBodyScrollLock(false);
+    }
   };
 
-  wraps.forEach((wrap) => {
-    const trigger = wrap.querySelector<HTMLButtonElement>('[data-cv-trigger]');
-    const panel = wrap.querySelector<HTMLElement>('[data-cv-panel]');
-    const backdrop = wrap.querySelector<HTMLElement>('[data-cv-backdrop]');
-    const closeBtn = wrap.querySelector<HTMLButtonElement>('[data-cv-close]');
-    const links = Array.from(wrap.querySelectorAll<HTMLAnchorElement>('[data-cv-download]'));
-
-    if (!trigger || !panel) return;
-
-    trigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = panel.hidden;
+  entries.forEach((entry) => {
+    entry.trigger.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const willOpen = entry.panel.hidden;
       closeAll();
       if (willOpen) {
-        wrap.classList.add('is-open');
-        trigger.setAttribute('aria-expanded', 'true');
-        panel.hidden = false;
-        if (backdrop) backdrop.hidden = false;
+        const isPhone = window.innerWidth <= 768;
+        if (isPhone) {
+          // Portal directly to document.body so header backdrop-filter/transform never breaks fixed bottom-sheet
+          if (entry.backdrop) document.body.appendChild(entry.backdrop);
+          document.body.appendChild(entry.panel);
+          entry.portaled = true;
+          anyPortaledOpen = true;
+          setBodyScrollLock(true);
+        }
+        entry.wrap.classList.add('is-open');
+        entry.trigger.setAttribute('aria-expanded', 'true');
+        entry.panel.hidden = false;
+        if (entry.backdrop) entry.backdrop.hidden = false;
       }
     });
 
-    closeBtn?.addEventListener('click', closeAll);
-    backdrop?.addEventListener('click', closeAll);
+    entry.closeBtn?.addEventListener('click', closeAll);
+    entry.backdrop?.addEventListener('click', closeAll);
 
-    links.forEach((a) => {
+    entry.links.forEach((a) => {
       a.addEventListener('click', () => {
         const status = a.querySelector<HTMLElement>('[data-cv-status]');
         a.classList.add('is-downloading');
@@ -478,19 +531,25 @@ function initCvSheets(): void {
         window.setTimeout(() => {
           a.classList.remove('is-downloading');
           if (status) status.textContent = '↓';
-        }, 1400);
+          closeAll();
+        }, 450);
       });
     });
   });
 
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement | null;
-    if (t && !t.closest('[data-cv-sheet-wrap]')) closeAll();
+    if (t && !t.closest('[data-cv-sheet-wrap]') && !t.closest('[data-cv-panel]')) {
+      closeAll();
+    }
   });
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeAll();
   });
+
+  window.addEventListener('pagehide', closeAll);
+  window.addEventListener('pageshow', closeAll);
 }
 
 export function initApp(lang: Locale): void {

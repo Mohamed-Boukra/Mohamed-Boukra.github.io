@@ -173,6 +173,7 @@ const items = vm.competitions
     }
   };
   markReturning();
+  window.addEventListener('pageshow', markReturning);
   document.querySelector('[data-back-explore]')?.addEventListener('click', markReturning);
 
   const viewport = document.getElementById('corridor-viewport');
