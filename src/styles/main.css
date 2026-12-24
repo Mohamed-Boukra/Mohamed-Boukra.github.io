@@ -2694,7 +2694,84 @@ dialog.cert-dialog::backdrop {
   }
 }
 
-/* Simple Project List + Details */
+/* Open Editorial Projects Layout (v8) */
+.proj-open-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.proj-open-row {
+  display: grid;
+  grid-template-columns: minmax(17rem, 23rem) minmax(0, 1fr);
+  gap: 2.5rem;
+  padding-block: 2.25rem;
+  border-top: 1px solid var(--border);
+  align-items: start;
+  transition: border-color 0.25s ease;
+}
+
+.proj-open-row.is-current {
+  border-top-color: var(--primary);
+}
+
+.proj-open-left {
+  position: sticky;
+  top: calc(var(--header-h) + 1.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.proj-open-num {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  transition: color 0.25s ease;
+}
+
+.proj-open-row.is-current .proj-open-num {
+  color: var(--primary);
+}
+
+.proj-open-title {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.proj-open-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.proj-open-tech {
+  margin: 0.25rem 0 0.4rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.proj-open-summary {
+  margin: 0 0 0.85rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+@media (max-width: 768px) {
+  .proj-open-row {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-block: 1.5rem;
+  }
+  .proj-open-left {
+    position: static;
+  }
+}
 .proj-split {
   display: grid;
   grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);

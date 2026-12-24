@@ -235,67 +235,22 @@ function initCertLightbox(): void {
   });
 }
 
-function initSimpleProjectList(): void {
-  const root = document.getElementById('projects-split');
-  if (!root) return;
+function initProjectScrollHighlight(): void {
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-proj-row]'));
+  if (!rows.length || !('IntersectionObserver' in window)) return;
 
-  const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-proj-select]'));
-  const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-proj-panel]'));
-  const mobileBoxes = Array.from(root.querySelectorAll<HTMLElement>('[data-proj-mobile]'));
-
-  const select = (id: string, focusBtn = false) => {
-    const target = btns.find((b) => b.dataset.projSelect === id) ?? btns[0];
-    if (!target) return;
-    const activeId = target.dataset.projSelect ?? '';
-
-    btns.forEach((b) => {
-      const on = b.dataset.projSelect === activeId;
-      b.classList.toggle('is-selected', on);
-      b.setAttribute('aria-selected', String(on));
-    });
-    panels.forEach((p) => p.classList.toggle('is-active', p.dataset.projPanel === activeId));
-    mobileBoxes.forEach((m) => {
-      m.hidden = m.dataset.projMobile !== activeId;
-    });
-
-    try {
-      sessionStorage.setItem('selectedProjectId', activeId);
-    } catch {
-      // ignore
-    }
-    if (focusBtn) target.focus();
-  };
-
-  btns.forEach((btn, idx) => {
-    btn.addEventListener('click', () => {
-      const id = btn.dataset.projSelect;
-      if (id) select(id);
-    });
-    btn.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        const next = btns[(idx + 1) % btns.length];
-        if (next?.dataset.projSelect) select(next.dataset.projSelect, true);
-      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        const prev = btns[(idx - 1 + btns.length) % btns.length];
-        if (prev?.dataset.projSelect) select(prev.dataset.projSelect, true);
-      }
-    });
-  });
-
-  // Restore from hash or sessionStorage
-  const h = window.location.hash;
-  if (h.startsWith('#project-')) {
-    select(h.replace('#project-', ''));
-  } else {
-    try {
-      const savedProj = sessionStorage.getItem('selectedProjectId');
-      if (savedProj) select(savedProj);
-    } catch {
-      // ignore
-    }
-  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      const vis = entries
+        .filter((e) => e.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      const top = vis[0]?.target;
+      if (!top) return;
+      rows.forEach((r) => r.classList.toggle('is-current', r === top));
+    },
+    { rootMargin: '-22% 0px -45% 0px', threshold: [0.1, 0.35] }
+  );
+  rows.forEach((r) => io.observe(r));
 }
 
 function initActiveNavHighlight(): void {
@@ -332,7 +287,7 @@ function initActiveNavHighlight(): void {
 }
 
 function initExploreScrollMemory(): void {
-  const isMainPage = Boolean(document.getElementById('projects-split'));
+  const isMainPage = Boolean(document.getElementById('projects'));
 
   const saveScrollState = () => {
     if (!isMainPage) return;
@@ -399,7 +354,7 @@ export function initApp(lang: Locale): void {
   initJourneyToggles();
   initCompetitionFilter();
   initProjectReadMore();
-  initSimpleProjectList();
+  initProjectScrollHighlight();
   initActiveNavHighlight();
   initCertLightbox();
   initExploreScrollMemory();

@@ -5,7 +5,6 @@ import {
   getProjectTeamSize,
   type PortfolioViewModel,
 } from '../lib/viewModel';
-import { PROJECT_DETAILS } from '../lib/projectCases';
 import type { Bullet } from '../data/schema';
 
 interface Props {
@@ -16,7 +15,6 @@ const { vm } = Astro.props;
 const { lang, ui, identity, stats } = vm;
 
 const renderBulletText = (b: Bullet) => (typeof b === 'string' ? b : b.text);
-const detailsMap = PROJECT_DETAILS[lang];
 
 const timelinePoints = [
   { id: 'comp-igo-2023', label: '2023 · IGO' },
@@ -339,45 +337,16 @@ const shellPayload = JSON.stringify({
 
       <h3 class="sub-block-title">{ui.labels.featuredProjects}</h3>
 
-      <div class="proj-split" id="projects-split" data-reveal>
-        <div class="proj-list" role="tablist" aria-label={ui.labels.featuredProjects}>
-          {vm.projectsFeatured.map((proj, idx) => (
-            <div class="proj-list-entry">
-              <button
-                type="button"
-                role="tab"
-                class={`proj-list-btn${idx === 0 ? ' is-selected' : ''}`}
-                data-proj-select={proj.id}
-                aria-selected={idx === 0 ? 'true' : 'false'}
-                id={`proj-tab-${proj.id}`}
-              >
-                <span class="proj-list-name">{proj.text.title}</span>
-                <span class="proj-list-year">{formatEntryDate(proj, lang) || '2025'}</span>
-              </button>
-              <div class="proj-mobile-inline" data-proj-mobile={proj.id} hidden={idx !== 0}>
-                <p class="proj-detail-one">{detailsMap[proj.id]?.oneSentence ?? proj.text.summary}</p>
-                <p class="proj-detail-para">{detailsMap[proj.id]?.paragraph ?? proj.text.summary}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div class="proj-detail-pane">
-          {vm.projectsFeatured.map((proj, idx) => {
-            const d = detailsMap[proj.id];
-            const teamSize = getProjectTeamSize(proj.id);
-            const imgEv = proj.resolvedEvidence.find((ev) => /\.(png|jpe?g|webp)$/i.test(ev));
-            return (
-              <article
-                class={`proj-detail-card${idx === 0 ? ' is-active' : ''}`}
-                id={`project-${proj.id}`}
-                data-proj-panel={proj.id}
-                role="tabpanel"
-                aria-labelledby={`proj-tab-${proj.id}`}
-              >
-                <h4 class="proj-detail-title">{proj.text.title}</h4>
-                <p class="proj-detail-one">{d?.oneSentence ?? proj.text.summary}</p>
-                <div class="proj-detail-meta">
+      <div class="proj-open-list" id="proj-open-list">
+        {vm.projectsFeatured.map((proj, idx) => {
+          const teamSize = getProjectTeamSize(proj.id);
+          const bullets = (proj.text.bullets ?? []).slice(0, 3);
+          return (
+            <article class={`proj-open-row${idx === 0 ? ' is-current' : ''}`} id={`project-${proj.id}`} data-proj-row data-reveal>
+              <div class="proj-open-left">
+                <span class="proj-open-num">0{idx + 1}</span>
+                <h4 class="proj-open-title">{proj.text.title}</h4>
+                <div class="proj-open-meta">
                   <span>{proj.org}</span>
                   {formatEntryDate(proj, lang) && <span>· {formatEntryDate(proj, lang)}</span>}
                   {teamSize && (
@@ -387,13 +356,8 @@ const shellPayload = JSON.stringify({
                 {proj.text.highlight && (
                   <p class="project-highlight">{proj.text.highlight}</p>
                 )}
-                <p class="proj-detail-para">{d?.paragraph ?? proj.text.summary}</p>
                 {proj.tags && proj.tags.length > 0 && (
-                  <div class="project-stack" aria-label={ui.labels.stack}>
-                    {proj.tags.map((tag) => (
-                      <span class="stack-item">{tag}</span>
-                    ))}
-                  </div>
+                  <p class="proj-open-tech">{proj.tags.join(' · ')}</p>
                 )}
                 <div class="project-links">
                   {proj.links?.map((link) => (
@@ -414,18 +378,21 @@ const shellPayload = JSON.stringify({
                     </a>
                   ))}
                 </div>
-                {imgEv && (
-                  <img
-                    class="proj-detail-thumb"
-                    src={imgEv.replace(/^\/certs\//, '/certs-webp/').replace(/\.(png|jpe?g)$/i, '.webp')}
-                    alt={proj.text.title}
-                    loading="lazy"
-                  />
+              </div>
+
+              <div class="proj-open-right">
+                <p class="proj-open-summary">{proj.text.summary}</p>
+                {bullets.length > 0 && (
+                  <ul class="project-bullets">
+                    {bullets.map((b) => (
+                      <li>{renderBulletText(b)}</li>
+                    ))}
+                  </ul>
                 )}
-              </article>
-            );
-          })}
-        </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       <div class="sub-block" data-reveal>
