@@ -166,45 +166,31 @@ export function initHeadGuide(lang: 'en' | 'fr'): void {
 
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.NoToneMapping;
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-      camera.position.set(0, 0.04, 2.95); // extra margin so hair & neck never clip
+      camera.position.set(0, 0.08, 2.45); // framed on face with margin for hair
 
-      const key = new THREE.DirectionalLight(0xffffff, 1.35);
-      key.position.set(1.5, 2.0, 2.5);
+      const key = new THREE.DirectionalLight(0xffffff, 1.05);
+      key.position.set(0.8, 1.4, 2.8);
       scene.add(key);
 
-      const rim = new THREE.DirectionalLight(0xffffff, 1.15);
-      rim.position.set(-2.2, 1.2, -1.8);
-      scene.add(rim);
+      const fill = new THREE.DirectionalLight(0xeeeeff, 0.45);
+      fill.position.set(-1.4, 0.6, 2.0);
+      scene.add(fill);
 
-      const amb = new THREE.AmbientLight(0xffffff, 0.55);
+      const amb = new THREE.AmbientLight(0xffffff, 1.4);
       scene.add(amb);
-
-      const mat = new THREE.MeshStandardMaterial({
-        color: 0x4d45e2,
-        roughness: 0.72,
-        metalness: 0.06,
-      });
-
-      const syncColor = () => {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        mat.color.setHex(isDark ? 0x9a94ff : 0x4d45e2);
-      };
-      syncColor();
-      window.addEventListener('portfolio:theme-change', syncColor);
 
       const root = gltf.scene;
       const box = new THREE.Box3().setFromObject(root);
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
-      const normScale = 1.18 / (Math.max(size.x, size.y, size.z) || 1);
+      const normScale = 1.28 / (Math.max(size.x, size.y, size.z) || 1);
       root.scale.setScalar(normScale);
       root.position.set(-center.x * normScale, -center.y * normScale, -center.z * normScale);
-      root.traverse((obj) => {
-        if (obj instanceof THREE.Mesh) obj.material = mat;
-      });
 
       const group = new THREE.Group();
       group.add(root);

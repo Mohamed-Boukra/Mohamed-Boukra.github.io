@@ -1696,8 +1696,8 @@ dialog.cert-dialog::backdrop {
 
 .head-guide-btn {
   position: relative;
-  width: 4.25rem;
-  height: 4.25rem;
+  width: 6rem;
+  height: 6rem;
   border-radius: 50%;
   border: 0;
   padding: 0;
@@ -1803,8 +1803,8 @@ dialog.cert-dialog::backdrop {
     bottom: 0.75rem;
   }
   .head-guide-btn {
-    width: 3.25rem;
-    height: 3.25rem;
+    width: 4rem;
+    height: 4rem;
   }
   .head-guide-speech {
     display: none;
