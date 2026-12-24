@@ -30,9 +30,9 @@ const items = vm.competitions
 
 <Header lang={lang} ui={ui} />
 
-<main class="explore-main" id="main-content">
-  <div class="container explore-topbar">
-    <a class="btn-ghost" href={`/${lang}/#competitions`}>
+<main class="explore-full-main" id="main-content">
+  <div class="container explore-topbar explore-topbar-overlay">
+    <a class="btn-ghost" href={`/${lang}/#competitions`} data-back-explore>
       ← {ui.labels.backToPortfolio}
     </a>
     <div class="explore-title-wrap">
@@ -50,19 +50,23 @@ const items = vm.competitions
     </button>
   </div>
 
-  <!-- CSS 3D Gallery Corridor -->
-  <section class="corridor-viewport" id="corridor-viewport" aria-label={ui.sections.competitions}>
+  <!-- Full-viewport CSS 3D Gallery Corridor -->
+  <section class="corridor-viewport corridor-full" id="corridor-viewport" aria-label={ui.sections.competitions}>
+    <div class="corridor-floor" aria-hidden="true"></div>
+    <div class="corridor-year-sign" id="corridor-year-sign" aria-live="polite">
+      {items[0]?.year ?? '2026'}
+    </div>
     <div class="corridor-stage" id="corridor-stage">
       {items.map((item, idx) => (
         <button
           type="button"
-          class={`corridor-frame is-${item.side}`}
+          class={`corridor-frame corridor-frame-lg is-${item.side}`}
           data-corridor-item={idx}
+          data-year={item.year}
           data-title={item.title}
           data-meta={`${item.year} · ${item.role} · ${item.org}`}
           data-webp={item.webp}
           data-raw={item.rawUrl}
-          style={`--z-idx:${idx};`}
         >
           <img src={item.webp} alt={item.title} loading="lazy" />
           <span class="corridor-caption">
@@ -72,9 +76,12 @@ const items = vm.competitions
         </button>
       ))}
     </div>
+    <div class="corridor-progress-track" aria-hidden="true">
+      <div class="corridor-progress-bar" id="corridor-progress-bar"></div>
+    </div>
   </section>
 
-  <!-- Grid fallback / toggle view -->
+  <!-- Grid toggle view -->
   <section class="container corridor-grid" id="corridor-grid" hidden>
     {items.map((item, idx) => (
       <button
@@ -121,9 +128,19 @@ const items = vm.competitions
   const lang = document.body.dataset.lang === 'fr' ? 'fr' : 'en';
   initApp(lang);
 
+  document.querySelector('[data-back-explore]')?.addEventListener('click', () => {
+    try {
+      sessionStorage.setItem('returningFromExplore', '1');
+    } catch {
+      // ignore
+    }
+  });
+
   const viewport = document.getElementById('corridor-viewport');
   const grid = document.getElementById('corridor-grid');
   const modeBtn = document.getElementById('corridor-mode-btn');
+  const yearSign = document.getElementById('corridor-year-sign');
+  const progressBar = document.getElementById('corridor-progress-bar');
   const frames = Array.from(document.querySelectorAll<HTMLButtonElement>('#corridor-stage [data-corridor-item]'));
   const allBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-corridor-item]'));
 
@@ -136,37 +153,74 @@ const items = vm.competitions
   const dNext = document.getElementById('corridor-next');
   const dClose = document.getElementById('corridor-close');
 
+  const spacing = 340;
+  const maxDepth = Math.max(1, (frames.length - 1) * spacing);
   let scrollDepth = 0;
   let activeIdx = 0;
   let isGrid = false;
 
   const layoutCorridor = () => {
     if (isGrid) return;
-    const spacing = 360;
+    const isNarrow = window.innerWidth < 760;
+    const xOffset = isNarrow ? 130 : 320;
+    let frontYear = frames[0]?.getAttribute('data-year') ?? '';
+    let bestZ = -Infinity;
+
     frames.forEach((f, idx) => {
       const z = -idx * spacing + scrollDepth;
       const side = f.classList.contains('is-left') ? -1 : 1;
-      const x = side * 260;
-      const rotY = side * -28;
-      const isVisible = z <= 220 && z >= -2200;
+      const x = side * xOffset;
+      const rotY = side * -24;
+      const isVisible = z <= 240 && z >= -2400;
       f.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${rotY}deg)`;
       f.style.opacity = isVisible ? '1' : '0';
       f.style.pointerEvents = isVisible ? 'auto' : 'none';
+      if (z <= 120 && z > bestZ) {
+        bestZ = z;
+        frontYear = f.getAttribute('data-year') ?? frontYear;
+      }
     });
+
+    if (yearSign && frontYear) yearSign.textContent = frontYear;
+    if (progressBar) {
+      progressBar.style.width = `${Math.max(4, Math.min(100, (scrollDepth / maxDepth) * 100)).toFixed(1)}%`;
+    }
   };
 
   layoutCorridor();
+  window.addEventListener('resize', layoutCorridor, { passive: true });
 
   viewport?.addEventListener(
     'wheel',
     (e) => {
       if (isGrid) return;
       e.preventDefault();
-      const maxDepth = Math.max(0, (frames.length - 1) * 360);
       scrollDepth = Math.max(0, Math.min(maxDepth, scrollDepth + e.deltaY * 1.1));
       layoutCorridor();
     },
     { passive: false }
+  );
+
+  // Touch swipe in corridor
+  let touchY = 0;
+  viewport?.addEventListener(
+    'touchstart',
+    (e) => {
+      touchY = e.touches[0]?.clientY ?? 0;
+    },
+    { passive: true }
+  );
+  viewport?.addEventListener(
+    'touchmove',
+    (e) => {
+      if (isGrid) return;
+      const curY = e.touches[0]?.clientY ?? touchY;
+      const dy = touchY - curY;
+      touchY = curY;
+      scrollDepth = Math.max(0, Math.min(maxDepth, scrollDepth + dy * 2.2));
+      layoutCorridor();
+    },
+    { passive: true }
   );
 
   modeBtn?.addEventListener('click', () => {
@@ -210,12 +264,11 @@ const items = vm.competitions
       return;
     }
     if (!isGrid) {
-      const maxDepth = Math.max(0, (frames.length - 1) * 360);
       if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
-        scrollDepth = Math.min(maxDepth, scrollDepth + 180);
+        scrollDepth = Math.min(maxDepth, scrollDepth + 200);
         layoutCorridor();
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
-        scrollDepth = Math.max(0, scrollDepth - 180);
+        scrollDepth = Math.max(0, scrollDepth - 200);
         layoutCorridor();
       }
     }

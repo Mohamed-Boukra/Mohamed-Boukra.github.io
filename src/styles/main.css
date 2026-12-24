@@ -1806,6 +1806,84 @@ dialog.cert-dialog::backdrop {
   }
 }
 
+.explore-full-main {
+  min-height: calc(100dvh - var(--header-h));
+  display: flex;
+  flex-direction: column;
+}
+
+.explore-topbar-overlay {
+  padding-top: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.corridor-full {
+  flex: 1;
+  min-height: 76vh;
+  height: auto;
+}
+
+.corridor-floor {
+  position: absolute;
+  inset: 42% -40% -20%;
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  transform: perspective(600px) rotateX(72deg);
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.corridor-year-sign {
+  position: absolute;
+  top: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  padding: 0.25rem 0.85rem;
+}
+
+.corridor-frame-lg {
+  width: 24rem;
+}
+
+.corridor-frame-lg img {
+  height: 15.5rem;
+}
+
+@media (max-width: 760px) {
+  .corridor-frame-lg {
+    width: 15rem;
+  }
+  .corridor-frame-lg img {
+    height: 10rem;
+  }
+}
+
+.corridor-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--border);
+  z-index: 5;
+}
+
+.corridor-progress-bar {
+  height: 100%;
+  width: 4%;
+  background: var(--primary);
+  transition: width 0.12s linear;
+}
+
 /* Scroll reveal helpers (progressive enhancement: visible without JS) */
 .js-ready [data-reveal] {
   opacity: 0;
