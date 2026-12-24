@@ -83,35 +83,35 @@ test.describe('Portfolio v3 E2E, Terminal, Explore, and Accessibility', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/en/');
     await page.waitForTimeout(900);
-    await page.screenshot({ path: path.join(outDir, 'v3-desktop-hero-light.png'), animations: 'disabled' });
+    await page.screenshot({ path: path.join(outDir, 'v4-desktop-hero-light.png'), animations: 'disabled' });
 
-    for (const sec of ['about', 'journey', 'competitions', 'projects', 'education', 'skills', 'beyond-work', 'contact']) {
+    for (const sec of ['about', 'journey', 'competitions', 'projects', 'education', 'skills', 'contact']) {
       await page.locator(`#${sec}`).scrollIntoViewIfNeeded();
       await page.waitForTimeout(350);
-      await page.screenshot({ path: path.join(outDir, `v3-desktop-${sec}.png`), animations: 'disabled' });
+      await page.screenshot({ path: path.join(outDir, `v4-desktop-${sec}.png`), animations: 'disabled' });
     }
 
     await page.click('#theme-toggle');
     await page.locator('#hero').scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(outDir, 'v3-desktop-hero-dark.png'), animations: 'disabled' });
+    await page.screenshot({ path: path.join(outDir, 'v4-desktop-hero-dark.png'), animations: 'disabled' });
     await page.click('#theme-toggle');
 
     for (const [name, route] of [
-      ['v3-explore-certs', '/en/explore/certificates/'],
-      ['v3-explore-skills', '/en/explore/skills/'],
+      ['v4-explore-certs', '/en/explore/certificates/'],
+      ['v4-explore-skills', '/en/explore/skills/'],
     ] as const) {
       await page.goto(route);
-      await page.waitForTimeout(450);
+      await page.waitForTimeout(550);
       await page.screenshot({ path: path.join(outDir, `${name}-light.png`), animations: 'disabled' });
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/en/');
     await page.waitForTimeout(700);
-    await page.screenshot({ path: path.join(outDir, 'v3-mobile-hero-light.png'), animations: 'disabled' });
+    await page.screenshot({ path: path.join(outDir, 'v4-mobile-hero-light.png'), animations: 'disabled' });
     await page.click('#theme-toggle');
     await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(outDir, 'v3-mobile-hero-dark.png'), animations: 'disabled' });
+    await page.screenshot({ path: path.join(outDir, 'v4-mobile-hero-dark.png'), animations: 'disabled' });
   });
 });

@@ -1773,6 +1773,11 @@ dialog.cert-dialog::backdrop {
   gap: 0.15rem;
 }
 
+.head-guide-menu[hidden],
+.head-guide-speech[hidden] {
+  display: none;
+}
+
 .head-guide-menu a,
 .head-guide-menu button {
   text-align: left;
@@ -1851,11 +1856,11 @@ dialog.cert-dialog::backdrop {
 }
 
 .corridor-frame-lg {
-  width: 24rem;
+  width: 22rem;
 }
 
 .corridor-frame-lg img {
-  height: 15.5rem;
+  height: 13.5rem;
 }
 
 @media (max-width: 760px) {
