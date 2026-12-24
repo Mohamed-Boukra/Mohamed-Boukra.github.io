@@ -31,6 +31,9 @@ const payload = JSON.stringify(vm.skillNodes);
         placeholder={ui.labels.skillsSearchPlaceholder}
         aria-label={ui.labels.skillsSearchPlaceholder}
       />
+      <button type="button" class="btn-secondary" id="universe-gravity" aria-pressed="false">
+        {lang === 'fr' ? 'Gravité : Off' : 'Gravity: Off'}
+      </button>
       <button type="button" class="btn-secondary" id="universe-reset">
         {lang === 'fr' ? 'Réinitialiser' : 'Reset view'}
       </button>
@@ -51,6 +54,16 @@ const payload = JSON.stringify(vm.skillNodes);
     <div class="universe-stage">
       <div class="universe-canvas-wrap" id="universe-canvas-wrap"></div>
       <div class="universe-labels" id="universe-labels" aria-hidden="true"></div>
+      <div class="universe-status" id="universe-status" role="status">
+        {lang === 'fr' ? 'Chargement du système solaire…' : 'Loading solar system…'}
+      </div>
+      <div class="universe-legend" id="universe-legend">
+        <span>{lang === 'fr' ? 'Orbite = 1re année' : 'Orbit = earliest year'}</span>
+        <span>·</span>
+        <span>{lang === 'fr' ? 'Taille = preuves' : 'Size = proofs'}</span>
+        <span>·</span>
+        <span>{lang === 'fr' ? 'Cliquer une planète pour explorer' : 'Click a planet to explore'}</span>
+      </div>
       <div class="universe-timebar">
         <button type="button" class="cert-btn" id="universe-play">Play</button>
         <input
