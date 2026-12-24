@@ -2898,7 +2898,101 @@ dialog.cert-dialog::backdrop {
   }
 }
 
-/* Skills on Main Page: Compact Clipped-Corner Chips */
+/* Typographic Skills Index (v8) */
+.skills-index-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  margin: 0 0 1.25rem;
+}
+
+.skills-legend-core {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.skills-index-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.skills-index-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
+  gap: 1.5rem 2.25rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--border);
+  align-items: baseline;
+}
+
+.skills-index-row:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.skills-index-group {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.skills-index-items {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.2vw, 1.7rem);
+  line-height: 1.55;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.65rem;
+}
+
+.skills-index-slash {
+  color: var(--border-strong);
+  font-weight: 400;
+  user-select: none;
+}
+
+.skill-index-item {
+  font-weight: 400;
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: opacity 0.2s ease, color 0.2s ease;
+  cursor: default;
+}
+
+.skill-index-item.is-core {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.skills-index-items:has(.skill-index-item:hover, .skill-index-item:focus-visible) .skill-index-item {
+  opacity: 0.35;
+}
+
+.skills-index-items .skill-index-item:hover,
+.skills-index-items .skill-index-item:focus-visible {
+  opacity: 1;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  outline: none;
+}
+
+@media (max-width: 768px) {
+  .skills-index-row {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+    padding-block: 1.15rem;
+  }
+  .skills-index-items {
+    font-size: 1.15rem;
+    gap: 0.2rem 0.5rem;
+  }
+}
 .skills-legend {
   display: flex;
   flex-wrap: wrap;

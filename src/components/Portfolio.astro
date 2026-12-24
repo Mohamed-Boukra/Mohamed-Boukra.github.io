@@ -444,47 +444,34 @@ const shellPayload = JSON.stringify({
   <!-- 7. SKILLS -->
   <section class="section" id="skills" data-bg-mode="network">
     <div class="container">
-      <div class="section-head section-head-split" data-reveal>
+      <div class="section-head" data-reveal>
         <h2>{ui.sections.skills}</h2>
-        <a
-          class="explore-card explore-skills-entrance"
-          href={`/${lang}/explore/skills/`}
-          data-explore-entrance
-        >
-          <svg class="mini-metro" viewBox="0 0 112 58" aria-hidden="true">
-            <path d="M12,44 L36,44 Q44,44 48,38 L58,24 Q62,18 70,18 L98,18" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" />
-            <path d="M16,18 L46,18 Q54,18 58,24 L68,38 Q72,44 80,44 L100,44" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" />
-            <path d="M58,24 L96,24" fill="none" stroke="#ff5a4e" stroke-width="2.5" stroke-dasharray="4 3" stroke-linecap="round" />
-            <circle cx="16" cy="18" r="3.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8" />
-            <circle cx="12" cy="44" r="3.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8" />
-            <circle cx="58" cy="24" r="6" class="is-spark" fill="var(--surface)" stroke="var(--primary)" stroke-width="2.4" />
-            <circle cx="58" cy="24" r="2.2" fill="var(--primary)" />
-            <circle cx="98" cy="18" r="3.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8" />
-            <circle cx="100" cy="44" r="3.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.8" />
-          </svg>
-          <span class="explore-card-label">{ui.labels.exploreSkills} →</span>
-        </a>
       </div>
 
-      <p class="skills-legend" data-reveal>
-        <span class="skill-chip is-filled">{lang === 'fr' ? 'Utilisée dans 2+ projets' : 'Used in 2+ projects'}</span>
-        <span class="skill-chip">{lang === 'fr' ? 'Autre compétence' : 'Other skill'}</span>
+      <p class="skills-index-legend" data-reveal>
+        <strong class="skills-legend-core">{lang === 'fr' ? 'Gras' : 'Bold'}</strong>
+        <span>= {lang === 'fr' ? '2+ projets' : 'used in 2+ projects'}</span>
+        <span aria-hidden="true">·</span>
+        <span class="skills-legend-muted">{lang === 'fr' ? 'Régulier = autre compétence' : 'Muted = single-project or foundation'}</span>
       </p>
 
-      <div class="skills-groups-wrap">
+      <div class="skills-index-table">
         {vm.skillGroups.map((group) => (
-          <div class="skill-group-block" data-reveal>
-            <h3 class="skill-group-title">{group.label}</h3>
-            <ul class="skill-chips-wrap">
+          <div class="skills-index-row" data-reveal>
+            <h3 class="skills-index-group">{group.label}</h3>
+            <p class="skills-index-items">
               {group.items.map((item, idx) => (
-                <li
-                  class={`skill-chip${item.projects.length >= 2 ? ' is-filled' : ''}`}
-                  style={`--chip-i:${idx}`}
-                >
-                  {item.name}
-                </li>
+                <>
+                  {idx > 0 && <span class="skills-index-slash" aria-hidden="true">/</span>}
+                  <span
+                    tabindex="0"
+                    class={`skill-index-item${item.projects.length >= 2 ? ' is-core' : ''}`}
+                  >
+                    {item.name}
+                  </span>
+                </>
               ))}
-            </ul>
+            </p>
           </div>
         ))}
       </div>
@@ -627,7 +614,6 @@ const shellPayload = JSON.stringify({
     <a href="#skills">{ui.sections.skills}</a>
     <a href="#contact">{ui.sections.contact}</a>
     <a href={`/${lang}/explore/certificates/`}>{ui.labels.exploreCertificates}</a>
-    <a href={`/${lang}/explore/skills/`}>{ui.labels.exploreSkills}</a>
     <a href={`/Mohamed_Boukra_CV_${lang}.pdf`} target="_blank" rel="noopener">{ui.header.cvLabel}</a>
     <button type="button" id="head-guide-terminal">{ui.header.terminalLabel}</button>
     <button type="button" id="head-guide-top">{lang === 'fr' ? 'Haut de page' : 'Back to top'}</button>
