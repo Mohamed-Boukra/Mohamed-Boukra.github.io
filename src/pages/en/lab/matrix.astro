@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Header from '../../../components/Header.astro';
+import { getViewModel } from '../../../lib/viewModel';
+
+const vm = getViewModel('en');
+const { ui } = vm;
+
+const projects = vm.projectsFeatured;
+const allSkills = vm.skillGroups.flatMap((g) => g.items);
+const matrixSkills = allSkills.filter((s) => s.projects.length > 0);
+const foundationSkills = allSkills.filter((s) => s.projects.length === 0);
+---
+
+<BaseLayout
+  lang="en"
+  title="Skills Matrix Lab — Mohamed Boukra"
+  description="Experimental skills-by-projects matrix view."
+  canonicalPath="/en/lab/matrix/"
+  noindex={true}
+>
+  <Header lang="en" ui={ui} />
+
+  <main class="container lab-main" id="main-content">
+    <div class="lab-head">
+      <div>
+        <span class="lab-kicker">Trial 1 · Unlisted Lab</span>
+        <h1>Skills × Projects Matrix</h1>
+        <p class="muted">Hover or focus any skill row or project column to highlight verified links from the data.</p>
+      </div>
+      <a class="btn-ghost" href="/en/#skills">← Back to portfolio</a>
+    </div>
+
+    <!-- Phone project selector (<= 768px) -->
+    <div class="lab-phone-picker">
+      <label for="matrix-phone-proj"><strong>Select project</strong></label>
+      <select id="matrix-phone-proj" class="metro-select">
+        {projects.map((p) => (
+          <option value={p.id}>{p.text.title}</option>
+        ))}
+      </select>
+      <ul id="matrix-phone-list" class="lab-phone-skills">
+        {matrixSkills.map((sk) => (
+          <li
+            data-mp-skill={sk.name}
+            data-mp-projects={sk.projects.map((p) => p.id).join(',')}
+          >
+            {sk.name}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Desktop/Tablet Sticky Matrix -->
+    <div class="matrix-scroll-wrap">
+      <table class="lab-matrix" id="lab-matrix">
+        <thead>
+          <tr>
+            <th scope="col" class="matrix-sticky-col">Skill</th>
+            {projects.map((proj) => (
+              <th scope="col" class="matrix-col-head" data-col-proj={proj.id}>
+                <button type="button" class="matrix-head-btn" data-matrix-proj={proj.id}>
+                  {proj.text.title.split('—')[0]?.trim()}
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {matrixSkills.map((sk) => {
+            const pIds = new Set(sk.projects.map((p) => p.id));
+            return (
+              <tr data-matrix-row={sk.name} data-row-projects={sk.projects.map((p) => p.id).join(',')}>
+                <th scope="row" class="matrix-sticky-col">
+                  <button type="button" class="matrix-row-btn" data-matrix-skill={sk.name}>
+                    {sk.name}
+                  </button>
+                </th>
+                {projects.map((proj) => {
+                  const hit = pIds.has(proj.id);
+                  return (
+                    <td
+                      class={`matrix-cell${hit ? ' is-hit' : ''}`}
+                      data-cell-proj={proj.id}
+                      aria-label={hit ? `${sk.name} used in ${proj.text.title}` : undefined}
+                    >
+                      {hit ? '●' : '·'}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <section class="lab-foundations">
+      <h2>Foundations</h2>
+      <p class="muted">Skills without a listed featured-project link in the current data:</p>
+      <p class="lab-foundations-line">
+        {foundationSkills.map((f, i) => (
+          <>
+            {i > 0 && ' · '}
+            <span>{f.name}</span>
+          </>
+        ))}
+      </p>
+    </section>
+  </main>
+
+  <script>
+    import { initApp } from '../../../scripts/app';
+    initApp('en');
+
+    const table = document.getElementById('lab-matrix');
+    if (table) {
+      const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>('[data-matrix-row]'));
+      const cols = Array.from(table.querySelectorAll<HTMLElement>('[data-col-proj]'));
+      const cells = Array.from(table.querySelectorAll<HTMLElement>('[data-cell-proj]'));
+
+      const clearLit = () => {
+        rows.forEach((r) => r.classList.remove('is-lit'));
+        cols.forEach((c) => c.classList.remove('is-lit'));
+        cells.forEach((c) => c.classList.remove('is-lit'));
+      };
+
+      const lightProject = (projId: string) => {
+        clearLit();
+        cols.forEach((c) => c.classList.toggle('is-lit', c.dataset.colProj === projId));
+        rows.forEach((r) => {
+          const list = (r.dataset.rowProjects ?? '').split(',');
+          if (list.includes(projId)) r.classList.add('is-lit');
+        });
+        cells.forEach((c) => {
+          if (c.dataset.cellProj === projId && c.classList.contains('is-hit')) c.classList.add('is-lit');
+        });
+      };
+
+      const lightSkill = (skillName: string) => {
+        clearLit();
+        const row = rows.find((r) => r.dataset.matrixRow === skillName);
+        if (!row) return;
+        row.classList.add('is-lit');
+        const projSet = new Set((row.dataset.rowProjects ?? '').split(',').filter(Boolean));
+        cols.forEach((c) => c.classList.toggle('is-lit', projSet.has(c.dataset.colProj ?? '')));
+        row.querySelectorAll<HTMLElement>('[data-cell-proj].is-hit').forEach((c) => c.classList.add('is-lit'));
+      };
+
+      table.querySelectorAll<HTMLButtonElement>('[data-matrix-proj]').forEach((b) => {
+        const id = b.dataset.matrixProj!;
+        b.addEventListener('mouseenter', () => lightProject(id));
+        b.addEventListener('focus', () => lightProject(id));
+      });
+      table.querySelectorAll<HTMLButtonElement>('[data-matrix-skill]').forEach((b) => {
+        const name = b.dataset.matrixSkill!;
+        b.addEventListener('mouseenter', () => lightSkill(name));
+        b.addEventListener('focus', () => lightSkill(name));
+      });
+      table.addEventListener('mouseleave', clearLit);
+    }
+
+    // Phone selector
+    const phoneSel = document.getElementById('matrix-phone-proj') as HTMLSelectElement | null;
+    const phoneItems = Array.from(document.querySelectorAll<HTMLElement>('[data-mp-skill]'));
+    const syncPhone = () => {
+      const pid = phoneSel?.value ?? '';
+      phoneItems.forEach((li) => {
+        const list = (li.dataset.mpProjects ?? '').split(',');
+        li.hidden = !list.includes(pid);
+      });
+    };
+    syncPhone();
+    phoneSel?.addEventListener('change', syncPhone);
+  </script>
+</BaseLayout>

@@ -13,9 +13,10 @@ interface Props {
   description: string;
   canonicalPath: string;
   jsonLd?: string;
+  noindex?: boolean;
 }
 
-const { lang, title, description, canonicalPath, jsonLd } = Astro.props;
+const { lang, title, description, canonicalPath, jsonLd, noindex = false } = Astro.props;
 const site = Astro.site?.toString().replace(/\/$/, '') ?? 'https://mohamedboukra.cv';
 const canonicalUrl = `${site}${canonicalPath}`;
 const enUrl = `${site}/en/`;
@@ -30,6 +31,7 @@ const ogImageUrl = `${site}/og-${lang}.png`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="fr" href={frUrl} />
