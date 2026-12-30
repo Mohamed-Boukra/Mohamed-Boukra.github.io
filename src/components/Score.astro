@@ -1,0 +1,111 @@
+---
+import type { UiStrings } from '../lib/data';
+import type { Score, ScoreItem } from '../lib/score';
+
+interface Props {
+  score: Score;
+  ui: UiStrings;
+}
+
+const { score, ui } = Astro.props;
+const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
+const items = score.lanes.flatMap((lane) => lane.items);
+const initial = items.find((i) => i.key === 'amo-coach') ?? items[0]!;
+const heading = (i: ScoreItem) => (i.phase ? `${i.entry.org}: ${i.phase}` : i.entry.text.title);
+const byYear = Array.from(
+  [...items]
+    .sort((a, b) => a.start - b.start)
+    .reduce((map, i) => {
+      const y = i.entry.phases?.find((p) => ui.journey.phases[p.key] === i.phase)?.start ?? i.entry.start ?? '';
+      const year = y.slice(0, 4);
+      return map.set(year, [...(map.get(year) ?? []), i]);
+    }, new Map<string, ScoreItem[]>())
+);
+---
+
+<ul class="score-legend">
+  {(['math', 'info', 'other'] as const).map((f) => (
+    <li><span class={`score-key is-${f}`} aria-hidden="true" />{ui.journey.fields[f]}</li>
+  ))}
+</ul>
+
+<div class="score" id="score" role="group" aria-label={ui.journey.chart}>
+  <div class="score-axis" aria-hidden="true">
+    {score.years.map((y) => <span style={`left:${pct(y.at)}`}>{y.label}</span>)}
+  </div>
+  <div class="score-lanes">
+    <div class="score-grid" aria-hidden="true">
+      {score.years.map((y) => <i style={`left:${pct(y.at)}`} />)}
+      <b style={`left:${pct(score.now)}`}><span>{ui.journey.now}</span></b>
+    </div>
+    {score.lanes.map((lane) => (
+      <div class="score-lane">
+        <h3 class="score-lane-name">{lane.label}</h3>
+        <div class="score-track" style={`--rows:${lane.rows}`}>
+          {lane.items.map((i) => {
+            // Marks near the right edge carry their label on the left so it never leaves the chart.
+            const flip = i.start > 0.86;
+            return (
+              <button
+                type="button"
+                class:list={['score-item', `is-${i.shape}`, `is-${i.field}`, { 'is-open': i.open, 'is-flipped': flip }]}
+                style={`--at:${pct(i.start)};--len:${pct(i.end - i.start)};--row:${i.row}`}
+                data-score={i.key}
+                aria-pressed={i === initial ? 'true' : 'false'}
+                aria-controls="score-detail"
+                title={i.dates}
+              >
+                <span class="score-mark" aria-hidden="true" />
+                <span class="score-label">{i.short}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="score-detail" id="score-detail" aria-live="polite">
+    {items.map((i) => (
+      <div data-score-panel={i.key} hidden={i !== initial}>
+        <p class="score-detail-date">{i.dates}{i.shape === 'year' ? ` · ${ui.journey.year}` : ''}</p>
+        <div>
+          <h4>{heading(i)}</h4>
+          <p>{i.entry.text.summary}</p>
+        </div>
+        {i.entry.resolvedEvidence.length > 0 && (
+          <a
+            class="cert-link"
+            href={i.entry.resolvedEvidence[0]}
+            target="_blank"
+            rel="noopener"
+            data-cert-src={i.entry.resolvedEvidence[0]}
+            data-cert-title={i.entry.text.title}
+          >
+            {ui.labels.viewCertificate}
+          </a>
+        )}
+      </div>
+    ))}
+  </div>
+</div>
+
+<details class="score-list" id="score-list">
+  <summary>{ui.journey.asList}</summary>
+  {byYear.map(([year, list]) => (
+    <section>
+      <h3>{year}</h3>
+      <ul>
+        {list.map((i) => (
+          <li>
+            <span class={`score-key is-${i.field}`} aria-hidden="true" />
+            <div>
+              <strong>{heading(i)}</strong>
+              <span class="muted">{i.dates}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</details>

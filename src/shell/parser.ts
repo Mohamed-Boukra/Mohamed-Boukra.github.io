@@ -40,39 +40,77 @@ export function tokenize(input: string): string[] {
   return tokens;
 }
 
+/** Options that take a value. Everything else is a switch, so `ls -l projects` keeps its argument. */
+const VALUE_OPTIONS: Record<string, readonly string[]> = {
+  head: ['n'],
+  tail: ['n'],
+  find: ['name'],
+  cv: ['lang'],
+};
+/** Commands whose single-dash options are whole words (`find -name x`). */
+const WORD_OPTIONS = new Set(['find']);
+
 export function parseCommand(input: string): ParsedCommand {
   const raw = input.trim();
   const tokens = tokenize(raw);
   const cmd = (tokens[0] ?? '').toLowerCase();
+  const takesValue = VALUE_OPTIONS[cmd] ?? [];
   const args: string[] = [];
   const flags: Record<string, string | boolean> = {};
 
   for (let i = 1; i < tokens.length; i++) {
     const tok = tokens[i]!;
-    if (tok.startsWith('--')) {
-      const eq = tok.indexOf('=');
-      if (eq !== -1) {
-        flags[tok.slice(2, eq)] = tok.slice(eq + 1);
-      } else {
-        const key = tok.slice(2);
-        const next = tokens[i + 1];
-        if (next && !next.startsWith('-')) {
-          flags[key] = next;
-          i++;
-        } else {
-          flags[key] = true;
-        }
-      }
-    } else if (tok.startsWith('-') && tok.length > 1) {
-      for (const ch of tok.slice(1)) {
-        flags[ch] = true;
-      }
-    } else {
+    if (!tok.startsWith('-') || tok === '-') {
       args.push(tok);
+      continue;
+    }
+    const isLong = tok.startsWith('--');
+    const body = tok.slice(isLong ? 2 : 1);
+    const eq = body.indexOf('=');
+    if (isLong && eq !== -1) {
+      flags[body.slice(0, eq)] = body.slice(eq + 1);
+    } else if (isLong || WORD_OPTIONS.has(cmd)) {
+      const hasValue = takesValue.includes(body) && tokens[i + 1] !== undefined;
+      flags[body] = hasValue ? tokens[++i]! : true;
+    } else if (takesValue.includes('n') && /^n?\d+$/.test(body)) {
+      flags['n'] = body.replace('n', ''); // -5 and -n5
+    } else {
+      for (const ch of body) {
+        const hasValue = takesValue.includes(ch) && body.endsWith(ch) && tokens[i + 1] !== undefined;
+        flags[ch] = hasValue ? tokens[++i]! : true;
+      }
     }
   }
 
   return { raw, cmd, args, flags };
+}
+
+/** Splits on an operator (`|`, `&&`, `;`) but never inside quotes. */
+export function splitOutsideQuotes(input: string, operators: readonly string[]): Array<{ text: string; op: string }> {
+  const out: Array<{ text: string; op: string }> = [];
+  let quote = '';
+  let text = '';
+  let op = '';
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charAt(i);
+    if (quote) {
+      if (ch === quote) quote = '';
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else {
+      const found = operators.find((o) => input.startsWith(o, i));
+      if (found) {
+        out.push({ text: text.trim(), op });
+        op = found;
+        text = '';
+        i += found.length - 1;
+        continue;
+      }
+    }
+    text += ch;
+  }
+  out.push({ text: text.trim(), op });
+  return out;
 }
 
 export function levenshtein(a: string, b: string): number {
@@ -106,5 +144,5 @@ export function findNearestCommand(input: string, candidates: string[]): string 
       best = c;
     }
   }
-  return bestDist <= 3 ? best : null;
+  return bestDist <= Math.max(1, Math.floor(input.length / 2.5)) ? best : null;
 }

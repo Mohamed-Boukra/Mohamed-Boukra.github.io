@@ -1,20 +1,5 @@
-import type { Locale, ResolvedEntry, UiStrings } from './data';
+import type { Locale, ResolvedEntry } from './data';
 import { shortHash } from './format';
-
-export interface SectionMeta {
-  id: string;
-  key: keyof UiStrings['sections'];
-}
-
-export const SECTIONS: SectionMeta[] = [
-  { id: 'about', key: 'about' },
-  { id: 'journey', key: 'journey' },
-  { id: 'competitions', key: 'competitions' },
-  { id: 'projects', key: 'projects' },
-  { id: 'education', key: 'education' },
-  { id: 'skills', key: 'skills' },
-  { id: 'contact', key: 'contact' },
-];
 
 export function sortReverseChrono(a: ResolvedEntry, b: ResolvedEntry): number {
   const endA = a.end === 'present' ? '9999-99' : (a.end ?? a.start ?? '0000');
@@ -25,32 +10,30 @@ export function sortReverseChrono(a: ResolvedEntry, b: ResolvedEntry): number {
   return startB.localeCompare(startA);
 }
 
+/** Entries sharing an `event` slug become one group (same event, several certified roles). */
+export function groupByEvent(entries: ResolvedEntry[]): ResolvedEntry[][] {
+  const groups = new Map<string, ResolvedEntry[]>();
+  for (const e of entries) {
+    const key = e.event ?? e.id;
+    groups.set(key, [...(groups.get(key) ?? []), e]);
+  }
+  return Array.from(groups.values());
+}
+
+/** True when the summary only repeats the organisation name. */
+export function repeatsOrg(e: ResolvedEntry): boolean {
+  return e.text.summary.replace(/\.$/, '').trim() === e.org.trim();
+}
+
+/** `git log --graph` view of the career: main is study, the side branch is the olympiad work. */
 export function buildCareerGitLog(entries: ResolvedEntry[], lang: Locale): string[] {
   const career = entries
-    .filter((e) => e.kind === 'education' || e.kind === 'experience' || e.kind === 'competition')
-    .sort(sortReverseChrono);
-
-  const lines: string[] = [];
-  for (const e of career) {
-    const hash = shortHash(e.id);
-    const date = e.start ?? '----';
-    let graph: string;
-    let branch: string;
-    if (e.kind === 'education') {
-      graph = '*   ';
-      branch = '(main) ';
-    } else if (e.kind === 'competition') {
-      graph = '| * ';
-      branch = '(olympiad) ';
-    } else if (e.roles && e.roles.length > 1) {
-      graph = '|\\| ';
-      branch = '(coaching, olympiad) ';
-    } else {
-      graph = '| * ';
-      branch = '(coaching) ';
-    }
-    const statusTag = e.status === 'self-reported' ? ` [${lang === 'fr' ? 'déclaré' : 'self-reported'}]` : '';
-    lines.push(`${graph}${hash} ${date.padEnd(7)} ${branch}${e.text.title}${statusTag}`);
-  }
-  return lines;
+    .filter((e) => (e.kind === 'education' || e.kind === 'experience' || e.kind === 'competition') && e.start)
+    .sort((a, b) => b.start!.localeCompare(a.start!));
+  const branch = lang === 'fr' ? '(olympiades) ' : '(olympiad) ';
+  return groupByEvent(career).map((parts) => {
+    const e = parts[0]!;
+    const isMain = e.kind === 'education' || e.role === 'participant';
+    return `${isMain ? '*   ' : '| * '}${shortHash(e.id)} ${e.start!.padEnd(7)} ${isMain ? '(main) ' : branch}${e.text.title}`;
+  });
 }

@@ -1,7 +1,6 @@
 ---
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/instrument-sans';
-import '@fontsource-variable/jetbrains-mono';
 import '../styles/tokens.css';
 import '../styles/main.css';
 import '../styles/print.css';
@@ -14,13 +13,15 @@ interface Props {
   canonicalPath: string;
   jsonLd?: string;
   noindex?: boolean;
+  /** Path of the same page in each language, without the language prefix. */
+  altPath?: string;
 }
 
-const { lang, title, description, canonicalPath, jsonLd, noindex = false } = Astro.props;
+const { lang, title, description, canonicalPath, jsonLd, noindex = false, altPath = '/' } = Astro.props;
 const site = Astro.site?.toString().replace(/\/$/, '') ?? 'https://mohamedboukra.cv';
 const canonicalUrl = `${site}${canonicalPath}`;
-const enUrl = `${site}/en/`;
-const frUrl = `${site}/fr/`;
+const enUrl = `${site}/en${altPath}`;
+const frUrl = `${site}/fr${altPath}`;
 const ogImageUrl = `${site}/og-${lang}.png`;
 ---
 
@@ -29,6 +30,7 @@ const ogImageUrl = `${site}/og-${lang}.png`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}

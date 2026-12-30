@@ -15,7 +15,13 @@
     "langLabel": "Passer le site en français",
     "cvLabel": "Download CV",
     "menuOpen": "Open menu",
-    "menuClose": "Close menu"
+    "menuClose": "Close menu",
+    "guide": "Navigation guide",
+    "backToTop": "Back to top",
+    "cv": "CV",
+    "cvChoose": "Choose a CV version",
+    "cvDownload": "Download the CV in English or French",
+    "sound": "Interface sounds"
   },
   "sections": {
     "about": "About",
@@ -31,6 +37,7 @@
     "journey": "Journey",
     "competitions": "Competitions",
     "projects": "Projects",
+    "skills": "Skills",
     "contact": "Contact"
   },
   "hero": {
@@ -42,73 +49,73 @@
     "introInfo": "informatics",
     "introAfter": ".",
     "ctaWork": "See my work",
-    "ctaCv": "Download CV",
     "portraitAlt": "Portrait of Mohamed Boukra"
   },
   "about": {
     "paragraphs": [
-      "I am a third-year artificial intelligence engineering student at ENSIA in Algiers. My foundation comes from competition mathematics—inequalities, number theory, combinatorics, and Euclidean geometry.",
-      "Since 2023 I have grown inside Algeria's olympiad ecosystem, moving from national team contestant in mathematics and informatics to trainer, problem-selection committee member, coach, and Head of External Relations at the Algerian Mathematical Olympiad.",
-      "In software, I build between the math and the machines: constraint and evolutionary solvers, biometric KYC pipelines, and mobile tools."
+      "Competition mathematics taught me to look for structure. I now study artificial intelligence engineering at ENSIA in Algiers, where I am in my third year.",
+      "Since 2023 I have grown inside Algeria's olympiad community: first on the mathematics and informatics teams, then as trainer, problem-selection committee member and coach, and now as Head of External Relations at the Algerian Mathematical Olympiad.",
+      "In software I build between the math and the machines: constraint and evolutionary solvers, a biometric identity pipeline, and mobile apps."
     ],
     "stats": {
       "certs": "verified certificates",
-      "roles": "olympiad roles",
+      "roles": "distinct olympiad roles",
       "years": "years in olympiads",
-      "editions": "editions served"
+      "editions": "olympiad editions served beyond competing"
     },
     "languagesLabel": "Spoken languages"
   },
   "journey": {
-    "lead": "From solving contest problems to training teams and shaping national olympiads across mathematics and informatics.",
-    "branches": {
-      "math": "Mathematics",
-      "informatics": "Informatics"
+    "lead": "Four years on one scale. Watch the work move from competing to coaching, and from solving problems to building systems.",
+    "lanes": {
+      "compete": "Compete",
+      "coach": "Coach & organise",
+      "study": "Study",
+      "build": "Build"
     },
-    "stages": [
-      {
-        "id": "contestant",
-        "title": "Contestant",
-        "period": "2023 – 2024",
-        "summary": "Competed internationally in mathematics and informatics—10th IGO, 12th EMC, 5th OFM, and BMO—while joining the national training teams."
-      },
-      {
-        "id": "trainer-organizer",
-        "title": "Trainer & Organiser",
-        "period": "2025",
-        "summary": "Served on problem-selection committees, invigilated, corrected, and organised national and continental editions (NAOI 2025, ALMO 2025, AOA Rising Stars)."
-      },
-      {
-        "id": "coach",
-        "title": "Coach",
-        "period": "2024 – present",
-        "summary": "Mentored over 150 high school students across the Algerian Mathematical Olympiad and the Algerian Olympiad in Informatics, alongside A2SV engineering training."
-      },
-      {
-        "id": "external-relations",
-        "title": "Head of External Relations",
-        "period": "Sept 2026 – present",
-        "summary": "Leading external relations for the Algerian Mathematical Olympiad, connecting international delegations, partners, and national initiatives."
-      }
-    ],
-    "eventsLabel": "Related milestones & certificates"
+    "fields": {
+      "math": "Mathematics",
+      "info": "Informatics",
+      "other": "Other"
+    },
+    "now": "Today",
+    "chart": "Timeline of roles and events from 2023 to today",
+    "hint": "Select any bar or mark for its details.",
+    "year": "Exact month not recorded",
+    "phases": {
+      "team": "Team member",
+      "coach": "Coach"
+    },
+    "short": {
+      "amo-team": "AMO team",
+      "aoi-team": "AOI team",
+      "amo-coach": "AMO coach",
+      "aoi-coach": "AOI coach",
+      "igo-2023": "IGO",
+      "emc-2023": "EMC",
+      "ofm-2024": "OFM",
+      "bmo-2024": "BMO 2024",
+      "aoa-trainer": "AOA trainer",
+      "naoi-2025": "NAOI",
+      "almo-2025": "ALMO 2025",
+      "ofm-2026-observer": "OFM observer",
+      "amo-external-relations": "External relations",
+      "bac": "Baccalaureate",
+      "ensia": "ENSIA, AI engineering",
+      "a2sv": "A2SV trainee",
+      "exam-scheduler": "Exam Scheduler",
+      "bea-kyc": "BEA KYC"
+    },
+    "asList": "Read the timeline as a list"
   },
   "labels": {
-    "selfReported": "self-reported",
     "certificate": "Certificate",
-    "certificates": "Certificates",
     "viewCertificate": "View certificate",
-    "present": "present",
     "allRoles": "All",
     "filterByRole": "Filter by role",
-    "featuredProjects": "Selected Work",
     "communityProjects": "Community",
-    "alsoOnGithub": "Other Repositories",
     "teamOf": "Team of",
     "solo": "Solo",
-    "myRole": "My contribution",
-    "stack": "Stack",
-    "copyEmail": "Copy email",
     "copied": "Copied",
     "showPhone": "Reveal phone",
     "phoneLabel": "Phone",
@@ -122,17 +129,20 @@
       "mobileAndWeb": "Mobile & Web",
       "tools": "Engineering & Tooling"
     },
-    "provenIn": "Used in",
-    "exploreCertificates": "Walk through the gallery",
-    "exploreSkills": "Enter my skill universe",
     "backToPortfolio": "Back to portfolio",
     "corridorGrid": "Grid view",
     "corridorWalk": "Corridor view",
-    "skillsSearchPlaceholder": "Search skills (e.g. teaching, mobile, C++)...",
-    "skillsSelectPrompt": "Select a skill node to see the projects and events that prove it.",
-    "readMore": "Read more",
-    "readLess": "Show less",
-    "nowPrefix": "Now:"
+    "nowPrefix": "Now:",
+    "exploreCertificates": "Open the gallery",
+    "events": {
+      "almo-2025": "21 June – 8 July 2025 · four certified roles",
+      "naoi-2025": "19 April 2025 · two certified roles"
+    },
+    "undated": "National olympiad",
+    "skillsLegend": "Bold: used in two or more featured projects",
+    "bacAverage": "Baccalaureate average",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off"
   },
   "roles": {
     "contestant": "Contestant",
@@ -149,48 +159,71 @@
     "contributor": "Contributor"
   },
   "contact": {
-    "headline": "Let's build or collaborate.",
-    "subline": "Open to AI engineering internships, research collaborations, and olympiad initiatives.",
+    "headline": "Let's work on something hard.",
+    "subline": "Open to AI engineering internships, research collaborations and olympiad projects.",
     "github": "GitHub",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "copy": "Copy address",
+    "write": "Write to me",
+    "revealPhone": "Reveal phone number",
+    "timezone": "Algeria (UTC+1)"
   },
   "terminal": {
     "title": "mohamed — terminal",
-    "welcome": "Interactive terminal. Type 'help' or pick a command below. Press Esc or ~ to close.",
-    "prompt": "guest@mohamed:~$",
-    "inputLabel": "Terminal command input",
-    "unknownCommand": "Unknown command: '{cmd}'. Did you mean '{suggestion}'? Type 'help' for a list.",
-    "unknownNoSuggestion": "Unknown command: '{cmd}'. Type 'help' for available commands.",
-    "missingArg": "Missing argument. Try: {usage}",
-    "notFound": "{path}: No such file or directory",
-    "isDirectory": "{path}: Is a directory",
-    "notDirectory": "{path}: Not a directory",
-    "themeChanged": "Theme switched to '{theme}'.",
-    "themeList": "Available themes: light, dark. Current: {current}.",
-    "langSwitching": "Switching language to {lang}...",
-    "downloadingCv": "Opening {lang} CV PDF...",
-    "helpHeader": "Available commands:",
-    "helpCommands": {
-      "help": "Show available commands",
-      "about": "Show profile summary",
-      "ls": "List directory contents",
-      "cd": "Change current directory",
-      "cat": "Print file contents",
-      "projects": "List featured projects (--tech <name>)",
-      "competitions": "List competitions (--role <role>, --year <yyyy>)",
-      "skills": "List skills by group",
-      "contact": "Show contact details (--copy)",
-      "cv": "Open CV PDF (--lang en|fr)",
-      "theme": "Switch theme (light | dark)",
-      "lang": "Switch language (en | fr)",
-      "clear": "Clear terminal output",
-      "exit": "Close terminal"
-    }
+    "close": "Close",
+    "keys": "Terminal keys"
   },
   "rootRedirect": {
-    "title": "Mohamed Boukra — Portfolio",
+    "title": "Mohamed Boukra",
     "choosing": "Choosing language...",
     "enLink": "English (/en/)",
     "frLink": "Français (/fr/)"
+  },
+  "cv": {
+    "experience": "Experience",
+    "languages": "Languages",
+    "mobileAndBackend": "Mobile & Backend",
+    "tools": "Tools",
+    "systems": "Systems",
+    "familiar": "Familiar with"
+  },
+  "notFound": {
+    "text": "This route does not exist. The head is looking around for it too.",
+    "back": "Back to the portfolio"
+  },
+  "projects": {
+    "details": "Technical details",
+    "pipelineCaption": "Seven checks, in order. The first failure stops the run.",
+    "pipeline": [
+      "Single-use challenge",
+      "Quality gate",
+      "Active liveness",
+      "Screen-flash reflection",
+      "Passive anti-spoofing",
+      "Same-session consistency",
+      "1:1 match, 1:N duplicates"
+    ],
+    "figures": [
+      {
+        "value": "780",
+        "label": "students in the dataset"
+      },
+      {
+        "value": "29 + 26",
+        "label": "exams across two semesters"
+      },
+      {
+        "value": "4",
+        "label": "solvers compared"
+      },
+      {
+        "value": "0",
+        "label": "hard-constraint violations"
+      }
+    ]
+  },
+  "gallery": {
+    "prev": "Previous certificate",
+    "next": "Next certificate"
   }
 }

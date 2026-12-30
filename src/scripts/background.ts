@@ -125,26 +125,18 @@ export function initBackgroundCanvas(): void {
     mouseY = -9999;
   });
 
-  // Track section in view
+  // The section across the middle of the viewport sets the mode
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-bg-mode]'));
-  if ('IntersectionObserver' in window && sections.length > 0) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        let best: IntersectionObserverEntry | null = null;
-        for (const entry of entries) {
-          if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
-            best = entry;
-          }
-        }
-        if (best) {
-          const next = best.target.getAttribute('data-bg-mode') as BgMode | null;
-          if (next) mode = next;
-        }
-      },
-      { threshold: [0.2, 0.45, 0.7] }
-    );
-    sections.forEach((s) => io.observe(s));
-  }
+  const updateMode = () => {
+    const mid = window.innerHeight / 2;
+    const active = sections.find((s) => {
+      const r = s.getBoundingClientRect();
+      return r.top <= mid && r.bottom > mid;
+    });
+    mode = (active?.dataset.bgMode as BgMode | undefined) ?? mode;
+  };
+  updateMode();
+  window.addEventListener('scroll', updateMode, { passive: true });
 
   const getTarget = (p: Particle, idx: number): { tx: number; ty: number; blue?: boolean } | null => {
     const emptyX = width < 900 ? width * 0.5 : width * 0.72;
@@ -192,27 +184,38 @@ export function initBackgroundCanvas(): void {
     return null;
   };
 
-  // Track text block bounding boxes so background curves fade to near zero behind text
-  let textBoxes: Array<{ left: number; top: number; right: number; bottom: number }> = [];
-  const updateTextBoxes = () => {
-    const els = document.querySelectorAll<HTMLElement>(
-      '.hero-copy, .section-head, .about .col-7, .journey-stages, .comp-list, .project-row-head, .project-row-body, .edu-list, .skills-grid, .contact-grid'
-    );
-    textBoxes = Array.from(els).map((el) => {
-      const r = el.getBoundingClientRect();
-      return { left: r.left - 12, top: r.top - 10, right: r.right + 12, bottom: r.bottom + 10 };
-    });
+  // Boxes of everything readable, in page coordinates, so dots never sit behind text.
+  // Measured only when the layout changes; scrolling just shifts them.
+  interface Box {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+  }
+  let pageBoxes: Box[] = [];
+  let boxes: Box[] = [];
+  const filterBoxes = () => {
+    const y = window.scrollY;
+    boxes = pageBoxes
+      .filter((b) => b.bottom > y && b.top < y + height)
+      .map((b) => ({ left: b.left, right: b.right, top: b.top - y, bottom: b.bottom - y }));
   };
-  updateTextBoxes();
-  window.addEventListener('scroll', updateTextBoxes, { passive: true });
-  window.addEventListener('resize', updateTextBoxes, { passive: true });
+  const measureBoxes = () => {
+    const y = window.scrollY;
+    pageBoxes = Array.from(
+      document.querySelectorAll<HTMLElement>('main :is(h1, h2, h3, h4, p, li, dt, dd, button, summary, a, .score)')
+    )
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0)
+      .map((r) => ({ left: r.left - 14, right: r.right + 14, top: r.top + y - 8, bottom: r.bottom + y + 8 }));
+    filterBoxes();
+  };
+  measureBoxes();
+  if ('ResizeObserver' in window) new ResizeObserver(measureBoxes).observe(document.body);
+  window.addEventListener('scroll', filterBoxes, { passive: true });
 
-  const isBehindText = (x: number, y: number): boolean => {
-    for (const b of textBoxes) {
-      if (x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) return true;
-    }
-    return false;
-  };
+  const isBehindText = (x: number, y: number): boolean =>
+    boxes.some((b) => x >= b.left && x <= b.right && y >= b.top && y <= b.bottom);
 
   const drawFrame = (animate: boolean) => {
     ctx.clearRect(0, 0, width, height);
@@ -268,9 +271,10 @@ export function initBackgroundCanvas(): void {
       // Fade particles to near zero behind text blocks
       const behindText = isBehindText(p.x, p.y);
       const baseAlpha = mode === 'logo' ? 0.11 : p.accent ? 0.36 : 0.24;
-      ctx.globalAlpha = behindText ? 0.03 : baseAlpha;
+      if (behindText) continue;
+      ctx.globalAlpha = baseAlpha;
       ctx.fillStyle = isBlueLogo || p.accent ? colorPrimary : colorMuted;
-      if (!behindText && p.accent && mode === 'path' && i % 14 === 0) {
+      if (p.accent && mode === 'path' && i % 14 === 0) {
         ctx.fillStyle = colorSpark;
         ctx.globalAlpha = 0.45;
       }

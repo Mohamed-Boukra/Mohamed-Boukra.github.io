@@ -27,7 +27,7 @@ export function initScrollMotion(): void {
       tl.fromTo(
         heroLines,
         { y: 18, clipPath: 'inset(0 0 100% 0)' },
-        { y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.5, stagger: 0.08 },
+        { y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.5, stagger: 0.08, clearProps: 'clipPath,transform' },
         0.05
       );
     }
@@ -42,7 +42,7 @@ export function initScrollMotion(): void {
     }
   }
 
-  // Section & item reveals that replay gracefully when scrolling back up
+  // Reveal once: content never disappears again after it has been read
   const reveals = document.querySelectorAll<HTMLElement>('[data-reveal]');
   reveals.forEach((el) => {
     gsap.fromTo(
@@ -56,55 +56,25 @@ export function initScrollMotion(): void {
         scrollTrigger: {
           trigger: el,
           start: 'top 88%',
-          end: 'bottom 12%',
-          toggleActions: 'play reverse play reverse',
+          once: true,
         },
       }
     );
   });
 
-  // Journey path draws with scroll position
-  const journeySection = document.getElementById('journey');
-  const mainPath = document.getElementById('journey-path-main') as SVGPathElement | null;
-  const branchPath = document.getElementById('journey-path-branch') as SVGPathElement | null;
-
-  if (journeySection && mainPath && branchPath) {
-    const setupPath = (path: SVGPathElement) => {
-      const len = path.getTotalLength();
-      path.style.strokeDasharray = `${len}`;
-      path.style.strokeDashoffset = `${len}`;
-      return len;
-    };
-    setupPath(mainPath);
-    setupPath(branchPath);
-
-    gsap.to([mainPath, branchPath], {
-      strokeDashoffset: 0,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: journeySection,
-        start: 'top 70%',
-        end: 'bottom 65%',
-        scrub: 0.4,
-      },
+  // The timeline draws itself from left to right, once
+  const score = document.getElementById('score');
+  if (score) {
+    const marks = Array.from(score.querySelectorAll<HTMLElement>('.score-item .score-mark')).sort(
+      (a, b) => parseFloat(a.parentElement!.style.getPropertyValue('--at')) - parseFloat(b.parentElement!.style.getPropertyValue('--at'))
+    );
+    gsap.from(marks, {
+      scaleX: 0,
+      duration: 0.6,
+      ease: 'power2.out',
+      stagger: 0.03,
+      clearProps: 'transform',
+      scrollTrigger: { trigger: score, start: 'top 75%', once: true },
     });
   }
-
-  // Subtle parallax on featured project headers
-  document.querySelectorAll<HTMLElement>('.project-row-head').forEach((head) => {
-    gsap.fromTo(
-      head,
-      { y: 12 },
-      {
-        y: -12,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: head,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: true,
-        },
-      }
-    );
-  });
 }

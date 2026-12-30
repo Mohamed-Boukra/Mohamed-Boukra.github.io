@@ -1,32 +1,18 @@
 ---
-import { getViewModel } from '../lib/viewModel';
-import type { Locale } from '../lib/data';
+import { getGalleryItems } from '../lib/viewModel';
+import { getUi, type Locale } from '../lib/data';
 
 interface Props {
   lang: Locale;
 }
 
 const { lang } = Astro.props;
-const vm = getViewModel(lang);
-const { ui } = vm;
-
-const toWebpPath = (ev: string) =>
-  ev.replace(/^\/certs\//, '/certs-webp/').replace(/\.(pdf|png|jpe?g)$/i, '.webp');
-
-const items = vm.competitions
-  .filter((c) => c.resolvedEvidence.length > 0)
-  .map((c) => ({
-    id: c.id,
-    title: c.text.title,
-    org: c.org,
-    year: String(c.editionYear ?? c.start?.slice(0, 4) ?? ''),
-    role: c.role ? ui.roles[c.role] : '',
-    webp: toWebpPath(c.resolvedEvidence[0]!),
-    rawUrl: c.resolvedEvidence[0]!,
-  }));
+const ui = getUi(lang);
+const items = getGalleryItems(lang);
 ---
 
 <main class="explore-full-main corridor-immersive-main tunnel-immersive-only" id="main-content">
+  <h1 class="visually-hidden">{ui.sections.competitions}</h1>
   <!-- Floating round Back & Grid buttons (no app bar) -->
   <a
     class="tunnel-float-btn tunnel-float-back"
@@ -70,7 +56,7 @@ const items = vm.competitions
     </svg>
 
     <div class="tunnel-center-group">
-      <div class="tunnel-bg-year" id="corridor-year-sign" aria-live="polite">
+      <div class="tunnel-bg-year" id="corridor-year-sign" aria-hidden="true">
         {items[0]?.year ?? '2026'}
       </div>
 
@@ -100,8 +86,8 @@ const items = vm.competitions
     </div>
 
     <div class="tunnel-bottom-strip">
-      <button type="button" class="tunnel-strip-arrow" id="corridor-step-prev" aria-label={lang === 'fr' ? 'Certificat précédent' : 'Previous certificate'}>←</button>
-      <div class="tunnel-thumbs" id="tunnel-thumbs" aria-label="Thumbnails">
+      <button type="button" class="tunnel-strip-arrow" id="corridor-step-prev" aria-label={ui.gallery.prev}>←</button>
+      <div class="tunnel-thumbs" id="tunnel-thumbs" role="group" aria-label={ui.labels.exploreCertificates}>
         {items.map((item, idx) => (
           <button
             type="button"
@@ -113,7 +99,7 @@ const items = vm.competitions
           </button>
         ))}
       </div>
-      <button type="button" class="tunnel-strip-arrow" id="corridor-step-next" aria-label={lang === 'fr' ? 'Certificat suivant' : 'Next certificate'}>→</button>
+      <button type="button" class="tunnel-strip-arrow" id="corridor-step-next" aria-label={ui.gallery.next}>→</button>
     </div>
   </section>
 
@@ -143,11 +129,11 @@ const items = vm.competitions
   <div class="cert-dialog-head">
     <div>
       <strong id="corridor-dialog-title"></strong>
-      <div class="muted" id="corridor-dialog-meta" style="font-size:0.875rem"></div>
+      <div class="muted" id="corridor-dialog-meta"></div>
     </div>
-    <div style="display:flex;gap:0.5rem;align-items:center;">
-      <button type="button" class="cert-btn" id="corridor-prev" aria-label="Previous">←</button>
-      <button type="button" class="cert-btn" id="corridor-next" aria-label="Next">→</button>
+    <div class="cert-dialog-actions">
+      <button type="button" class="cert-btn" id="corridor-prev" aria-label={ui.gallery.prev}>←</button>
+      <button type="button" class="cert-btn" id="corridor-next" aria-label={ui.gallery.next}>→</button>
       <a class="cert-btn" id="corridor-open-raw" href="#" target="_blank" rel="noopener">
         {ui.labels.openNewTab}
       </a>
@@ -155,7 +141,7 @@ const items = vm.competitions
     </div>
   </div>
   <div class="cert-dialog-body">
-    <img class="cert-dialog-media" id="corridor-dialog-img" src="" alt="" />
+    <img class="cert-dialog-media" id="corridor-dialog-img" alt="" />
   </div>
 </dialog>
 
@@ -208,11 +194,13 @@ const items = vm.competitions
     const vh = window.innerHeight;
     const minDim = Math.min(vw, vh);
     const isPhone = vw <= 768;
-    const firstSideOffset = isPhone ? vw * 0.62 : Math.max(130, Math.min(390, vw * 0.27));
+    const firstSideOffset = isPhone ? vw * 0.62 : Math.max(180, Math.min(620, vw * 0.36));
     const stepOffset = isPhone ? vw * 0.22 : Math.max(55, minDim * 0.14);
 
     frames.forEach((f, idx) => {
-      const delta = idx - activeIdx;
+      // Shortest way round the ring, so both sides are always filled
+      const n = frames.length;
+      const delta = ((idx - activeIdx + n + Math.floor(n / 2)) % n) - Math.floor(n / 2);
       const absD = Math.abs(delta);
       const isCenter = delta === 0;
       const dir = delta < 0 ? -1 : 1;
@@ -227,6 +215,7 @@ const items = vm.competitions
       f.style.opacity = visible ? String(isCenter ? 1 : Math.max(0.32, 0.82 - (absD - 1) * 0.18)) : '0';
       f.style.pointerEvents = visible ? 'auto' : 'none';
       f.style.zIndex = String(20 - absD);
+      f.tabIndex = visible ? 0 : -1;
     });
 
     const cur = frames[activeIdx];
@@ -251,7 +240,7 @@ const items = vm.competitions
 
   const stepTunnel = (dir: number) => {
     if (!frames.length) return;
-    activeIdx = Math.max(0, Math.min(frames.length - 1, activeIdx + dir));
+    activeIdx = (activeIdx + dir + frames.length) % frames.length;
     layoutTunnel();
   };
 
@@ -347,8 +336,8 @@ const items = vm.competitions
       return;
     }
     if (!isGrid) {
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') stepTunnel(1);
-      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') stepTunnel(-1);
+      if (e.key === 'ArrowRight') stepTunnel(1);
+      else if (e.key === 'ArrowLeft') stepTunnel(-1);
     }
   });
 </script>

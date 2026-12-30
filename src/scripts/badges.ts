@@ -53,7 +53,7 @@ export function initBadges(lang: Locale): void {
         try {
           await navigator.clipboard.writeText(email);
           if (feedback) {
-            feedback.textContent = lang === 'fr' ? 'Copié !' : 'Copied!';
+            feedback.textContent = lang === 'fr' ? 'Copié' : 'Copied';
           }
         } catch {
           // ignore clipboard denial

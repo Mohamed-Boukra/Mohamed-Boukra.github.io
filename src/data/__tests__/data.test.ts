@@ -6,6 +6,7 @@ import {
   computeHeroStats,
   fileExistsInPublic,
 } from '../../lib/data';
+import { FORBIDDEN_TERMS, PLAIN_PHONE } from '../schema';
 
 describe('Portfolio data integrity & EN/FR parity', () => {
   it('passes all schema, parity, evidence, and forbidden-term checks', () => {
@@ -21,10 +22,10 @@ describe('Portfolio data integrity & EN/FR parity', () => {
     expect(publicEn.length).toBe(publicFr.length);
   });
 
-  it('excludes GCPC and plain-text phone numbers everywhere', () => {
+  it('excludes forbidden terms and plain-text phone numbers', () => {
     const all = JSON.stringify(getEntries()).toLowerCase();
-    expect(all).not.toContain('gcpc');
-    expect(all).not.toContain('0557502647');
+    for (const term of FORBIDDEN_TERMS) expect(all).not.toContain(term);
+    expect(all).not.toMatch(PLAIN_PHONE);
     expect(fileExistsInPublic('certs/Boukra Mohamed.png')).toBe(false);
   });
 

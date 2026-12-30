@@ -16,9 +16,9 @@ const ui = getUi('en');
     <meta http-equiv="refresh" content="0;url=/en/" />
     <style>
       body {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        background: #F4F2EC;
-        color: #16181C;
+        font-family: system-ui, sans-serif;
+        background: #EEF1F7;
+        color: #141833;
         display: grid;
         place-items: center;
         min-height: 100dvh;
@@ -26,12 +26,12 @@ const ui = getUi('en');
         padding: 24px;
       }
       @media (prefers-color-scheme: dark) {
-        body { background: #0B1018; color: #E7EAF0; }
-        a { color: #F2B33D; }
+        body { background: #0E1030; color: #ECEEFF; }
+        a { color: #9A94FF; }
       }
       main { text-align: center; }
       nav { display: flex; gap: 16px; justify-content: center; margin-top: 12px; }
-      a { color: #0B6E55; font-weight: 600; }
+      a { color: #4D45E2; font-weight: 600; }
     </style>
     <script is:inline>
       (function () {
@@ -49,7 +49,7 @@ const ui = getUi('en');
   </head>
   <body>
     <main>
-      <h1>mohamed(1) — Mohamed Boukra</h1>
+      <h1>Mohamed Boukra</h1>
       <p>{ui.rootRedirect.choosing}</p>
       <nav aria-label="Language selection">
         <a href="/en/">{ui.rootRedirect.enLink}</a>

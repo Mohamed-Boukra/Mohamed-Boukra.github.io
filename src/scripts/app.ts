@@ -16,15 +16,6 @@ export function setTheme(theme: 'light' | 'dark'): void {
   if (meta) {
     meta.setAttribute('content', theme === 'dark' ? '#0E1030' : '#EEF1F7');
   }
-  const btn = document.getElementById('theme-toggle');
-  const labelSpan = btn?.querySelector('[data-theme-text]');
-  if (btn && labelSpan) {
-    const nextLabel =
-      theme === 'dark'
-        ? btn.getAttribute('data-label-light') ?? 'Light'
-        : btn.getAttribute('data-label-dark') ?? 'Dark';
-    labelSpan.textContent = nextLabel;
-  }
   window.dispatchEvent(new CustomEvent('portfolio:theme-change', { detail: { theme } }));
 }
 
@@ -103,7 +94,7 @@ function initLangSwitch(): void {
 let scrollLockCount = 0;
 let lockedScrollY = 0;
 
-function setBodyScrollLock(locked: boolean): void {
+export function setBodyScrollLock(locked: boolean): void {
   if (locked) {
     if (scrollLockCount === 0) {
       lockedScrollY = window.scrollY;
@@ -142,7 +133,9 @@ function initMobileNav(): void {
     isOpen = open;
     drawer.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', toggle.getAttribute(open ? 'data-label-close' : 'data-label-open') ?? '');
     setBodyScrollLock(open);
+    if (open) drawer.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
   };
 
   toggle.addEventListener('click', (e) => {
@@ -161,7 +154,10 @@ function initMobileNav(): void {
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isOpen) setOpen(false);
+    if (e.key === 'Escape' && isOpen) {
+      setOpen(false);
+      toggle.focus({ preventScroll: true });
+    }
   });
 
   const resetDrawer = () => setOpen(false);
@@ -169,36 +165,21 @@ function initMobileNav(): void {
   window.addEventListener('pageshow', resetDrawer);
 }
 
-function initJourneyToggles(): void {
-  const triggers = document.querySelectorAll<HTMLButtonElement>('[data-journey-toggle]');
-  triggers.forEach((btn, idx) => {
-    const panelId = btn.getAttribute('aria-controls');
-    const panel = panelId ? document.getElementById(panelId) : null;
-    if (!panel) return;
-    if (idx > 0) {
-      btn.setAttribute('aria-expanded', 'false');
-      panel.hidden = true;
-    }
-    btn.addEventListener('click', () => {
-      const expanded = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', String(!expanded));
-      panel.hidden = expanded;
+function initScore(): void {
+  const items = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-score]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-score-panel]'));
+  const select = (btn: HTMLButtonElement) => {
+    items.forEach((i) => i.setAttribute('aria-pressed', String(i === btn)));
+    panels.forEach((p) => {
+      p.hidden = p.dataset.scorePanel !== btn.dataset.score;
     });
+  };
+  items.forEach((btn) => {
+    btn.addEventListener('click', () => select(btn));
   });
-
-  // Light each Journey node as it enters view
-  const nodes = document.querySelectorAll<HTMLElement>('[data-journey-node]');
-  if (nodes.length > 0 && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          entry.target.classList.toggle('is-active-node', entry.isIntersecting);
-        }
-      },
-      { threshold: 0.35 }
-    );
-    nodes.forEach((n) => io.observe(n));
-  }
+  // Small screens get the list instead of the chart, already open
+  const list = document.getElementById('score-list') as HTMLDetailsElement | null;
+  if (list && window.matchMedia('(max-width: 1000px)').matches) list.open = true;
 }
 
 function initCompetitionFilter(): void {
@@ -239,31 +220,6 @@ function initCompetitionFilter(): void {
   } catch {
     // ignore
   }
-
-  // Olympiad timeline strip: click scrolls to entry
-  document.querySelectorAll<HTMLButtonElement>('[data-timeline-target]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-timeline-target');
-      const target = id ? document.getElementById(id) : null;
-      target?.scrollIntoView({ behavior: REDUCED_MOTION() ? 'auto' : 'smooth', block: 'center' });
-    });
-  });
-}
-
-function initProjectReadMore(): void {
-  document.querySelectorAll<HTMLButtonElement>('[data-read-more]').forEach((btn) => {
-    const id = btn.getAttribute('data-read-more');
-    const extra = id ? document.getElementById(id) : null;
-    if (!extra) return;
-    btn.addEventListener('click', () => {
-      const isHidden = extra.hidden;
-      extra.hidden = !isHidden;
-      btn.setAttribute('aria-expanded', String(isHidden));
-      btn.textContent = isHidden
-        ? btn.getAttribute('data-label-less') ?? 'Show less'
-        : btn.getAttribute('data-label-more') ?? 'Read more';
-    });
-  });
 }
 
 function initCertLightbox(): void {
@@ -304,7 +260,7 @@ function initCertLightbox(): void {
       } else {
         const img = document.createElement('img');
         img.className = 'cert-dialog-media';
-        img.src = src;
+        img.src = src.replace(/^\/certs\//, '/certs-webp/').replace(/\.(png|jpe?g)$/i, '.webp');
         img.alt = title;
         bodyEl.appendChild(img);
       }
@@ -314,55 +270,50 @@ function initCertLightbox(): void {
   });
 }
 
-function initProjectScrollHighlight(): void {
-  const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-proj-row]'));
-  if (!rows.length || !('IntersectionObserver' in window)) return;
+/** Highlights the link of the section under the header. Sections without a link highlight nothing. */
+function initActiveNavHighlight(): void {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.site-nav a[href^="#"], .mobile-nav a[href^="#"]'));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id]'));
+  if (!links.length || !sections.length) return;
 
-  const io = new IntersectionObserver(
-    (entries) => {
-      const vis = entries
-        .filter((e) => e.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-      const top = vis[0]?.target;
-      if (!top) return;
-      rows.forEach((r) => r.classList.toggle('is-current', r === top));
-    },
-    { rootMargin: '-22% 0px -45% 0px', threshold: [0.1, 0.35] }
-  );
-  rows.forEach((r) => io.observe(r));
+  let current: string | null = null;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const line = window.innerHeight * 0.35;
+    const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    const active = atEnd ? sections.at(-1) : sections.filter((s) => s.getBoundingClientRect().top <= line).at(-1);
+    const id = active?.id ?? '';
+    if (id === current) return;
+    current = id;
+    links.forEach((l) => {
+      if (l.hash === `#${id}`) l.setAttribute('aria-current', 'true');
+      else l.removeAttribute('aria-current');
+    });
+  };
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+  update();
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
 }
 
-function initActiveNavHighlight(): void {
-  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.site-nav a[href*="#"]'));
-  if (!navLinks.length || !('IntersectionObserver' in window)) return;
-
-  const sectionMap = new Map<string, HTMLAnchorElement>();
-  for (const link of navLinks) {
-    const hashIdx = link.href.indexOf('#');
-    if (hashIdx !== -1) {
-      const id = link.href.slice(hashIdx + 1);
-      if (id) sectionMap.set(id, link);
+function initCopyEmail(): void {
+  const btn = document.getElementById('copy-email');
+  if (!btn) return;
+  const label = btn.textContent;
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.email ?? '');
+      btn.textContent = btn.dataset.done ?? label;
+      window.setTimeout(() => (btn.textContent = label), 1800);
+    } catch {
+      // clipboard refused: the address is still visible and selectable
     }
-  }
-
-  const sections = Array.from(sectionMap.keys())
-    .map((id) => document.getElementById(id))
-    .filter((el): el is HTMLElement => Boolean(el));
-
-  if (!sections.length) return;
-
-  const io = new IntersectionObserver(
-    (entries) => {
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-      const top = visible[0];
-      if (!top) return;
-      navLinks.forEach((l) => l.classList.remove('is-active'));
-      sectionMap.get(top.target.id)?.classList.add('is-active');
-    },
-    { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.4] }
-  );
-
-  sections.forEach((s) => io.observe(s));
+  });
 }
 
 function initExploreScrollMemory(): void {
@@ -427,35 +378,20 @@ function initExploreScrollMemory(): void {
   window.addEventListener('pageshow', tryRestore);
 }
 
-function initSoundToggle(lang: Locale): void {
-  const btns = [
-    document.getElementById('sound-toggle'),
-    document.getElementById('mobile-sound-btn'),
-  ].filter((b): b is HTMLElement => Boolean(b));
-  if (!btns.length) return;
-  const sync = async () => {
-    const mod = await import('./sound');
-    const on = mod.isSoundEnabled();
-    const label = on
-      ? lang === 'fr'
-        ? 'Son : On'
-        : 'Sound: On'
-      : lang === 'fr'
-        ? 'Son : Off'
-        : 'Sound: Off';
-    btns.forEach((b) => {
-      b.setAttribute('aria-pressed', String(on));
-      b.textContent = label;
-    });
+function initSoundToggle(): void {
+  const btn = document.getElementById('sound-toggle');
+  if (!btn) return;
+  const sync = (on: boolean) => {
+    btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = (on ? btn.dataset.labelOn : btn.dataset.labelOff) ?? '';
   };
-  void sync();
-  btns.forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const mod = await import('./sound');
+  void import('./sound').then((mod) => {
+    sync(mod.isSoundEnabled());
+    btn.addEventListener('click', () => {
       const next = !mod.isSoundEnabled();
       mod.setSoundEnabled(next);
       if (next) mod.playUiClick(540, 0.03);
-      void sync();
+      sync(next);
     });
   });
 }
@@ -545,7 +481,10 @@ function initCvSheets(): void {
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAll();
+    if (e.key !== 'Escape') return;
+    const open = entries.find((x) => !x.panel.hidden);
+    closeAll();
+    open?.trigger.focus({ preventScroll: true });
   });
 
   window.addEventListener('pagehide', closeAll);
@@ -556,41 +495,40 @@ export function initApp(lang: Locale): void {
   document.documentElement.classList.add('js-ready');
   initLogoIntro();
   initThemeToggle();
-  initSoundToggle(lang);
+  initSoundToggle();
   initCvSheets();
   initLangSwitch();
   initMobileNav();
-  initJourneyToggles();
+  initScore();
   initCompetitionFilter();
-  initProjectReadMore();
-  initProjectScrollHighlight();
   initActiveNavHighlight();
   initCertLightbox();
+  initCopyEmail();
   initExploreScrollMemory();
 
   // Background canvas + hero 2D portrait + lazy 3D Head Guide + Contact hanging badges + smart cursor/previews
   void import('./background').then((m) => m.initBackgroundCanvas()).catch(() => {});
   void import('./portrait').then((m) => m.initPortraitStage()).catch(() => {});
-  void import('./headGuide').then((m) => m.initHeadGuide(lang)).catch(() => {});
+  if (document.getElementById('head-guide')) {
+    void import('./headGuide').then((m) => m.initHeadGuide()).catch(() => {});
+  }
   void import('./badges').then((m) => m.initBadges(lang)).catch(() => {});
   void import('./smartCursor').then((m) => m.initSmartCursorAndPreviews(lang)).catch(() => {});
 
   // Scroll animations & Journey path
   void import('./motion').then((m) => m.initScrollMotion()).catch(() => {});
 
-  // Lazy fullscreen xterm.js terminal
-  let terminalLoaded = false;
+  // The terminal is loaded on first use, and only on pages that contain it
+  if (!document.getElementById('terminal-drawer')) return;
+  let runtime: Promise<void> | null = null;
   const openTerminal = async () => {
-    if (!terminalLoaded) {
-      terminalLoaded = true;
-      const mod = await import('../shell/runtime');
-      mod.initShellRuntime(lang);
-    }
-    window.dispatchEvent(new CustomEvent('portfolio:terminal-open'));
+    runtime ??= import('../shell/runtime').then((m) => m.initShellRuntime(lang));
+    await runtime;
+    window.dispatchEvent(new CustomEvent('portfolio:terminal-toggle'));
   };
 
-  document.getElementById('terminal-toggle')?.addEventListener('click', () => {
-    void openTerminal();
+  document.querySelectorAll('#terminal-toggle, [data-open-terminal]').forEach((btn) => {
+    btn.addEventListener('click', () => void openTerminal());
   });
 
   window.addEventListener('keydown', (e) => {

@@ -1,63 +1,38 @@
-import type { Locale, ResolvedEntry } from '../lib/data';
+import type { Locale, ResolvedEntry, UiStrings } from '../lib/data';
+import type { ScoreItem } from '../lib/score';
+import { formatDateRange } from '../lib/format';
+import { strings } from './strings';
+
+export type TerminalEntry = Pick<
+  ResolvedEntry,
+  'id' | 'kind' | 'org' | 'role' | 'start' | 'end' | 'tags' | 'links' | 'event' | 'resolvedEvidence'
+> & { text: Omit<ResolvedEntry['text'], 'bullets'> & { bullets?: string[] | undefined } };
 
 export interface TerminalPayload {
   lang: Locale;
   identity: {
     name: string;
-    nameAr: string;
     handle: string;
     location: string;
     email: string;
-    phoneB64: string;
-    phoneLocalB64: string;
     github: string;
     linkedin: string;
     siteUrl: string;
     languagesSpoken: Array<{ name: string; level: string }>;
-    skills: {
-      languages: string[];
-      mobileAndBackend: string[];
-      tools: string[];
-      systems: string[];
-      familiar: string[];
-    };
+    skills: Record<'languages' | 'mobileAndBackend' | 'tools' | 'systems' | 'familiar', string[]>;
   };
-  stats: {
-    certsCount: number;
-    rolesCount: number;
-    yearsActive: number;
-    editionsServed: number;
+  stats: { certsCount: number; rolesCount: number; yearsActive: number; editionsServed: number };
+  ui: Pick<UiStrings, 'roles' | 'about' | 'sections'> & { labels: Pick<UiStrings['labels'], 'skillGroups'> };
+  score: {
+    years: Array<{ label: string; at: number }>;
+    now: number;
+    lanes: Array<{
+      label: string;
+      items: Array<Pick<ScoreItem, 'short' | 'start' | 'end' | 'shape' | 'open' | 'field'>>;
+    }>;
   };
-  ui: {
-    terminal: {
-      title: string;
-      welcome: string;
-      prompt: string;
-      inputLabel: string;
-      unknownCommand: string;
-      unknownNoSuggestion: string;
-      missingArg: string;
-      notFound: string;
-      isDirectory: string;
-      notDirectory: string;
-      themeChanged: string;
-      themeList: string;
-      langSwitching: string;
-      downloadingCv: string;
-      helpHeader: string;
-      helpCommands: Record<string, string>;
-    };
-    labels: {
-      selfReported: string;
-      skillGroups: Record<string, string>;
-    };
-    roles: Record<string, string>;
-    about: {
-      paragraphs: string[];
-      languagesLabel: string;
-    };
-  };
-  entries: ResolvedEntry[];
+  entries: TerminalEntry[];
+  careerGitLog: string[];
 }
 
 export interface VfsNode {
@@ -79,141 +54,93 @@ function makeFile(name: string, content: string, perms = '-rw-r--r--'): VfsNode 
   return { type: 'file', name, perms, size: content.length, content };
 }
 
-function formatEntryFile(e: ResolvedEntry, ui: TerminalPayload['ui']): string {
-  const lines: string[] = [e.text.title];
-  if (e.org) lines.push(`Org: ${e.org}`);
-  if (e.start || e.end) lines.push(`Dates: ${e.start ?? ''}${e.end ? ` – ${e.end}` : ''}`);
-  if (e.role) lines.push(`Role: ${ui.roles[e.role] ?? e.role}`);
-  if (e.text.summary) lines.push('', e.text.summary);
-  if (e.text.bullets?.length) {
-    lines.push('');
-    for (const b of e.text.bullets) {
-      const txt = typeof b === 'string' ? b : b.text;
-      lines.push(`- ${txt}`);
-    }
-  }
-  if (e.resolvedEvidence.length) {
-    lines.push('', `Evidence: ${e.resolvedEvidence.join(', ')}`);
-  }
+export function formatEntry(e: TerminalEntry, payload: TerminalPayload): string {
+  const t = strings[payload.lang].file;
+  const dates = formatDateRange(e.start, e.end, payload.lang);
+  const lines = [e.text.title];
+  if (e.text.highlight) lines.push(e.text.highlight);
+  lines.push('', `${t.org}: ${e.org}`);
+  if (dates) lines.push(`${t.dates}: ${dates}`);
+  if (e.role) lines.push(`${t.role}: ${payload.ui.roles[e.role]}`);
+  if (e.tags?.length) lines.push(`${t.stack}: ${e.tags.join(', ')}`);
+  lines.push('', e.text.summary);
+  if (e.text.bullets?.length) lines.push('', ...e.text.bullets.map((b) => `- ${b}`));
+  if (e.links?.length) lines.push('', ...e.links.map((l) => `${l.label}: ${l.url}`));
+  if (e.resolvedEvidence.length) lines.push('', `${t.evidence}: ${e.resolvedEvidence.join(', ')}`);
   return lines.join('\n');
 }
 
+/** One dated line per event, oldest first, straight from the data. */
+function buildJourneyLog(payload: TerminalPayload): string {
+  const seen = new Set<string>();
+  return payload.entries
+    .filter((e) => e.start && e.kind !== 'community')
+    .sort((a, b) => a.start!.localeCompare(b.start!))
+    .filter((e) => {
+      const key = e.event ?? e.id;
+      return !seen.has(key) && seen.add(key);
+    })
+    .map((e) => `${e.start!.padEnd(7)}  ${e.text.title}`)
+    .join('\n');
+}
+
 export function buildVirtualFs(payload: TerminalPayload): VfsNode {
-  const root = makeDir('/');
-  const homeParent = makeDir('home');
-  const home = makeDir('mohamed');
-  const etc = makeDir('etc');
-  const varDir = makeDir('var');
-  const varLog = makeDir('log');
-  const usrDir = makeDir('usr');
-  const usrBin = makeDir('bin');
-
-  root.children!.set('home', homeParent);
-  homeParent.children!.set('mohamed', home);
-  root.children!.set('etc', etc);
-  root.children!.set('var', varDir);
-  varDir.children!.set('log', varLog);
-  root.children!.set('usr', usrDir);
-  usrDir.children!.set('bin', usrBin);
-
   const { identity, ui, entries } = payload;
+  const t = strings[payload.lang];
+  const dir = (parent: VfsNode, name: string) => {
+    const node = makeDir(name);
+    parent.children!.set(name, node);
+    return node;
+  };
+  const file = (parent: VfsNode, name: string, content: string, perms?: string) =>
+    parent.children!.set(name, makeFile(name, content, perms));
 
-  etc.children!.set(
-    'motd',
-    makeFile(
-      'motd',
-      `Welcome to mohamedboukra.cv (ENSIA · Algiers)\n${ui.about.paragraphs[0]}\nType 'help' for commands, 'exit' to return.\n`
-    )
-  );
+  const root = makeDir('/');
+  const home = dir(dir(root, 'home'), 'mohamed');
+  file(dir(root, 'etc'), 'motd', t.motd);
+  file(dir(dir(root, 'var'), 'log'), 'journey.log', buildJourneyLog(payload));
 
-  varLog.children!.set(
-    'journey.log',
-    makeFile(
-      'journey.log',
-      [
-        '2023-02-01 [AMO] Joined Algerian Mathematical Olympiad training team',
-        '2023-09-01 [AOI] Joined Algerian Olympiad in Informatics team',
-        '2023-10-20 [IGO] 10th Iranian Geometry Olympiad contestant',
-        '2023-12-09 [EMC] 12th European Mathematical Cup contestant',
-        '2024-03-23 [OFM] 5th Olympiade Francophone de Mathematiques contestant',
-        '2024-09-01 [ENSIA] Started AI Engineering degree (expected June 2029)',
-        '2024-10-01 [AOI] Appointed Informatics Olympiad Coach',
-        '2025-04-19 [NAOI] Problem-selection committee & invigilator',
-        '2025-07-06 [ALMO] Organiser, corrector, committee & coach',
-        '2026-01-15 [A2SV] Computer Science Trainee (part-time)',
-        '2026-09-01 [AMO] Head of External Relations Department',
-        '2026-11-28 [TechnoCraft] 2nd place with BEA Digital KYC',
-      ].join('\n')
-    )
-  );
-
-  for (const binName of ['ls', 'cat', 'grep', 'find', 'head', 'tail', 'wc', 'sort', 'uniq', 'neofetch', 'git', 'ps', 'ssh', 'ping', 'curl']) {
-    usrBin.children!.set(binName, makeFile(binName, `#!/bin/sh\n# built-in ${binName}\n`, '-rwxr-xr-x'));
-  }
-
-  home.children!.set(
+  file(
+    home,
     'about.md',
-    makeFile(
-      'about.md',
-      [
-        `${identity.name} (${identity.nameAr})`,
-        identity.location,
-        '',
-        ...ui.about.paragraphs,
-        '',
-        `${ui.about.languagesLabel}: ${identity.languagesSpoken.map((l) => `${l.name} (${l.level})`).join(', ')}`,
-      ].join('\n')
-    )
+    [
+      identity.name,
+      identity.location,
+      '',
+      ...ui.about.paragraphs.flatMap((p) => [p, '']),
+      `${ui.about.languagesLabel}: ${identity.languagesSpoken.map((l) => `${l.name} (${l.level})`).join(', ')}`,
+    ].join('\n')
   );
-
-  home.children!.set(
+  file(
+    home,
     'contact.txt',
-    makeFile(
-      'contact.txt',
-      [
-        `Email: ${identity.email}`,
-        `GitHub: ${identity.github}`,
-        `LinkedIn: ${identity.linkedin}`,
-        `Site: ${identity.siteUrl}`,
-      ].join('\n')
-    )
+    [`E-mail: ${identity.email}`, `GitHub: ${identity.github}`, `LinkedIn: ${identity.linkedin}`, `Web: ${identity.siteUrl}`].join('\n')
   );
 
   const dirs = {
-    projects: makeDir('projects'),
-    certificates: makeDir('certificates'),
-    journey: makeDir('journey'),
-    skills: makeDir('skills'),
+    projects: dir(home, 'projects'),
+    certificates: dir(home, 'certificates'),
+    journey: dir(home, 'journey'),
   };
-
-  for (const [k, dir] of Object.entries(dirs)) {
-    home.children!.set(k, dir);
-  }
-
-  dirs.skills.children!.set(
-    'stack.txt',
-    makeFile(
-      'stack.txt',
-      [
-        `Languages: ${identity.skills.languages.join(', ')}`,
-        `Mobile & Backend: ${identity.skills.mobileAndBackend.join(', ')}`,
-        `Tools: ${identity.skills.tools.join(', ')}`,
-        `Systems: ${identity.skills.systems.join(', ')}`,
-        `Familiar: ${identity.skills.familiar.join(', ')}`,
-      ].join('\n')
-    )
+  file(
+    home,
+    'skills.txt',
+    Object.entries(identity.skills)
+      .map(([k, v]) => `${t.skills[k as keyof typeof t.skills]}: ${v.join(', ')}`)
+      .join('\n')
   );
+  file(home, 'head', t.run('./head'), '-rwxr-xr-x');
+  file(home, 'exam-scheduler', t.run('./exam-scheduler'), '-rwxr-xr-x');
 
   for (const e of entries) {
-    if (e.kind === 'project' || e.kind === 'community') {
-      dirs.projects.children!.set(`${e.id}.md`, makeFile(`${e.id}.md`, formatEntryFile(e, ui)));
-    } else if (e.kind === 'competition') {
-      dirs.certificates.children!.set(`${e.id}.md`, makeFile(`${e.id}.md`, formatEntryFile(e, ui)));
-    } else if (e.kind === 'education' || e.kind === 'experience') {
-      dirs.journey.children!.set(`${e.id}.md`, makeFile(`${e.id}.md`, formatEntryFile(e, ui)));
-    }
+    const target =
+      e.kind === 'project' || e.kind === 'community'
+        ? dirs.projects
+        : e.kind === 'competition'
+          ? dirs.certificates
+          : dirs.journey;
+    file(target, `${e.id.replace(/-ledger$/, '')}.md`, formatEntry(e, payload));
   }
-
   return root;
 }
 

@@ -11,6 +11,7 @@ import {
   EntryTextsMapSchema,
   IdentitySchema,
   FORBIDDEN_TERMS,
+  PLAIN_PHONE,
   type Entry,
   type EntryText,
   type Identity,
@@ -37,6 +38,16 @@ const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
 export function fileExistsInPublic(relPath: string): boolean {
   const clean = relPath.replace(/^\/+/, '');
   return fs.existsSync(path.join(PUBLIC_DIR, clean));
+}
+
+/** Path of the pre-rendered image of a certificate file. */
+export function certWebp(evidence: string): string {
+  return evidence.replace(/^(\/?)certs\//, '$1certs-webp/').replace(/\.(pdf|png|jpe?g)$/i, '.webp');
+}
+
+/** JSON that is safe inside a <script> element (no way to close the tag early). */
+export function safeJson(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 }
 
 export function getIdentity(): Identity {
@@ -102,16 +113,16 @@ export function computeHeroStats(now: Date = new Date()): HeroStats {
         certSet.add(ev);
       }
     }
-    if (e.role) roleSet.add(e.role);
-    for (const r of e.roles ?? []) {
-      roleSet.add(r);
+    // 'participant' marks programmes such as A2SV, which are not olympiads.
+    for (const r of [e.role, ...(e.roles ?? [])]) {
+      if (r && r !== 'participant') roleSet.add(r);
     }
     if (
       e.editionYear &&
       (e.kind === 'competition' || e.kind === 'experience') &&
       (e.role !== 'contestant' || (e.roles && e.roles.some((r) => r !== 'contestant')))
     ) {
-      editionSet.add(`${e.org}-${e.editionYear}`);
+      editionSet.add(e.event ?? e.id);
     }
   }
 
@@ -127,34 +138,6 @@ export function computeHeroStats(now: Date = new Date()): HeroStats {
     yearsActive,
     editionsServed: editionSet.size,
   };
-}
-
-export function formatYearMonth(value: string | undefined, lang: Locale): string {
-  if (!value) return '';
-  if (value === 'present') {
-    return lang === 'fr' ? 'présent' : 'present';
-  }
-  if (/^\d{4}$/.test(value)) {
-    return value;
-  }
-  const match = /^(\d{4})-(\d{2})$/.exec(value);
-  if (!match) return value;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const date = new Date(Date.UTC(year, month - 1, 1));
-  return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-US', {
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(date);
-}
-
-export function formatDateRange(start: string | undefined, end: string | undefined, lang: Locale): string {
-  if (!start && !end) return '';
-  const s = formatYearMonth(start, lang);
-  const e = formatYearMonth(end, lang);
-  if (s && e && s !== e) return `${s} – ${e}`;
-  return s || e;
 }
 
 export function validateAllData(): string[] {
@@ -210,10 +193,33 @@ export function validateAllData(): string[] {
   }
 
   // Forbidden terms check across data files
-  const serialized = JSON.stringify({ entries, en, fr, identity: identityRaw }).toLowerCase();
-  for (const term of FORBIDDEN_TERMS) {
-    if (serialized.includes(term.toLowerCase())) {
-      errors.push(`Forbidden term found in data: "${term}"`);
+  // (data, UI copy and the terminal's own strings)
+  const shellDir = path.resolve(process.cwd(), 'src/shell');
+  const sources: Record<string, string> = {
+    'entries.json': JSON.stringify(entries),
+    'en.json': JSON.stringify(en),
+    'fr.json': JSON.stringify(fr),
+    'identity.json': JSON.stringify(identityRaw),
+    'ui.en.json': JSON.stringify(uiEnRaw),
+    'ui.fr.json': JSON.stringify(uiFrRaw),
+  };
+  for (const file of fs.readdirSync(shellDir).filter((f) => f.endsWith('.ts'))) {
+    sources[`shell/${file}`] = fs.readFileSync(path.join(shellDir, file), 'utf8');
+  }
+  for (const [name, text] of Object.entries(sources)) {
+    const lower = text.toLowerCase();
+    for (const term of FORBIDDEN_TERMS) {
+      if (lower.includes(term)) errors.push(`Forbidden term in ${name}: "${term}"`);
+    }
+    if (PLAIN_PHONE.test(text)) errors.push(`Plain-text phone number in ${name}`);
+  }
+
+  // Every certificate needs its pre-rendered image for the gallery and previews
+  for (const e of entries) {
+    for (const ev of e.evidence ?? []) {
+      if (!fileExistsInPublic(certWebp(ev))) {
+        errors.push(`Missing ${certWebp(ev)}: run "npx tsx scripts/render-certs.ts"`);
+      }
     }
   }
 

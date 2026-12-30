@@ -289,7 +289,7 @@ export function initPortraitStage(): void {
       }
     } else if (activeLens === 'info') {
       // Live ASCII characters computed from the photo
-      lctx.font = 'bold 8px "JetBrains Mono Variable", monospace';
+      lctx.font = 'bold 8px ui-monospace, Consolas, monospace';
       lctx.textAlign = 'center';
       lctx.textBaseline = 'middle';
       for (let y = minY; y < maxY; y += step) {

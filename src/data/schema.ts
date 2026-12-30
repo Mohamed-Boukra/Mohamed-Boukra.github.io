@@ -32,7 +32,7 @@ export type Kind = z.infer<typeof KindSchema>;
 
 export const LinkSchema = z.object({
   label: z.string().min(1),
-  url: z.string().url().or(z.string().startsWith('/')),
+  url: z.url().or(z.string().startsWith('/')),
 });
 
 export const EntrySchema = z
@@ -56,6 +56,12 @@ export const EntrySchema = z
     status: StatusSchema,
     cv: z.boolean().optional(),
     editionYear: z.number().int().optional(),
+    /** Entries that describe the same real-world event share this slug (one ledger row, one edition). */
+    event: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    /** Dated stages inside one entry, e.g. team member then coach. */
+    phases: z
+      .array(z.object({ key: z.enum(['team', 'coach']), start: z.string(), end: z.string() }))
+      .optional(),
   })
   .refine((e) => e.kind !== 'competition' || Boolean(e.role), {
     message: 'Competition entries must specify a role',
@@ -94,12 +100,12 @@ export const IdentitySchema = z.object({
     en: z.string().min(1),
     fr: z.string().min(1),
   }),
-  email: z.string().email(),
+  email: z.email(),
   phoneB64: z.string().min(1),
   phoneLocalB64: z.string().min(1),
-  github: z.string().url(),
-  linkedin: z.string().url(),
-  siteUrl: z.string().url(),
+  github: z.url(),
+  linkedin: z.url(),
+  siteUrl: z.url(),
   olympiadStart: z.string().regex(/^\d{4}-\d{2}$/),
   languagesSpoken: z.object({
     en: z.array(z.object({ name: z.string(), level: z.string() })),
@@ -122,7 +128,7 @@ export const FORBIDDEN_TERMS = [
   'led the national team',
   'decision-making authority',
   'gcpc',
-  '0557502647',
-  '+213 780 38 28 96',
-  '0780382896',
 ] as const;
+
+/** Any Algerian mobile number written in clear text, whatever the spacing. */
+export const PLAIN_PHONE = /(?:\+|00)213[\s.-]*[567](?:[\s.-]*\d){8}|\b0[567](?:[\s.-]*\d){8}\b/;

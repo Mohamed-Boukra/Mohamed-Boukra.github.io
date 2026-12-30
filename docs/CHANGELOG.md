@@ -1,5 +1,15 @@
 # Changelog
 
+Entries M0 and later describe the retired man-page site and are kept as history.
+
+## v11 (branch `v11`, not deployed)
+- Journey is one four-year timeline (`Score.astro`, `src/lib/score.ts`) with a list version for phones and screen readers.
+- Competitions grouped by event; the gallery holds all 12 certificates; projects show how they work.
+- Terminal rewritten: line editing, completion, suggestions, French output, phone keys. Commands that returned invented output were removed.
+- Contact details load only on request; Content-Security-Policy on every page; patched dependencies.
+- `main.css` rewritten without the per-version override layers. three.js no longer loads on the main page unless `./head` is run.
+- CI also runs typecheck, budgets and browser tests, and renders CV previews from the published PDFs.
+
 ## M0 — Foundation
 - Initialized Astro (static output) + TypeScript strict project with EN/FR i18n routing (`/en/` and `/fr/`).
 - Installed Fontsource self-hosted fonts (`@fontsource-variable/jetbrains-mono`, `@fontsource-variable/newsreader`), KaTeX, Zod, Vitest, Playwright, axe-core, and `@resvg/resvg-js`.

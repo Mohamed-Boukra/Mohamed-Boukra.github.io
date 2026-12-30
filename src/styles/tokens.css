@@ -10,26 +10,29 @@
   --primary-ink: #FFFFFF;
   --spark: #FF5A4E;
   --spark-text: #C2332A;
+  /* Timeline marks, checked for contrast and colour-blind separation */
+  --chart-math: #4D45E2;
+  --chart-info: #D93A2F;
   --border: rgba(20, 24, 51, 0.12);
   --border-strong: rgba(20, 24, 51, 0.24);
   --focus-ring: #4D45E2;
   --header-bg: rgba(238, 241, 247, 0.88);
   --shadow-sm: 0 1px 2px rgba(20, 24, 51, 0.05);
+  --shadow-md: 0 8px 24px rgba(20, 24, 51, 0.1);
   --shadow-lg: 0 18px 48px rgba(20, 24, 51, 0.12);
 
   /* Fonts */
   --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-sans: 'Instrument Sans Variable', 'Instrument Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-mono: 'Ubuntu Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Terminal (identical in both themes) */
-  --term-bg: #07120D;
-  --term-surface: #0D1E16;
-  --term-border: #1C3D2D;
-  --term-text: #D7FBE8;
-  --term-muted: #7BB897;
-  --term-accent: #5CF2A0;
-  --term-danger: #FF8C82;
+  --term-bg: #0A0C22;
+  --term-border: #262B5C;
+  --term-text: #E6E8FA;
+  --term-muted: #A0A6D0;
+  --term-accent: #FF7A6E;
+  --term-link: #A9A4FF;
 
   /* Layout & Type */
   --container-max: 75rem;
@@ -51,10 +54,13 @@
   --primary-ink: #0E1030;
   --spark: #FF7A6E;
   --spark-text: #FF9A90;
+  --chart-math: #7F78F5;
+  --chart-info: #E8604F;
   --border: rgba(236, 238, 255, 0.14);
   --border-strong: rgba(236, 238, 255, 0.28);
   --focus-ring: #9A94FF;
   --header-bg: rgba(14, 16, 48, 0.88);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.45);
 }

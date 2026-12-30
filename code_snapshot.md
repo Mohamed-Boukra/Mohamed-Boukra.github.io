@@ -47,7 +47,7 @@ export default defineConfig({
 
 \begin{center}
   {\LARGE\bfseries Mohamed Boukra}\\[3pt]
-  {\small\ttfamily Algiers (Bordj El Bahri), Algeria \quad|\quad \href{mailto:mohamed.boukra@ensia.edu.dz}{mohamed.boukra@ensia.edu.dz} \quad|\quad +213 780 38 28 96}\\[2pt]
+  {\small\ttfamily Algiers (Bordj El Bahri), Algeria \quad|\quad \href{mailto:mohamed.boukra@ensia.edu.dz}{mohamed.boukra@ensia.edu.dz} \quad|\quad [phone removed]}\\[2pt]
   {\small\ttfamily \href{https://github.com/Mohamed-Boukra}{GitHub} \quad|\quad \href{https://www.linkedin.com/in/mohamed-boukra-03946a361/}{LinkedIn} \quad|\quad \href{https://mohamedboukra.cv}{https://mohamedboukra.cv}}
 \end{center}
 
@@ -214,7 +214,7 @@ Cross-platform mobile marketplace for weddings in Algeria (ENSIA Mobile Developm
 
 \begin{center}
   {\LARGE\bfseries Mohamed Boukra}\\[3pt]
-  {\small\ttfamily Alger (Bordj El Bahri), Algérie \quad|\quad \href{mailto:mohamed.boukra@ensia.edu.dz}{mohamed.boukra@ensia.edu.dz} \quad|\quad +213 780 38 28 96}\\[2pt]
+  {\small\ttfamily Alger (Bordj El Bahri), Algérie \quad|\quad \href{mailto:mohamed.boukra@ensia.edu.dz}{mohamed.boukra@ensia.edu.dz} \quad|\quad [phone removed]}\\[2pt]
   {\small\ttfamily \href{https://github.com/Mohamed-Boukra}{GitHub} \quad|\quad \href{https://www.linkedin.com/in/mohamed-boukra-03946a361/}{LinkedIn} \quad|\quad \href{https://mohamedboukra.cv}{https://mohamedboukra.cv}}
 \end{center}
 
@@ -685,7 +685,7 @@ UI strings, shell messages, help text, easter eggs and section headings live in 
 - Name: **Mohamed Boukra**. Arabic: **محمد بوكرع** (footer and a quiet detail in the hero). Certificates also spell it "Boukra Mohamed" and "Bokraa"; keep the canonical form above.
 - Location: Algiers (Bordj El Bahri), Algeria.
 - Public email: `mohamed.boukra@ensia.edu.dz`.
-- Public phone, **owner's explicit choice**: `+213 780 38 28 96` (local form `0780382896`). Render it **click-to-reveal** (a `[ show phone ]` button that injects it client-side, plus `tel:` after reveal), never in the static HTML or JSON-LD, stored in the data file in an encoded form (for example base64) so a public repo does not expose it as plain text, available through `contact` and `contact --copy`, and printed on the CV. The owner confirmed this number; it replaces the old CV's `0557502647`.
+- Public phone, **owner's explicit choice**: `[phone removed]` (local form `[phone removed]`). Render it **click-to-reveal** (a `[ show phone ]` button that injects it client-side, plus `tel:` after reveal), never in the static HTML or JSON-LD, stored in the data file in an encoded form (for example base64) so a public repo does not expose it as plain text, available through `contact` and `contact --copy`, and printed on the CV. The owner confirmed this number; it replaces the old CV's `[phone removed]`.
 - Links: GitHub `https://github.com/Mohamed-Boukra`, LinkedIn `https://www.linkedin.com/in/mohamed-boukra-03946a361/` (confirmed by the owner).
 - Languages spoken: Arabic (native), English (proficient), French (proficient). The site itself is built in English and French.
 
@@ -4762,9 +4762,9 @@ export const FORBIDDEN_TERMS = [
   'led the national team',
   'decision-making authority',
   'gcpc',
-  '0557502647',
-  '+213 780 38 28 96',
-  '0780382896',
+  '[phone removed]',
+  '[phone removed]',
+  '[phone removed]',
 ] as const;
 
 
@@ -4795,7 +4795,7 @@ describe('Portfolio data integrity & EN/FR parity', () => {
   it('excludes GCPC and plain-text phone numbers everywhere', () => {
     const all = JSON.stringify(getEntries()).toLowerCase();
     expect(all).not.toContain('gcpc');
-    expect(all).not.toContain('0557502647');
+    expect(all).not.toContain('[phone removed]');
     expect(fileExistsInPublic('certs/Boukra Mohamed.png')).toBe(false);
   });
 
@@ -8083,7 +8083,7 @@ function makeTestContext(lang: 'en' | 'fr' = 'en'): ShellContext {
   const entries = getResolvedEntries(lang);
   const puzzles = getPuzzles();
   const stats = computeHeroStats();
-  const phoneDecoded = '+213 780 38 28 96';
+  const phoneDecoded = '[phone removed]';
   const vfsRoot = buildVirtualFs({ lang, ui, identity, entries, puzzles, phoneDecoded });
 
   const discoveries = new Set<string>();
@@ -9401,8 +9401,8 @@ test.describe('No-JS rendering', () => {
       expect(res?.status()).toBe(200);
       await expect(page.locator('h1')).toBeVisible();
       const html = await page.content();
-      expect(html).not.toContain('0780382896');
-      expect(html).not.toContain('780 38 28 96');
+      expect(html).not.toContain('[phone removed]');
+      expect(html).not.toContain('[phone removed]');
       expect(html.toLowerCase()).not.toContain('gcpc');
     }
   });

@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
+import { PLAIN_PHONE } from '../src/data/schema';
 
 async function main() {
   const pdfjsDir = path.resolve(process.cwd(), 'node_modules/pdfjs-dist/build');
@@ -22,6 +23,17 @@ window.__renderPdfFirstPage = async (url) => {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   await page.render({ canvasContext: ctx, viewport: vp }).promise;
+  // The thumbnail sits on the main page, where the number must stay hidden until it is asked for
+  const phone = new RegExp(${JSON.stringify(PLAIN_PHONE.source)});
+  ctx.fillStyle = '#ffffff';
+  for (const item of (await page.getTextContent()).items) {
+    const hit = phone.exec(item.str ?? '');
+    if (!hit) continue;
+    const char = item.width / item.str.length;
+    const [x, y] = vp.convertToViewportPoint(item.transform[4] + char * (hit.index - 1), item.transform[5]);
+    const h = (item.height || 10) * vp.scale;
+    ctx.fillRect(x, y - h * 1.1, char * (hit[0].length + 2) * vp.scale, h * 1.5);
+  }
   return canvas.toDataURL('image/webp', 0.88);
 };
 </script>

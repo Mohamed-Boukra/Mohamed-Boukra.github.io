@@ -6,10 +6,18 @@ import CvSheet from './CvSheet.astro';
 interface Props {
   lang: Locale;
   ui: UiStrings;
+  /** Pages without the portfolio data (404) have no terminal. */
+  terminal?: boolean;
 }
 
-const { lang, ui } = Astro.props;
+const { lang, ui, terminal = true } = Astro.props;
 const otherLang = lang === 'en' ? 'fr' : 'en';
+// On the main page the hash alone keeps navigation in place; elsewhere links lead back to it.
+const base = Astro.url.pathname.replace(/\/$/, '') === `/${lang}` ? '' : `/${lang}/`;
+const links = (Object.keys(ui.nav) as Array<keyof typeof ui.nav>).map((id) => ({
+  href: `${base}#${id}`,
+  label: ui.nav[id],
+}));
 ---
 
 <header class="site-header" id="site-header">
@@ -20,80 +28,64 @@ const otherLang = lang === 'en' ? 'fr' : 'en';
     </a>
 
     <nav class="site-nav" id="site-nav" aria-label={ui.header.navLabel}>
-      <a href="#about">{ui.nav.about}</a>
-      <a href="#journey">{ui.nav.journey}</a>
-      <a href="#competitions">{ui.nav.competitions}</a>
-      <a href="#projects">{ui.nav.projects}</a>
-      <a href="#contact">{ui.nav.contact}</a>
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
 
     <div class="header-actions">
-      <a
-        class="btn-ghost"
-        href={`/${otherLang}/`}
-        data-lang-switch
-        title={ui.header.langLabel}
-      >
+      {terminal && (
+        <button
+          type="button"
+          class="btn-ghost terminal-btn"
+          id="terminal-toggle"
+          aria-label={ui.header.terminalAria}
+          aria-expanded="false"
+          aria-controls="terminal-drawer"
+        >
+          <span class="terminal-glyph" aria-hidden="true">&gt;_</span>
+          <span class="terminal-word">{ui.header.terminalLabel}</span>
+        </button>
+      )}
+      <a class="btn-ghost" href={`/${otherLang}/`} data-lang-switch hreflang={otherLang} title={ui.header.langLabel}>
         {ui.header.langSwitch}
       </a>
       <button
         type="button"
-        class="btn-ghost"
+        class="btn-ghost icon-btn"
         id="theme-toggle"
+        aria-label={ui.header.themeLabel}
         title={ui.header.themeLabel}
-        data-label-light={ui.header.themeLight}
-        data-label-dark={ui.header.themeDark}
       >
-        <span data-theme-text>{ui.header.themeDark}</span>
-      </button>
-      <button
-        type="button"
-        class="btn-ghost"
-        id="sound-toggle"
-        aria-pressed="false"
-        title={lang === 'fr' ? 'Son des interactions' : 'UI sound'}
-      >
-        {lang === 'fr' ? 'Son : Off' : 'Sound: Off'}
-      </button>
-      <button
-        type="button"
-        class="btn-ghost"
-        id="terminal-toggle"
-        aria-label={ui.header.terminalAria}
-        aria-expanded="false"
-        aria-controls="terminal-drawer"
-      >
-        {ui.header.terminalLabel}
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
+        </svg>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+        </svg>
       </button>
       <div class="header-cv-wrap">
         <CvSheet lang={lang} variant="header" />
       </div>
       <button
         type="button"
-        class="btn-ghost nav-toggle"
+        class="btn-ghost icon-btn nav-toggle"
         id="nav-toggle"
         aria-label={ui.header.menuOpen}
+        data-label-open={ui.header.menuOpen}
+        data-label-close={ui.header.menuClose}
         aria-expanded="false"
         aria-controls="mobile-nav"
       >
-        ☰
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 8h16M4 16h16" />
+        </svg>
       </button>
     </div>
   </div>
 
   <div class="mobile-nav" id="mobile-nav" hidden>
     <nav aria-label={ui.header.navLabel}>
-      <a href="#about">{ui.nav.about}</a>
-      <a href="#journey">{ui.nav.journey}</a>
-      <a href="#competitions">{ui.nav.competitions}</a>
-      <a href="#projects">{ui.nav.projects}</a>
-      <a href="#contact">{ui.nav.contact}</a>
-      <button type="button" class="btn-ghost" id="mobile-sound-btn" aria-pressed="false">
-        {lang === 'fr' ? 'Son : Off' : 'Sound: Off'}
-      </button>
-      <div class="mobile-cv-sheet-slot">
-        <CvSheet lang={lang} variant="drawer" />
-      </div>
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
   </div>
 </header>

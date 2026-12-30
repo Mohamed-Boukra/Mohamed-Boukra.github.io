@@ -30,9 +30,21 @@ jobs:
             cv.fr.tex
           working_directory: cv
       - run: cp cv/cv.en.pdf public/Mohamed_Boukra_CV_en.pdf && cp cv/cv.fr.pdf public/Mohamed_Boukra_CV_fr.pdf
+      - run: npx playwright install --with-deps chromium
+      # The previews on the site must match the PDFs visitors download
+      - run: npx tsx scripts/render-cv-previews.ts
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run budgets
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-results
+          path: test-results
+          if-no-files-found: ignore
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:

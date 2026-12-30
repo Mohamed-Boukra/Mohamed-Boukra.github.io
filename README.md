@@ -1,6 +1,6 @@
-# mohamed(1) — Mohamed Boukra's Portfolio
+# Mohamed Boukra: portfolio
 
-A bilingual (English / French) personal portfolio styled as a living Unix manual page (`man mohamed`) with an interactive drop-down CLI shell, live Euclidean geometry construction, classic math puzzles, and an automated LaTeX CV pipeline.
+Bilingual (English / French) static portfolio, live at <https://mohamedboukra.cv>. Built with Astro, strict TypeScript and hand-written CSS. One data layer feeds the pages, the in-page terminal, the JSON-LD and the LaTeX CV.
 
 ## Quick start
 
@@ -9,48 +9,32 @@ npm install
 npm run dev
 ```
 
-## Single source of truth: editing content
+Node 22.
 
-All sections (GUI man page, CLI virtual filesystem, command palette, `neofetch`, `git log --career`, JSON-LD, and LaTeX CVs) are generated from one data layer:
+## Editing content
 
-- `src/data/entries.json` — language-neutral facts (`id`, `kind`, `org`, `role`, `start`, `end`, `tags`, `links`, `evidence`, `status`, `cv`).
-- `src/data/i18n/en.json` — English titles, summaries, and bullets keyed by entry `id`.
-- `src/data/i18n/fr.json` — French titles, summaries, and bullets keyed by entry `id`.
-- `src/data/i18n/ui.en.json` & `src/data/i18n/ui.fr.json` — UI strings, shell messages, help text, and section headings.
-- `src/data/identity.json` — contact details (phone stored base64-encoded), skills, interests, and languages.
-- `src/data/puzzles.json` — classic math puzzles for `solve` / `hint` / `answer`.
+| File | Holds |
+|---|---|
+| `src/data/entries.json` | Language-neutral facts: dates, organisations, roles, links, certificates, status |
+| `src/data/i18n/{en,fr}.json` | Titles, summaries and bullets, keyed by entry `id` |
+| `src/data/i18n/ui.{en,fr}.json` | Interface text |
+| `src/data/identity.json` | Contact details, languages, skills |
 
-After editing any data file, run:
+After an edit, run `npm run validate`. It checks the schema, EN/FR parity, certificate files, forbidden terms and that no plain phone number is present.
 
-```bash
-npm run validate    # Zod schema, EN/FR key parity, evidence file existence, integrity rules
-npm run cv          # Regenerates cv/cv.en.tex and cv/cv.fr.tex
-npm run build       # Validates data, updates fr.review.json, generates OG images, builds dist/
-```
+## Commands
 
-## Scripts
-
-- `npm run dev` — start Astro dev server
-- `npm run validate` — validate schema, EN/FR parity, and integrity rules
-- `npm run cv` — generate `cv/cv.en.tex` and `cv/cv.fr.tex`
-- `npm run lint` — TypeScript strict check (`tsc --noEmit`)
-- `npm test` — run Vitest unit tests (data integrity, shell parser/VFS, triangle geometry)
-- `npm run test:e2e` — run Playwright smoke, accessibility (axe), and screenshot tests
-- `npm run build` — full production static build into `dist/`
+| Command | Does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run validate` | Data checks |
+| `npm run lint` / `npm run typecheck` | ESLint and TypeScript / the same for `.astro` files |
+| `npm test` | Unit tests |
+| `npm run build` | Validates, then builds `dist/` |
+| `npm run budgets` | Size budget, needs `dist/` |
+| `npm run test:e2e` | Browser and accessibility tests against `dist/`, so build first |
+| `npm run cv` | Writes `cv/cv.{en,fr}.tex` (not tracked) |
 
 ## Deployment
 
-The site is pure static HTML/CSS/JS (`output: 'static'`) with no host-specific APIs.
-
-### GitHub Pages (Primary)
-
-1. Push to `main`.
-2. `.github/workflows/ci.yml` validates data, compiles `cv/cv.en.tex` and `cv/cv.fr.tex` using `xu-cheng/latex-action@v3`, runs lint + Vitest + Astro build, and deploys `dist/` to GitHub Pages (`https://mohamedboukra.cv/`).
-3. In repository **Settings → Pages**, set **Source** to **GitHub Actions**.
-
-### Vercel / Render / Netlify (Static Site)
-
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
-- **Node version:** 22
-- If deploying under a subpath, set `site` and `base` in `astro.config.mjs`.
+A push to `main` runs `.github/workflows/ci.yml`: checks, LaTeX compile, build, browser tests, then deploy to GitHub Pages. GitHub Pages cannot send custom headers, so the Content-Security-Policy is a `<meta>` tag added at build by `scripts/csp-integration.ts`.

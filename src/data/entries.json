@@ -43,7 +43,19 @@
     "location": "Algeria",
     "status": "verified",
     "source": "LinkedIn export",
-    "cv": true
+    "cv": true,
+    "phases": [
+      {
+        "key": "team",
+        "start": "2023-02",
+        "end": "2024-06"
+      },
+      {
+        "key": "coach",
+        "start": "2024-06",
+        "end": "present"
+      }
+    ]
   },
   {
     "id": "aoi",
@@ -55,7 +67,19 @@
     "location": "Algeria",
     "status": "verified",
     "source": "LinkedIn export",
-    "cv": true
+    "cv": true,
+    "phases": [
+      {
+        "key": "team",
+        "start": "2023-09",
+        "end": "present"
+      },
+      {
+        "key": "coach",
+        "start": "2024-10",
+        "end": "present"
+      }
+    ]
   },
   {
     "id": "a2sv",
@@ -102,7 +126,8 @@
     "status": "verified",
     "source": "Four certificates, Ministry of National Education, 6 July 2025",
     "cv": true,
-    "editionYear": 2025
+    "editionYear": 2025,
+    "event": "almo-2025"
   },
   {
     "id": "aoa-trainer",
@@ -139,7 +164,8 @@
     "status": "verified",
     "source": "Two NAOI certificates, April 2025",
     "cv": true,
-    "editionYear": 2025
+    "editionYear": 2025,
+    "event": "naoi-2025"
   },
   {
     "id": "naoi-2025-organizer-tester",
@@ -180,7 +206,8 @@
     "status": "verified",
     "source": "ALMO 2025 certificate (6 July 2025)",
     "cv": true,
-    "editionYear": 2025
+    "editionYear": 2025,
+    "event": "almo-2025"
   },
   {
     "id": "almo-2025-coach-ledger",
@@ -195,7 +222,8 @@
     "status": "verified",
     "source": "ALMO 2025 certificate (6 July 2025)",
     "cv": true,
-    "editionYear": 2025
+    "editionYear": 2025,
+    "event": "almo-2025"
   },
   {
     "id": "almo-2025-organizer-ledger",
@@ -210,7 +238,8 @@
     "status": "verified",
     "source": "ALMO 2025 certificate (6 July 2025)",
     "cv": true,
-    "editionYear": 2025
+    "editionYear": 2025,
+    "event": "almo-2025"
   },
   {
     "id": "almo-2025-corrector-ledger",
@@ -225,7 +254,8 @@
     "status": "verified",
     "source": "ALMO 2025 certificate (6 July 2025)",
     "cv": true,
-    "editionYear": 2025
+    "editionYear": 2025,
+    "event": "almo-2025"
   },
   {
     "id": "naoi-2025-committee-ledger",
@@ -240,7 +270,8 @@
     "status": "verified",
     "source": "NAOI 2025 committee certificate",
     "cv": true,
-    "editionYear": 2025
+    "editionYear": 2025,
+    "event": "naoi-2025"
   },
   {
     "id": "naoi-2025-invigilator-ledger",
@@ -255,7 +286,8 @@
     "status": "verified",
     "source": "NAOI 2025 invigilator certificate",
     "cv": true,
-    "editionYear": 2025
+    "editionYear": 2025,
+    "event": "naoi-2025"
   },
   {
     "id": "bmo-2024",

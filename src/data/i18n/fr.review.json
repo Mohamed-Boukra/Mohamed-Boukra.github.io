@@ -49,7 +49,7 @@
     },
     "fr": {
       "title": "Entraîneur et membre du staff (auparavant membre de l'équipe)",
-      "summary": "Entraîneur et membre du staff à l'Algerian Mathematical Olympiad (juin 2024 – présent) ; auparavant membre de l'équipe nationale (fév. 2023 – juin 2024).",
+      "summary": "Entraîneur et membre du staff (juin 2024 – présent) ; auparavant membre de l'équipe (févr. 2023 – juin 2024).",
       "bullets": [
         {
           "text": "Entraînement de plus de 100 lycéens pour les compétitions nationales et internationales de mathématiques.",
@@ -120,7 +120,7 @@
   "almo-2025": {
     "en": {
       "title": "Algerian Mathematical Olympiad — 2nd Edition",
-      "summary": "Served as organizer, corrector, problem-selection committee member and coach (21 June – 8 July 2025; four certificates issued by the Ministry of National Education, 6 July 2025).",
+      "summary": "Served as organiser, corrector, problem-selection committee member and coach (21 June – 8 July 2025; four certificates issued by the Ministry of National Education, 6 July 2025).",
       "bullets": [
         {
           "text": "National finals with 200+ participants.",
@@ -218,7 +218,7 @@
   "almo-2025-organizer-ledger": {
     "en": {
       "title": "Algerian Mathematical Olympiad — 2nd Edition",
-      "summary": "Organizer, 21 June – 8 July 2025."
+      "summary": "Organiser, 21 June – 8 July 2025."
     },
     "fr": {
       "title": "Algerian Mathematical Olympiad — 2e édition",
@@ -323,7 +323,7 @@
     },
     "fr": {
       "title": "BEA Digital KYC — Vérification d'identité biométrique par IA",
-      "highlight": "2e place à TechnoCraft 2026",
+      "highlight": "2e place (finaliste) à TechnoCraft 2026",
       "summary": "Solution mobile complète de KYC et d'authentification biométrique réalisée par une équipe de quatre personnes lors de TechnoCraft 2026 (2e édition, GDG On Campus ENSIA & Banque Extérieure d'Algérie, 26–28 nov. 2026) pour l'entrée en relation à distance avec la carte nationale biométrique algérienne.",
       "bullets": [
         "Architecture « zero-trust » : le client Android (Flutter et Google ML Kit) sert uniquement d'assistant de capture guidée ; un backend FastAPI accéléré par CUDA exécute un pipeline en 7 étapes à court-circuit (défi à usage unique, contrôle qualité, détection de vivacité active aléatoire, réflexion d'écran, ensemble anti-usurpation passif, cohérence intra-session, appariement ArcFace 1:1 et détection de doublons 1:N).",

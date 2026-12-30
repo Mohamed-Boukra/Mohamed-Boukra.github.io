@@ -1,4 +1,4 @@
-import { getIdentity, getResolvedEntries, getUi, type Locale } from './data';
+import { getIdentity, getResolvedEntries, getUi, safeJson, type Locale } from './data';
 
 export function buildPersonJsonLd(lang: Locale, siteUrl: string): string {
   const identity = getIdentity();
@@ -39,5 +39,5 @@ export function buildPersonJsonLd(lang: Locale, siteUrl: string): string {
     knowsLanguage: identity.languagesSpoken[lang].map((l) => l.name),
   };
 
-  return JSON.stringify(data);
+  return safeJson(data);
 }

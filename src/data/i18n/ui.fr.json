@@ -15,7 +15,13 @@
     "langLabel": "Switch site to English",
     "cvLabel": "Télécharger le CV",
     "menuOpen": "Ouvrir le menu",
-    "menuClose": "Fermer le menu"
+    "menuClose": "Fermer le menu",
+    "guide": "Guide de navigation",
+    "backToTop": "Haut de page",
+    "cv": "CV",
+    "cvChoose": "Choisir une version du CV",
+    "cvDownload": "Télécharger le CV en anglais ou en français",
+    "sound": "Sons de l'interface"
   },
   "sections": {
     "about": "À propos",
@@ -31,6 +37,7 @@
     "journey": "Parcours",
     "competitions": "Compétitions",
     "projects": "Projets",
+    "skills": "Compétences",
     "contact": "Contact"
   },
   "hero": {
@@ -42,73 +49,73 @@
     "introInfo": "informatique",
     "introAfter": ".",
     "ctaWork": "Voir mes travaux",
-    "ctaCv": "Télécharger le CV",
     "portraitAlt": "Portrait de Mohamed Boukra"
   },
   "about": {
     "paragraphs": [
-      "Étudiant en 3e année d'ingénierie en intelligence artificielle à l'ENSIA à Alger. Mon socle vient des mathématiques de compétition : inégalités, théorie des nombres, combinatoire et géométrie euclidienne.",
-      "Depuis 2023, j'évolue dans l'écosystème des olympiades algériennes, passant de candidat en équipe nationale (mathématiques et informatique) à formateur, membre de comités de sélection, entraîneur et responsable des relations extérieures de l'Algerian Mathematical Olympiad.",
-      "Côté logiciel, je construis entre les mathématiques et les machines : solveurs par contraintes et algorithmes génétiques, pipelines biométriques KYC et applications mobiles."
+      "Les mathématiques de compétition m'ont appris à chercher la structure. J'étudie aujourd'hui l'ingénierie en intelligence artificielle à l'ENSIA, à Alger, où je suis en troisième année.",
+      "Depuis 2023, j'évolue au sein des olympiades algériennes : d'abord dans les équipes de mathématiques et d'informatique, puis comme formateur, membre de comités de sélection des problèmes et entraîneur, et désormais comme responsable des relations extérieures de l'Algerian Mathematical Olympiad.",
+      "Côté logiciel, je travaille entre les mathématiques et les machines : solveurs par contraintes et algorithmes évolutionnaires, chaîne d'identification biométrique et applications mobiles."
     ],
     "stats": {
       "certs": "attestations vérifiées",
-      "roles": "rôles olympiques",
+      "roles": "rôles distincts en olympiade",
       "years": "ans en olympiades",
-      "editions": "éditions encadrées"
+      "editions": "éditions d'olympiades servies hors compétition"
     },
     "languagesLabel": "Langues parlées"
   },
   "journey": {
-    "lead": "De la résolution d'épreuves à l'entraînement des équipes et à l'organisation d'olympiades nationales en mathématiques et en informatique.",
-    "branches": {
-      "math": "Mathématiques",
-      "informatics": "Informatique"
+    "lead": "Quatre ans sur une même échelle. On y voit le travail passer de la compétition à l'encadrement, et des problèmes résolus aux systèmes construits.",
+    "lanes": {
+      "compete": "Concourir",
+      "coach": "Encadrer & organiser",
+      "study": "Étudier",
+      "build": "Construire"
     },
-    "stages": [
-      {
-        "id": "contestant",
-        "title": "Candidat",
-        "period": "2023 – 2024",
-        "summary": "Participation aux compétitions internationales de mathématiques et d'informatique — 10e IGO, 12e EMC, 5e OFM et BMO — au sein des équipes nationales."
-      },
-      {
-        "id": "trainer-organizer",
-        "title": "Formateur & Organisateur",
-        "period": "2025",
-        "summary": "Membre de comités de sélection des problèmes, surveillant, correcteur et organisateur d'éditions nationales et continentales (NAOI 2025, ALMO 2025, AOA Rising Stars)."
-      },
-      {
-        "id": "coach",
-        "title": "Entraîneur",
-        "period": "2024 – présent",
-        "summary": "Encadrement de plus de 150 lycéens à l'Algerian Mathematical Olympiad et à l'Algerian Olympiad in Informatics, en parallèle de la formation A2SV."
-      },
-      {
-        "id": "external-relations",
-        "title": "Relations extérieures",
-        "period": "Sept. 2026 – présent",
-        "summary": "Responsable du département des relations extérieures de l'Algerian Mathematical Olympiad, assurant le lien avec les délégations et partenaires."
-      }
-    ],
-    "eventsLabel": "Jalons et attestations associés"
+    "fields": {
+      "math": "Mathématiques",
+      "info": "Informatique",
+      "other": "Autre"
+    },
+    "now": "Aujourd'hui",
+    "chart": "Frise des rôles et événements de 2023 à aujourd'hui",
+    "hint": "Sélectionnez une barre ou un repère pour en voir le détail.",
+    "year": "Mois exact non renseigné",
+    "phases": {
+      "team": "Membre de l'équipe",
+      "coach": "Entraîneur"
+    },
+    "short": {
+      "amo-team": "Équipe AMO",
+      "aoi-team": "Équipe AOI",
+      "amo-coach": "Entraîneur AMO",
+      "aoi-coach": "Entraîneur AOI",
+      "igo-2023": "IGO",
+      "emc-2023": "EMC",
+      "ofm-2024": "OFM",
+      "bmo-2024": "BMO 2024",
+      "aoa-trainer": "Formateur AOA",
+      "naoi-2025": "NAOI",
+      "almo-2025": "ALMO 2025",
+      "ofm-2026-observer": "Observateur OFM",
+      "amo-external-relations": "Relations ext.",
+      "bac": "Baccalauréat",
+      "ensia": "ENSIA, ingénierie IA",
+      "a2sv": "Stage A2SV",
+      "exam-scheduler": "Planif. examens",
+      "bea-kyc": "BEA KYC"
+    },
+    "asList": "Lire la frise sous forme de liste"
   },
   "labels": {
-    "selfReported": "déclaré",
     "certificate": "Attestation",
-    "certificates": "Attestations",
     "viewCertificate": "Voir l'attestation",
-    "present": "présent",
     "allRoles": "Tous",
     "filterByRole": "Filtrer par rôle",
-    "featuredProjects": "Projets sélectionnés",
     "communityProjects": "Communauté",
-    "alsoOnGithub": "Autres dépôts",
     "teamOf": "Équipe de",
     "solo": "Solo",
-    "myRole": "Ma contribution",
-    "stack": "Technologies",
-    "copyEmail": "Copier l'e-mail",
     "copied": "Copié",
     "showPhone": "Afficher le téléphone",
     "phoneLabel": "Téléphone",
@@ -122,17 +129,20 @@
       "mobileAndWeb": "Mobile & Web",
       "tools": "Ingénierie & Outils"
     },
-    "provenIn": "Utilisé dans",
-    "exploreCertificates": "Parcourir la galerie",
-    "exploreSkills": "Entrer dans l'univers",
     "backToPortfolio": "Retour au portfolio",
     "corridorGrid": "Vue grille",
     "corridorWalk": "Vue galerie",
-    "skillsSearchPlaceholder": "Chercher (ex : teaching, mobile, C++)...",
-    "skillsSelectPrompt": "Sélectionnez une compétence pour voir les projets et événements associés.",
-    "readMore": "Lire la suite",
-    "readLess": "Réduire",
-    "nowPrefix": "En ce moment :"
+    "nowPrefix": "En ce moment :",
+    "exploreCertificates": "Ouvrir la galerie",
+    "events": {
+      "almo-2025": "21 juin – 8 juillet 2025 · quatre rôles attestés",
+      "naoi-2025": "19 avril 2025 · deux rôles attestés"
+    },
+    "undated": "Olympiade nationale",
+    "skillsLegend": "En gras : utilisée dans au moins deux projets présentés",
+    "bacAverage": "Moyenne au baccalauréat",
+    "soundOn": "Son activé",
+    "soundOff": "Son désactivé"
   },
   "roles": {
     "contestant": "Candidat",
@@ -149,48 +159,71 @@
     "contributor": "Contributeur"
   },
   "contact": {
-    "headline": "Échangeons ou collaborons.",
-    "subline": "Ouvert aux stages en ingénierie IA, aux collaborations de recherche et aux projets olympiques.",
+    "headline": "Travaillons sur un problème difficile.",
+    "subline": "Ouvert aux stages en ingénierie IA, aux collaborations de recherche et aux projets autour des olympiades.",
     "github": "GitHub",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "copy": "Copier l'adresse",
+    "write": "M'écrire",
+    "revealPhone": "Afficher le numéro de téléphone",
+    "timezone": "Algérie (UTC+1)"
   },
   "terminal": {
     "title": "mohamed — terminal",
-    "welcome": "Terminal interactif. Tapez 'help' ou choisissez une commande ci-dessous. Échap ou ~ pour fermer.",
-    "prompt": "guest@mohamed:~$",
-    "inputLabel": "Commande du terminal",
-    "unknownCommand": "Commande inconnue : '{cmd}'. Vouliez-vous dire '{suggestion}' ? Tapez 'help' pour la liste.",
-    "unknownNoSuggestion": "Commande inconnue : '{cmd}'. Tapez 'help' pour voir les commandes.",
-    "missingArg": "Argument manquant. Essayez : {usage}",
-    "notFound": "{path} : Aucun fichier ou dossier de ce type",
-    "isDirectory": "{path} : Est un dossier",
-    "notDirectory": "{path} : N'est pas un dossier",
-    "themeChanged": "Thème changé en '{theme}'.",
-    "themeList": "Thèmes disponibles : light, dark. Actuel : {current}.",
-    "langSwitching": "Passage de la langue vers {lang}...",
-    "downloadingCv": "Ouverture du CV PDF ({lang})...",
-    "helpHeader": "Commandes disponibles :",
-    "helpCommands": {
-      "help": "Afficher les commandes disponibles",
-      "about": "Afficher le résumé du profil",
-      "ls": "Lister le contenu du dossier",
-      "cd": "Changer de dossier courant",
-      "cat": "Afficher le contenu d'un fichier",
-      "projects": "Lister les projets (--tech <nom>)",
-      "competitions": "Lister les compétitions (--role <rôle>, --year <aaaa>)",
-      "skills": "Lister les compétences par groupe",
-      "contact": "Afficher les coordonnées (--copy)",
-      "cv": "Ouvrir le CV PDF (--lang en|fr)",
-      "theme": "Changer le thème (light | dark)",
-      "lang": "Changer la langue (en | fr)",
-      "clear": "Effacer le terminal",
-      "exit": "Fermer le terminal"
-    }
+    "close": "Fermer",
+    "keys": "Touches du terminal"
   },
   "rootRedirect": {
-    "title": "Mohamed Boukra — Portfolio",
+    "title": "Mohamed Boukra",
     "choosing": "Sélection de la langue...",
     "enLink": "English (/en/)",
     "frLink": "Français (/fr/)"
+  },
+  "cv": {
+    "experience": "Expérience",
+    "languages": "Langages",
+    "mobileAndBackend": "Mobile & Backend",
+    "tools": "Outils",
+    "systems": "Systèmes",
+    "familiar": "Notions"
+  },
+  "notFound": {
+    "text": "Cette page n'existe pas. La tête la cherche aussi.",
+    "back": "Retour au portfolio"
+  },
+  "projects": {
+    "details": "Détails techniques",
+    "pipelineCaption": "Sept contrôles, dans l'ordre. Le premier échec arrête tout.",
+    "pipeline": [
+      "Défi à usage unique",
+      "Contrôle qualité",
+      "Vivacité active",
+      "Réflexion d'écran",
+      "Anti-usurpation passif",
+      "Cohérence intra-session",
+      "Correspondance 1:1, doublons 1:N"
+    ],
+    "figures": [
+      {
+        "value": "780",
+        "label": "étudiants dans le jeu de données"
+      },
+      {
+        "value": "29 + 26",
+        "label": "examens sur deux semestres"
+      },
+      {
+        "value": "4",
+        "label": "solveurs comparés"
+      },
+      {
+        "value": "0",
+        "label": "violation de contrainte stricte"
+      }
+    ]
+  },
+  "gallery": {
+    "prev": "Attestation précédente",
+    "next": "Attestation suivante"
   }
 }

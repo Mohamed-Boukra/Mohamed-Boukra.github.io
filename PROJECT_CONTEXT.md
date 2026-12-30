@@ -1859,7 +1859,7 @@ function makeTestContext(lang: 'en' | 'fr' = 'en'): ShellContext {
   const entries = getResolvedEntries(lang);
   const puzzles = getPuzzles();
   const stats = computeHeroStats();
-  const phoneDecoded = '+213 780 38 28 96';
+  const phoneDecoded = '[phone removed]';
   const vfsRoot = buildVirtualFs({ lang, ui, identity, entries, puzzles, phoneDecoded });
 
   const discoveries = new Set<string>();
@@ -3299,8 +3299,8 @@ test.describe('No-JS rendering', () => {
       expect(res?.status()).toBe(200);
       await expect(page.locator('h1')).toBeVisible();
       const html = await page.content();
-      expect(html).not.toContain('0780382896');
-      expect(html).not.toContain('780 38 28 96');
+      expect(html).not.toContain('[phone removed]');
+      expect(html).not.toContain('[phone removed]');
       expect(html.toLowerCase()).not.toContain('gcpc');
     }
   });

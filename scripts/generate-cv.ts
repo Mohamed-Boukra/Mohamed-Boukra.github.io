@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getIdentity, getResolvedEntries, getUi, type Locale, type ResolvedEntry } from '../src/lib/data';
 import { formatDateRange } from '../src/lib/format';
-import { sortReverseChrono } from '../src/lib/career';
+import { groupByEvent, repeatsOrg, sortReverseChrono } from '../src/lib/career';
 
 function texEscape(str: string): string {
   return str
@@ -30,7 +30,7 @@ function renderEntryLatex(entry: ResolvedEntry, lang: Locale): string {
   const lines: string[] = [];
   lines.push(`\\noindent\\textbf{${title}} \\hfill {\\small\\ttfamily ${texEscape(date)}}\\\\`);
   lines.push(`{\\small\\itshape ${orgLine}}\\\\`);
-  lines.push(`${texEscape(entry.text.summary)}`);
+  if (!repeatsOrg(entry)) lines.push(texEscape(entry.text.summary));
 
   if (entry.text.bullets?.length) {
     lines.push('\\begin{itemize}');
@@ -64,22 +64,24 @@ function generateForLang(lang: Locale): string {
 
   const compLines = [
     '\\begin{itemize}',
-    ...competitions.map((c) => {
+    ...groupByEvent(competitions).map((parts) => {
+      const c = parts[0]!;
       const d = formatDateRange(c.start, c.end, lang);
-      const role = c.role ? `[${ui.roles[c.role]}]` : '';
-      return `  \\item \\textbf{${texEscape(c.text.title)}} {\\small\\ttfamily ${texEscape(role)}} (${texEscape(d || '—')})`;
+      const roles = parts.flatMap((p) => (p.role ? [ui.roles[p.role]] : [])).join(', ');
+      const when = d ? ` (${texEscape(d)})` : '';
+      return `  \\item \\textbf{${texEscape(c.text.title)}}, ${texEscape(roles)}${when}`;
     }),
     '\\end{itemize}',
   ].join('\n');
 
   const s = identity.skills;
-  const g = ui.labels.skillGroups;
+  const g = ui.cv;
   const skillsLines = [
     `\\noindent\\textbf{${texEscape(g.languages)}:} ${texEscape(s.languages.join(', '))}\\\\`,
-    `\\textbf{${texEscape(g.aiAndBackend)}:} ${texEscape(s.mobileAndBackend.join(', '))}\\\\`,
+    `\\textbf{${texEscape(g.mobileAndBackend)}:} ${texEscape(s.mobileAndBackend.join(', '))}\\\\`,
     `\\textbf{${texEscape(g.tools)}:} ${texEscape(s.tools.join(', '))}\\\\`,
-    `\\textbf{Systems:} ${texEscape(s.systems.join(', '))}\\\\`,
-    `\\textbf{Familiar:} ${texEscape(s.familiar.join(', '))}`,
+    `\\textbf{${texEscape(g.systems)}:} ${texEscape(s.systems.join(', '))}\\\\`,
+    `\\textbf{${texEscape(g.familiar)}:} ${texEscape(s.familiar.join(', '))}`,
   ].join('\n');
 
   const langsLine = identity.languagesSpoken[lang]
@@ -92,7 +94,7 @@ function generateForLang(lang: Locale): string {
       ? `Généré depuis ${identity.siteUrl} le ${today}`
       : `Generated from ${identity.siteUrl} on ${today}`;
 
-  const expTitle = lang === 'fr' ? 'Expérience' : 'Experience';
+  const expTitle = ui.cv.experience;
 
   return template
     .replace('%%BABEL%%', babel)

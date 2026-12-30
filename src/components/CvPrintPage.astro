@@ -1,7 +1,7 @@
 ---
 import { getIdentity, getResolvedEntries, getUi, type Locale } from '../lib/data';
 import { formatDateRange } from '../lib/format';
-import { sortReverseChrono } from '../lib/career';
+import { groupByEvent, repeatsOrg, sortReverseChrono } from '../lib/career';
 
 interface Props {
   lang: Locale;
@@ -15,7 +15,7 @@ const education = entries.filter((e) => e.kind === 'education').sort(sortReverse
 const experience = entries.filter((e) => e.kind === 'experience').sort(sortReverseChrono);
 const competitions = entries.filter((e) => e.kind === 'competition').sort(sortReverseChrono);
 const projects = entries.filter((e) => e.kind === 'project');
-const phone = Buffer.from(identity.phoneB64, 'base64').toString('utf8');
+const competitionGroups = groupByEvent(competitions);
 const today = new Date().toISOString().slice(0, 10);
 const footerGen =
   lang === 'fr'
@@ -41,6 +41,8 @@ const footerGen =
         margin: 0 auto;
         padding: 16px;
       }
+      #cv-phone { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+      #cv-phone.is-shown { text-decoration: none; cursor: text; user-select: text; }
       header { text-align: center; margin-bottom: 10px; }
       h1 { font-size: 16pt; margin: 0 0 3px 0; }
       .meta { font-family: ui-monospace, Consolas, monospace; font-size: 8pt; color: #444; }
@@ -55,7 +57,7 @@ const footerGen =
       }
       .item { margin-bottom: 6px; page-break-inside: avoid; }
       .row { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
-      .date { font-family: ui-monospace, Consolas, monospace; font-size: 8pt; font-weight: 400; }
+      .date { font-family: ui-monospace, Consolas, monospace; font-size: 8pt; font-weight: 400; white-space: nowrap; }
       .org { font-style: italic; font-size: 8.8pt; color: #333; }
       ul { margin: 2px 0 0 0; padding-left: 16px; }
       li { margin-bottom: 1px; }
@@ -74,7 +76,8 @@ const footerGen =
     <header>
       <h1>{identity.name}</h1>
       <div class="meta">
-        {identity.location[lang]} | {identity.email} | {phone}
+        {identity.location[lang]} | {identity.email} |
+        <button type="button" id="cv-phone" data-b64={identity.phoneB64}>{ui.contact.revealPhone}</button>
       </div>
       <div class="meta">
         {identity.github} | {identity.linkedin} | {identity.siteUrl}
@@ -95,7 +98,7 @@ const footerGen =
       </div>
     ))}
 
-    <h2>{lang === 'fr' ? 'Expérience' : 'Experience'}</h2>
+    <h2>{ui.cv.experience}</h2>
     {experience.map((e) => (
       <div class="item">
         <div class="row">
@@ -103,7 +106,7 @@ const footerGen =
           <span class="date">{formatDateRange(e.start, e.end, lang)}</span>
         </div>
         <div class="org">{e.org}</div>
-        <div>{e.text.summary}</div>
+        {!repeatsOrg(e) && <div>{e.text.summary}</div>}
         {e.text.bullets && (
           <ul>
             {e.text.bullets.map((b) =>
@@ -120,11 +123,16 @@ const footerGen =
 
     <h2>{ui.sections.competitions}</h2>
     <ul>
-      {competitions.map((c) => (
-        <li>
-          <strong>{c.text.title}</strong> [{c.role ? ui.roles[c.role] : ''}] ({formatDateRange(c.start, c.end, lang) || '—'})
-        </li>
-      ))}
+      {competitionGroups.map((parts) => {
+        const c = parts[0]!;
+        const when = formatDateRange(c.start, c.end, lang);
+        const roles = parts.flatMap((p) => (p.role ? [ui.roles[p.role]] : [])).join(', ');
+        return (
+          <li>
+            <strong>{c.text.title}</strong>, {roles}{when ? ` (${when})` : ''}
+          </li>
+        );
+      })}
     </ul>
 
     <h2>{ui.sections.projects}</h2>
@@ -140,11 +148,11 @@ const footerGen =
 
     <h2>{ui.sections.skills}</h2>
     <div>
-      <strong>{ui.labels.skillGroups.languages}:</strong> {identity.skills.languages.join(', ')}<br />
-      <strong>{ui.labels.skillGroups.aiAndBackend}:</strong> {identity.skills.mobileAndBackend.join(', ')}<br />
-      <strong>{ui.labels.skillGroups.tools}:</strong> {identity.skills.tools.join(', ')}<br />
-      <strong>Systems:</strong> {identity.skills.systems.join(', ')}<br />
-      <strong>Familiar:</strong> {identity.skills.familiar.join(', ')}
+      <strong>{ui.cv.languages}:</strong> {identity.skills.languages.join(', ')}<br />
+      <strong>{ui.cv.mobileAndBackend}:</strong> {identity.skills.mobileAndBackend.join(', ')}<br />
+      <strong>{ui.cv.tools}:</strong> {identity.skills.tools.join(', ')}<br />
+      <strong>{ui.cv.systems}:</strong> {identity.skills.systems.join(', ')}<br />
+      <strong>{ui.cv.familiar}:</strong> {identity.skills.familiar.join(', ')}
     </div>
 
     <h2>{ui.about.languagesLabel}</h2>
@@ -153,5 +161,16 @@ const footerGen =
     <footer>
       <span>{footerGen}</span>
     </footer>
+    <script>
+      // The number stays encoded in the HTML; it appears on click or when printing.
+      const btn = document.getElementById('cv-phone');
+      const show = () => {
+        if (!btn?.dataset.b64) return;
+        btn.textContent = atob(btn.dataset.b64);
+        btn.classList.add('is-shown');
+      };
+      btn?.addEventListener('click', show);
+      window.addEventListener('beforeprint', show);
+    </script>
   </body>
 </html>

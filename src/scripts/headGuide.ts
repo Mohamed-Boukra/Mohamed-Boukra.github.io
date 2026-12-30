@@ -1,135 +1,9 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-
-export interface HeadModeOptions {
-  containerId: string;
-  lostMode?: boolean;
-}
-
-function hasWebGL(): boolean {
-  try {
-    const c = document.createElement('canvas');
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
-
-export async function mountPointCloudHead(opts: HeadModeOptions): Promise<void> {
-  const stage = document.getElementById(opts.containerId);
-  if (!stage || !hasWebGL()) return;
-
-  const reducedMotion =
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isMobile = window.innerWidth < 768;
-
-  const loader = new GLTFLoader();
-  loader.setMeshoptDecoder(MeshoptDecoder);
-
-  let gltf;
-  try {
-    gltf = await loader.loadAsync(isMobile ? '/models/avatar-mobile.glb' : '/models/avatar.glb');
-  } catch {
-    return;
-  }
-
-  const canvas = document.createElement('canvas');
-  canvas.className = 'contact-head-canvas';
-  canvas.setAttribute('aria-hidden', 'true');
-  stage.appendChild(canvas);
-
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 0, 2.65);
-
-  const group = new THREE.Group();
-  const root = gltf.scene;
-  const box = new THREE.Box3().setFromObject(root);
-  const size = box.getSize(new THREE.Vector3());
-  const center = box.getCenter(new THREE.Vector3());
-  const normScale = 1.25 / (Math.max(size.x, size.y, size.z) || 1);
-  root.scale.setScalar(normScale);
-  root.position.set(-center.x * normScale, -center.y * normScale, -center.z * normScale);
-
-  const pointCoords: number[] = [];
-  root.updateMatrixWorld(true);
-  root.traverse((obj) => {
-    if (!(obj instanceof THREE.Mesh)) return;
-    const pos = obj.geometry.attributes.position;
-    if (!pos) return;
-    const stride = Math.max(1, Math.floor(pos.count / (isMobile ? 3500 : 7500)));
-    const v = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i += stride) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(obj.matrixWorld);
-      pointCoords.push(v.x, v.y, v.z);
-    }
-  });
-
-  const ptsGeo = new THREE.BufferGeometry();
-  ptsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pointCoords, 3));
-  const ptsMat = new THREE.PointsMaterial({ color: 0x4d45e2, size: 0.015, transparent: true, opacity: 0.85 });
-  group.add(new THREE.Points(ptsGeo, ptsMat));
-  scene.add(group);
-
-  const resize = () => {
-    const r = stage.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0) {
-      renderer.setSize(r.width, r.height, false);
-      camera.aspect = r.width / r.height;
-      camera.updateProjectionMatrix();
-    }
-  };
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
-
-  let t = 0;
-  const loop = () => {
-    t += 0.016;
-    if (opts.lostMode) {
-      group.rotation.y = Math.sin(t * 0.75) * 0.45;
-      group.rotation.x = Math.sin(t * 1.15) * 0.14;
-    }
-    renderer.render(scene, camera);
-    if (!reducedMotion) requestAnimationFrame(loop);
-  };
-  if (reducedMotion) renderer.render(scene, camera);
-  else requestAnimationFrame(loop);
-}
-
-const SPEECH_LINES: Record<'en' | 'fr', Record<string, string>> = {
-  en: {
-    about: 'Numbers from verified records.',
-    journey: 'Two branches: maths and informatics.',
-    competitions: 'Filter by role or open the gallery.',
-    projects: 'Scroll through every project and its details.',
-    education: 'ENSIA AI engineering, class of 2029.',
-    skills: 'Core skills are highlighted in bold.',
-    contact: 'Drag or click a hanging badge.',
-  },
-  fr: {
-    about: 'Chiffres issus de pièces vérifiées.',
-    journey: 'Deux branches : maths et informatique.',
-    competitions: 'Filtrez par rôle ou ouvrez la galerie.',
-    projects: 'Parcourez chaque projet et ses détails.',
-    education: 'ENSIA ingénierie IA, promo 2029.',
-    skills: 'Les compétences clés sont en gras.',
-    contact: 'Tirez ou cliquez un badge suspendu.',
-  },
-};
-
-export function initHeadGuide(lang: 'en' | 'fr'): void {
+export function initHeadGuide(): void {
   const wrap = document.getElementById('head-guide');
   const trigger = document.getElementById('head-guide-btn');
   const canvasWrap = document.getElementById('head-guide-canvas-wrap');
   const ring = document.getElementById('head-guide-ring') as SVGCircleElement | null;
   const menu = document.getElementById('head-guide-menu');
-  const speech = document.getElementById('head-guide-speech');
-  const speechText = document.getElementById('head-guide-speech-text');
-  const speechClose = document.getElementById('head-guide-speech-close');
   if (!wrap || !trigger || !canvasWrap || !menu) return;
 
   const reducedMotion =
@@ -145,14 +19,6 @@ export function initHeadGuide(lang: 'en' | 'fr'): void {
   let targetRow = 2; // center row (0..4)
   let curCol = 4;
   let curRow = 2;
-  let speechDismissed = false;
-  try {
-    speechDismissed = localStorage.getItem('headSpeechDismissed') === '1';
-  } catch {
-    // ignore
-  }
-  const spokenSections = new Set<string>();
-
   const loadSpriteHead = () => {
     if (spriteLoaded) return;
     spriteLoaded = true;
@@ -210,9 +76,19 @@ export function initHeadGuide(lang: 'en' | 'fr'): void {
 
   // Show after leaving hero + update reading progress ring
   const hero = document.getElementById('hero');
+  // Where the margin is too narrow for the head, it steps aside while reading down
+  // and comes back when scrolling up.
+  const roomy = window.matchMedia('(min-width: 1280px)');
+  let lastY = window.scrollY;
+  let goingUp = false;
   const updateVisibility = () => {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) > 6) {
+      goingUp = y < lastY;
+      lastY = y;
+    }
     const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
-    const shouldShow = heroBottom < 120;
+    const shouldShow = heroBottom < 120 && (roomy.matches || goingUp || !menu.hidden);
     wrap.hidden = !shouldShow;
     if (shouldShow && !spriteLoaded) loadSpriteHead();
 
@@ -246,11 +122,21 @@ export function initHeadGuide(lang: 'en' | 'fr'): void {
     trigger.setAttribute('aria-expanded', String(open));
   });
 
+  const closeMenu = () => {
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+  };
+  document.addEventListener('click', (e) => {
+    if (!menu.hidden && !wrap.contains(e.target as Node)) closeMenu();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || menu.hidden) return;
+    closeMenu();
+    trigger.focus({ preventScroll: true });
+  });
+
   menu.querySelectorAll('a, button').forEach((item) => {
-    item.addEventListener('click', () => {
-      menu.hidden = true;
-      trigger.setAttribute('aria-expanded', 'false');
-    });
+    item.addEventListener('click', closeMenu);
   });
 
   document.getElementById('head-guide-terminal')?.addEventListener('click', () => {
@@ -260,40 +146,4 @@ export function initHeadGuide(lang: 'en' | 'fr'): void {
   document.getElementById('head-guide-top')?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   });
-
-  // Speech line per section (at most once per section, dismissible for good)
-  speechClose?.addEventListener('click', () => {
-    speechDismissed = true;
-    if (speech) speech.hidden = true;
-    try {
-      localStorage.setItem('headSpeechDismissed', '1');
-    } catch {
-      // ignore
-    }
-  });
-
-  if ('IntersectionObserver' in window) {
-    const sections = document.querySelectorAll<HTMLElement>('main section[id]');
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (speechDismissed || !speech || !speechText) return;
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const id = entry.target.id;
-          if (id === 'hero' || spokenSections.has(id)) continue;
-          const line = SPEECH_LINES[lang][id];
-          if (!line) continue;
-          spokenSections.add(id);
-          speechText.textContent = line;
-          speech.hidden = false;
-          window.setTimeout(() => {
-            if (speechText.textContent === line) speech.hidden = true;
-          }, 4200);
-          break;
-        }
-      },
-      { threshold: 0.45 }
-    );
-    sections.forEach((s) => io.observe(s));
-  }
 }

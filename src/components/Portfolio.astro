@@ -1,12 +1,15 @@
 ---
 import Header from './Header.astro';
 import CvSheet from './CvSheet.astro';
+import Score from './Score.astro';
 import {
   formatEntryDate,
   getProjectTeamSize,
   type PortfolioViewModel,
 } from '../lib/viewModel';
 import { SKILL_ICON_PATHS } from '../lib/skillIcons';
+import { safeJson } from '../lib/data';
+import { buildTerminalPayload } from '../shell/payload';
 import type { Bullet } from '../data/schema';
 
 interface Props {
@@ -18,49 +21,10 @@ const { lang, ui, identity, stats } = vm;
 
 const renderBulletText = (b: Bullet) => (typeof b === 'string' ? b : b.text);
 
-const timelinePoints = [
-  { id: 'comp-igo-2023', label: '2023 · IGO' },
-  { id: 'comp-emc-2023', label: '2023 · EMC' },
-  { id: 'comp-ofm-2024', label: '2024 · OFM' },
-  { id: 'comp-bmo-2024', label: '2024 · BMO' },
-  { id: 'comp-naoi-2025-committee-ledger', label: '2025 · NAOI' },
-  { id: 'comp-aoa-trainer', label: '2025 · AOA' },
-  { id: 'comp-almo-2025-grouped', label: '2025 · ALMO' },
-  { id: 'comp-ofm-2026-observer', label: '2026 · OFM' },
-];
+const [emailUser, emailHost] = identity.email.split('@');
+const figures: Record<string, typeof ui.projects.figures | undefined> = { 'exam-scheduler': ui.projects.figures };
 
-const shellPayload = JSON.stringify({
-  lang,
-  identity: {
-    name: identity.name,
-    nameAr: identity.nameAr,
-    handle: identity.handle,
-    location: identity.location[lang],
-    email: identity.email,
-    phoneB64: identity.phoneB64,
-    phoneLocalB64: identity.phoneLocalB64,
-    github: identity.github,
-    linkedin: identity.linkedin,
-    siteUrl: identity.siteUrl,
-    languagesSpoken: identity.languagesSpoken[lang],
-    skills: identity.skills,
-  },
-  stats,
-  ui: {
-    terminal: ui.terminal,
-    labels: ui.labels,
-    roles: ui.roles,
-    about: ui.about,
-  },
-  entries: [
-    ...vm.education,
-    ...vm.experience,
-    ...vm.competitions,
-    ...vm.projectsFeatured,
-    ...vm.projectsCommunity,
-  ],
-  careerGitLog: vm.careerGitLog,
-});
+const shellPayload = safeJson(buildTerminalPayload(vm));
 ---
 
 <a class="skip-link" href="#main-content">{ui.meta.skipToContent}</a>
@@ -86,9 +50,6 @@ const shellPayload = JSON.stringify({
           <a class="btn-primary" href="#projects">{ui.hero.ctaWork}</a>
           <CvSheet lang={lang} variant="hero" />
         </div>
-        <p class="hero-now">
-          <strong>{ui.labels.nowPrefix}</strong> {vm.nowLine}
-        </p>
       </div>
 
       <div class="col-5">
@@ -108,125 +69,60 @@ const shellPayload = JSON.stringify({
         </div>
       </div>
     </div>
+    <div class="container">
+      <ul class="now-list" aria-label={ui.labels.nowPrefix.replace(/\s*:$/, '')}>
+        {vm.now.map((e) => (
+          <li>
+            <strong>{e.org}</strong>
+            <span>{e.phases ? ui.journey.phases.coach : e.text.title}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 
   <!-- 2. ABOUT -->
   <section class="section" id="about" data-bg-mode="flow">
     <div class="container">
-      <div class="section-head" data-reveal>
-        <h2>{ui.sections.about}</h2>
-      </div>
-      <div class="grid-12">
-        <div class="col-7" data-reveal>
-          {ui.about.paragraphs.map((p) => (
-            <p>{p}</p>
-          ))}
-          <div class="spoken-langs" aria-label={ui.about.languagesLabel}>
+      <h2 class="visually-hidden">{ui.sections.about}</h2>
+      <div class="about-grid">
+        <p class="about-lead" data-reveal>{ui.about.paragraphs[0]}</p>
+        <div class="about-body" data-reveal>
+          {ui.about.paragraphs.slice(1).map((p) => <p>{p}</p>)}
+          <p class="spoken-langs">
+            <span class="visually-hidden">{ui.about.languagesLabel}: </span>
             {identity.languagesSpoken[lang].map((l) => (
-              <div class="spoken-lang-item">
-                <span class="spoken-lang-name">{l.name}</span>
-                <span class="spoken-lang-level">{l.level}</span>
-              </div>
+              <span><strong>{l.name}</strong> {l.level}</span>
             ))}
-          </div>
-        </div>
-        <div class="col-5" data-reveal>
-          <div class="stats-grid">
-            <div>
-              <div class="stat-value">{stats.certsCount}</div>
-              <div class="stat-label">{ui.about.stats.certs}</div>
-            </div>
-            <div>
-              <div class="stat-value">{stats.rolesCount}</div>
-              <div class="stat-label">{ui.about.stats.roles}</div>
-            </div>
-            <div>
-              <div class="stat-value">{stats.yearsActive}+</div>
-              <div class="stat-label">{ui.about.stats.years}</div>
-            </div>
-            <div>
-              <div class="stat-value">{stats.editionsServed}</div>
-              <div class="stat-label">{ui.about.stats.editions}</div>
-            </div>
-          </div>
+          </p>
         </div>
       </div>
+      <dl class="figures" data-reveal>
+        {[
+          [String(stats.certsCount), ui.about.stats.certs],
+          [String(stats.rolesCount), ui.about.stats.roles],
+          [`${stats.yearsActive}+`, ui.about.stats.years],
+          [String(stats.editionsServed), ui.about.stats.editions],
+        ].map(([value, label]) => (
+          <div><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
     </div>
   </section>
 
   <!-- 3. JOURNEY -->
-  <section class="section" id="journey" data-bg-mode="path">
+  <section class="section score-section" id="journey" data-bg-mode="none">
     <div class="container">
       <div class="section-head" data-reveal>
         <h2>{ui.sections.journey}</h2>
         <p class="section-lead">{ui.journey.lead}</p>
-        <div class="journey-branch-legend" aria-hidden="true">
-          <span class="branch-badge is-math">{ui.journey.branches.math}</span>
-          <span class="branch-badge is-info">{ui.journey.branches.informatics}</span>
-        </div>
       </div>
-
-      <div class="journey-layout">
-        <div class="journey-track" aria-hidden="true">
-          <svg class="journey-svg" id="journey-svg" viewBox="0 0 64 400" preserveAspectRatio="none">
-            <path class="journey-path-bg" d="M 20 8 L 20 392" />
-            <path class="journey-path-bg" d="M 46 8 C 46 110, 20 150, 20 210" />
-            <path class="journey-path-active" id="journey-path-main" d="M 20 8 L 20 392" />
-            <path class="journey-path-math" id="journey-path-branch" d="M 46 8 C 46 110, 20 150, 20 210" />
-          </svg>
-        </div>
-
-        <div class="journey-stages">
-          {vm.journeyStages.map((stage) => (
-            <article class="journey-node" data-journey-node={stage.id} data-reveal>
-              <button
-                type="button"
-                class="journey-trigger"
-                aria-expanded="true"
-                aria-controls={`journey-panel-${stage.id}`}
-                data-journey-toggle
-              >
-                <span class="journey-stage-title">{stage.title}</span>
-                <span class="journey-period">{stage.period}</span>
-              </button>
-              <p class="journey-summary">{stage.summary}</p>
-              <div
-                class="journey-events"
-                id={`journey-panel-${stage.id}`}
-                data-journey-panel
-              >
-                {stage.entries.map((entry) => (
-                  <div class="journey-event-row">
-                    <div>
-                      <span class="journey-event-title">{entry.text.title}</span>
-                      {formatEntryDate(entry, lang) && (
-                        <span class="muted"> · {formatEntryDate(entry, lang)}</span>
-                      )}
-                    </div>
-                    {entry.resolvedEvidence.length > 0 && (
-                      <a
-                        class="cert-btn"
-                        href={entry.resolvedEvidence[0]}
-                        target="_blank"
-                        rel="noopener"
-                        data-cert-src={entry.resolvedEvidence[0]}
-                        data-cert-title={entry.text.title}
-                      >
-                        {ui.labels.viewCertificate}
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
+      <Score score={vm.score} ui={ui} />
     </div>
   </section>
 
   <!-- 4. COMPETITIONS & CERTIFICATES -->
-  <section class="section" id="competitions" data-bg-mode="path">
+  <section class="section" id="competitions" data-bg-mode="flow">
     <div class="container">
       <div class="section-head section-head-split" data-reveal>
         <h2>{ui.sections.competitions}</h2>
@@ -244,76 +140,43 @@ const shellPayload = JSON.stringify({
         </a>
       </div>
 
-      <!-- One-line olympiad timeline strip -->
-      <nav class="olympiad-strip" aria-label="Olympiad timeline">
-        {timelinePoints.map((pt) => (
-          <button type="button" class="strip-dot" data-timeline-target={pt.id}>
-            {pt.label}
-          </button>
-        ))}
-      </nav>
-
       <div class="filter-bar" role="group" aria-label={ui.labels.filterByRole}>
         <button type="button" class="filter-btn" data-role-filter="all" aria-pressed="true">
           {ui.labels.allRoles}
         </button>
-        {vm.competitionRoles.map((role) => (
+        {vm.competitionRoles.map(({ role, count }) => (
           <button type="button" class="filter-btn" data-role-filter={role} aria-pressed="false">
-            {ui.roles[role]}
+            {ui.roles[role]} <span class="filter-count">{count}</span>
           </button>
         ))}
       </div>
 
       {vm.competitionsByYear.map((group) => (
-        <div class="comp-year-group" data-comp-year-group>
-          <div class="comp-year-heading">{group.year}</div>
-          <ul class="comp-list">
+        <div class="ledger-year" data-comp-year-group>
+          <h3 class:list={['ledger-year-name', { 'is-word': !/^\d+$/.test(group.year) }]}>{group.year}</h3>
+          <ul class="ledger">
             {group.items.map((item) => (
-              <li
-                class="comp-item"
-                id={`comp-${item.id}`}
-                data-comp-roles={item.roles.join(' ')}
-              >
-                <div class="comp-main">
-                  <div class="comp-title">{item.title}</div>
-                  <div class="comp-meta">
-                    {item.org}
-                    {item.summary ? ` — ${item.summary}` : ''}
-                  </div>
+              <li id={`comp-${item.id}`} data-comp-roles={item.roles.join(' ')}>
+                <div class="ledger-main">
+                  <h4>{item.title}</h4>
+                  <p>{item.summary}</p>
                 </div>
-                <div class="comp-actions">
-                  {item.certs.length > 1 ? (
-                    item.certs.map((c) => (
-                      <a
-                        class="cert-btn"
-                        href={c.src}
-                        target="_blank"
-                        rel="noopener"
-                        data-cert-src={c.src}
-                        data-cert-title={`${item.title} — ${c.label}`}
-                      >
-                        {c.label}
-                      </a>
-                    ))
-                  ) : (
-                    <>
-                      {item.roles.map((r) => (
-                        <span class="role-tag">{ui.roles[r]}</span>
-                      ))}
-                      {item.certs.map((c) => (
+                <div class="ledger-certs">
+                  {item.certs.length > 0
+                    ? item.certs.map((c) => (
                         <a
-                          class="cert-btn"
+                          class="cert-link"
                           href={c.src}
                           target="_blank"
                           rel="noopener"
                           data-cert-src={c.src}
-                          data-cert-title={item.title}
+                          data-cert-title={item.certs.length > 1 ? `${item.title}, ${c.label}` : item.title}
+                          aria-label={`${ui.labels.viewCertificate}: ${item.title}, ${ui.roles[c.role]}`}
                         >
-                          {c.label}
+                          {ui.roles[c.role]}
                         </a>
-                      ))}
-                    </>
-                  )}
+                      ))
+                    : item.roles.map((r) => <span class="ledger-role">{ui.roles[r]}</span>)}
                 </div>
               </li>
             ))}
@@ -330,59 +193,66 @@ const shellPayload = JSON.stringify({
         <h2>{ui.sections.projects}</h2>
       </div>
 
-      <h3 class="sub-block-title">{ui.labels.featuredProjects}</h3>
-
-      <div class="proj-open-list" id="proj-open-list">
-        {vm.projectsFeatured.map((proj, idx) => {
+      <div class="projects">
+        {vm.projectsFeatured.map((proj) => {
           const teamSize = getProjectTeamSize(proj.id);
-          const bullets = (proj.text.bullets ?? []).slice(0, 3);
+          const date = formatEntryDate(proj, lang);
+          const meta = [
+            proj.org,
+            date,
+            teamSize === 1 ? ui.labels.solo : teamSize ? `${ui.labels.teamOf} ${teamSize}` : '',
+          ].filter(Boolean);
           return (
-            <article class={`proj-open-row${idx === 0 ? ' is-current' : ''}`} id={`project-${proj.id}`} data-proj-row data-reveal>
-              <div class="proj-open-left">
-                <span class="proj-open-num">0{idx + 1}</span>
-                <h4 class="proj-open-title">{proj.text.title}</h4>
-                <div class="proj-open-meta">
-                  <span>{proj.org}</span>
-                  {formatEntryDate(proj, lang) && <span>· {formatEntryDate(proj, lang)}</span>}
-                  {teamSize && (
-                    <span>· {teamSize === 1 ? ui.labels.solo : `${ui.labels.teamOf} ${teamSize}`}</span>
-                  )}
-                </div>
-                {proj.text.highlight && (
-                  <p class="project-highlight">{proj.text.highlight}</p>
+            <article class="project" id={`project-${proj.id}`} data-reveal>
+              <header class="project-head">
+                <h3>{proj.text.title.replace(' — ', '\u00a0— ')}</h3>
+                <p class="project-meta">{meta.join(' · ')}</p>
+                {proj.text.highlight && <p class="project-highlight">{proj.text.highlight}</p>}
+              </header>
+              <div class="project-body">
+                <p class="project-summary">{proj.text.summary}</p>
+                {proj.id === 'bea-kyc' && (
+                  <figure class="pipeline">
+                    <ol>
+                      {ui.projects.pipeline.map((stage) => <li><span>{stage}</span></li>)}
+                    </ol>
+                    <figcaption>{ui.projects.pipelineCaption}</figcaption>
+                  </figure>
                 )}
-                {proj.tags && proj.tags.length > 0 && (
-                  <p class="proj-open-tech">{proj.tags.join(' · ')}</p>
+                {figures[proj.id] && (
+                  <dl class="figures is-small">
+                    {figures[proj.id]!.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+                  </dl>
                 )}
-                <div class="project-links">
-                  {proj.links?.map((link) => (
-                    <a href={link.url} target="_blank" rel="noopener">
-                      {link.label} ↗
-                    </a>
-                  ))}
-                  {proj.resolvedEvidence.map((ev) => (
-                    <a
-                      class="cert-btn"
-                      href={ev}
-                      target="_blank"
-                      rel="noopener"
-                      data-cert-src={ev}
-                      data-cert-title={proj.text.title}
-                    >
-                      {ui.labels.viewCertificate}
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              <div class="proj-open-right">
-                <p class="proj-open-summary">{proj.text.summary}</p>
-                {bullets.length > 0 && (
-                  <ul class="project-bullets">
-                    {bullets.map((b) => (
-                      <li>{renderBulletText(b)}</li>
+                {proj.text.bullets && proj.text.bullets.length > 0 && (
+                  <details class="project-details">
+                    <summary>{ui.projects.details}</summary>
+                    <ul>
+                      {proj.text.bullets.map((b) => <li>{renderBulletText(b)}</li>)}
+                    </ul>
+                  </details>
+                )}
+                <p class="project-tech">{(proj.tags ?? []).join(' · ')}</p>
+                {((proj.links?.length ?? 0) > 0 || proj.resolvedEvidence.length > 0) && (
+                  <p class="project-links">
+                    {proj.links?.map((link) => (
+                      <a class="cert-link" href={link.url} target="_blank" rel="noopener" aria-label={`${link.label}: ${proj.text.title}`}>
+                        {link.label} ↗
+                      </a>
                     ))}
-                  </ul>
+                    {proj.resolvedEvidence.map((ev) => (
+                      <a
+                        class="cert-link"
+                        href={ev}
+                        target="_blank"
+                        rel="noopener"
+                        data-cert-src={ev}
+                        data-cert-title={proj.text.title}
+                      >
+                        {ui.labels.viewCertificate}
+                      </a>
+                    ))}
+                  </p>
                 )}
               </div>
             </article>
@@ -418,17 +288,11 @@ const shellPayload = JSON.stringify({
       <div class="edu-list">
         {vm.education.map((edu) => (
           <article class="edu-item" data-reveal>
-            <div class="edu-date">{formatEntryDate(edu, lang)}</div>
+            <p class="edu-date">{formatEntryDate(edu, lang)}</p>
             <div>
               <h3>{edu.text.title}</h3>
-              <p class="muted">{edu.text.summary}</p>
-              {edu.text.bullets && edu.text.bullets.length > 0 && (
-                <ul class="project-bullets">
-                  {edu.text.bullets.map((b) => (
-                    <li>{renderBulletText(b)}</li>
-                  ))}
-                </ul>
-              )}
+              <p>{edu.text.summary}</p>
+              {edu.text.bullets?.map((b) => <p class="muted">{renderBulletText(b)}</p>)}
             </div>
           </article>
         ))}
@@ -441,14 +305,8 @@ const shellPayload = JSON.stringify({
     <div class="container">
       <div class="section-head" data-reveal>
         <h2>{ui.sections.skills}</h2>
+        <p class="section-lead">{ui.labels.skillsLegend}</p>
       </div>
-
-      <p class="skills-dir-legend" data-reveal>
-        <strong>{lang === 'fr' ? 'Gras' : 'Bold'}</strong>
-        <span>= {lang === 'fr' ? 'utilisée dans 2+ projets' : 'used in 2+ projects'}</span>
-        <span aria-hidden="true">·</span>
-        <span class="muted">{lang === 'fr' ? 'Régulier = autre compétence' : 'Regular = single-project or foundation'}</span>
-      </p>
 
       <div class="skills-dir-grid">
         {vm.skillGroups.map((group) => {
@@ -494,6 +352,13 @@ const shellPayload = JSON.stringify({
         <p class="section-lead">{ui.contact.subline}</p>
       </div>
 
+      <div class="contact-mail" data-reveal>
+        <a class="contact-address" href={`mailto:${identity.email}`}>{emailUser}<wbr />@{emailHost}</a>
+        <button type="button" class="btn-secondary" id="copy-email" data-email={identity.email} data-done={ui.labels.copied}>
+          {ui.contact.copy}
+        </button>
+      </div>
+
       <div class="badges-rack" id="contact-badges-stage" data-reveal>
         <div class="badges-rail" aria-hidden="true"></div>
         <svg class="badges-lanyards" id="badges-lanyards-svg" aria-hidden="true"></svg>
@@ -503,18 +368,17 @@ const shellPayload = JSON.stringify({
           <button type="button" class="badge-flip-btn" aria-pressed="false">
             <span class="badge-face badge-front">
               <span class="badge-slot" aria-hidden="true"></span>
-              <span class="badge-tag">01 · {ui.labels.emailLabel}</span>
-              <strong class="badge-title">{lang === 'fr' ? 'Courriel' : 'Email'}</strong>
-              <span class="badge-sub">{identity.email}</span>
+              <strong class="badge-title">{ui.labels.emailLabel}</strong>
+              <span class="badge-sub">{emailUser}<wbr />@{emailHost}</span>
             </span>
             <span class="badge-face badge-back">
               <span class="badge-slot" aria-hidden="true"></span>
-              <strong class="badge-title" data-badge-feedback>{lang === 'fr' ? 'Copié' : 'Copied'}</strong>
-              <span class="badge-sub">{identity.email}</span>
+              <strong class="badge-title" data-badge-feedback>{ui.contact.copy}</strong>
+              <span class="badge-sub">{emailUser}<wbr />@{emailHost}</span>
             </span>
           </button>
           <a class="badge-action-link" href={`mailto:${identity.email}`}>
-            {lang === 'fr' ? 'Écrire ↗' : 'Send mail ↗'}
+            {ui.contact.write}
           </a>
         </article>
 
@@ -523,7 +387,7 @@ const shellPayload = JSON.stringify({
           <button type="button" class="badge-flip-btn" aria-pressed="false">
             <span class="badge-face badge-front">
               <span class="badge-slot" aria-hidden="true"></span>
-              <span class="badge-tag">02 · CODE</span>
+              <span class="badge-tag">Code</span>
               <strong class="badge-title">{ui.contact.github}</strong>
               <span class="badge-sub">@Mohamed-Boukra</span>
             </span>
@@ -543,7 +407,7 @@ const shellPayload = JSON.stringify({
           <button type="button" class="badge-flip-btn" aria-pressed="false">
             <span class="badge-face badge-front">
               <span class="badge-slot" aria-hidden="true"></span>
-              <span class="badge-tag">03 · NETWORK</span>
+              <span class="badge-tag">{lang === 'fr' ? 'Réseau' : 'Network'}</span>
               <strong class="badge-title">{ui.contact.linkedin}</strong>
               <span class="badge-sub">Mohamed Boukra</span>
             </span>
@@ -563,14 +427,13 @@ const shellPayload = JSON.stringify({
           <button type="button" class="badge-flip-btn" aria-pressed="false">
             <span class="badge-face badge-front">
               <span class="badge-slot" aria-hidden="true"></span>
-              <span class="badge-tag">04 · {ui.labels.phoneLabel}</span>
-              <strong class="badge-title">{lang === 'fr' ? 'Téléphone' : 'Phone'}</strong>
+              <strong class="badge-title">{ui.labels.phoneLabel}</strong>
               <span class="badge-sub">{ui.labels.showPhone}</span>
             </span>
             <span class="badge-face badge-back">
               <span class="badge-slot" aria-hidden="true"></span>
               <strong class="badge-title" data-phone-display>+213 •••</strong>
-              <span class="badge-sub">{lang === 'fr' ? 'Algérie (UTC+1)' : 'Algeria (UTC+1)'}</span>
+              <span class="badge-sub">{ui.contact.timezone}</span>
             </span>
           </button>
         </article>
@@ -580,7 +443,7 @@ const shellPayload = JSON.stringify({
           <button type="button" class="badge-flip-btn" aria-pressed="false">
             <span class="badge-face badge-front">
               <span class="badge-slot" aria-hidden="true"></span>
-              <span class="badge-tag">05 · {ui.labels.locationLabel}</span>
+              <span class="badge-tag">{ui.labels.locationLabel}</span>
               <strong class="badge-title">{lang === 'fr' ? 'Alger' : 'Algiers'}</strong>
               <span class="badge-sub">{identity.location[lang]}</span>
             </span>
@@ -608,11 +471,6 @@ const shellPayload = JSON.stringify({
 
 <!-- 3D Head Guide Navigator (appears after leaving Hero) -->
 <div class="head-guide" id="head-guide" hidden>
-  <div class="head-guide-speech" id="head-guide-speech" hidden>
-    <span id="head-guide-speech-text"></span>
-    <button type="button" id="head-guide-speech-close" aria-label={ui.labels.close}>×</button>
-  </div>
-
   <div class="head-guide-menu" id="head-guide-menu" hidden>
     <a href="#about">{ui.sections.about}</a>
     <a href="#journey">{ui.sections.journey}</a>
@@ -623,15 +481,16 @@ const shellPayload = JSON.stringify({
     <a href="#contact">{ui.sections.contact}</a>
     <a href={`/${lang}/explore/certificates/`}>{ui.labels.exploreCertificates}</a>
     <a href={`/Mohamed_Boukra_CV_${lang}.pdf`} target="_blank" rel="noopener">{ui.header.cvLabel}</a>
+    <button type="button" id="sound-toggle" aria-pressed="false" title={ui.header.sound} data-label-on={ui.labels.soundOn} data-label-off={ui.labels.soundOff}>{ui.labels.soundOff}</button>
     <button type="button" id="head-guide-terminal">{ui.header.terminalLabel}</button>
-    <button type="button" id="head-guide-top">{lang === 'fr' ? 'Haut de page' : 'Back to top'}</button>
+    <button type="button" id="head-guide-top">{ui.header.backToTop}</button>
   </div>
 
   <button
     type="button"
     class="head-guide-btn"
     id="head-guide-btn"
-    aria-label={lang === 'fr' ? 'Menu de navigation' : 'Navigation guide'}
+    aria-label={ui.header.guide}
     aria-expanded="false"
     aria-controls="head-guide-menu"
   >
@@ -647,7 +506,7 @@ const shellPayload = JSON.stringify({
 <dialog class="cert-dialog" id="cert-lightbox" aria-labelledby="cert-lightbox-title">
   <div class="cert-dialog-head">
     <strong id="cert-lightbox-title"></strong>
-    <div style="display:flex;gap:0.5rem;align-items:center;">
+    <div class="cert-dialog-actions">
       <a class="cert-btn" id="cert-lightbox-open" href="#" target="_blank" rel="noopener">
         {ui.labels.openNewTab}
       </a>
@@ -659,19 +518,20 @@ const shellPayload = JSON.stringify({
   <div class="cert-dialog-body" id="cert-lightbox-body"></div>
 </dialog>
 
-<!-- Fullscreen xterm.js Terminal -->
-<aside
-  class="terminal-drawer"
-  id="terminal-drawer"
-  role="dialog"
-  aria-label={ui.terminal.title}
-  hidden
->
+<!-- Terminal: bottom sheet on desktop, full screen on phones -->
+<aside class="terminal-drawer" id="terminal-drawer" role="dialog" aria-label={ui.terminal.title} hidden>
+  <div class="terminal-bar">
+    <span class="terminal-title">{ui.terminal.title}</span>
+    <button type="button" class="terminal-close" id="terminal-close">
+      {ui.terminal.close} <kbd aria-hidden="true">Esc</kbd>
+    </button>
+  </div>
   <div class="xterm-mount" id="xterm-mount"></div>
-  <div class="terminal-mobile-keys" aria-label="Terminal keys">
+  <div class="terminal-suggest" id="terminal-suggest"></div>
+  <div class="terminal-mobile-keys" role="group" aria-label={ui.terminal.keys}>
     <button type="button" data-term-key="tab">Tab</button>
-    <button type="button" data-term-key="up">↑</button>
-    <button type="button" data-term-key="down">↓</button>
+    <button type="button" data-term-key="up" aria-label="↑">↑</button>
+    <button type="button" data-term-key="down" aria-label="↓">↓</button>
     <button type="button" data-term-key="ctrlc">Ctrl+C</button>
   </div>
 </aside>
