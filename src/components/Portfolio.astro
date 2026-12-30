@@ -1,8 +1,9 @@
 ---
+import SkillSky from './SkillSky.astro';
+import challenges from '../data/ctf/challenges.json';
 import Header from './Header.astro';
 import CvSheet from './CvSheet.astro';
 import Score from './Score.astro';
-import FieldMap from './FieldMap.astro';
 import {
   formatEntryDate,
   getProjectTeamSize,
@@ -97,7 +98,6 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
             ))}
           </p>
         </div>
-        <FieldMap vm={vm} />
       </div>
       <dl class="figures" data-reveal>
         {[
@@ -319,7 +319,12 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
         <div class="section-glyph" data-glyph="&gt;_" aria-hidden="true"></div>
       </div>
 
-      <div class="skills-dir-grid">
+      <div class="filter-bar skill-switch" id="skill-switch" role="group" aria-label={ui.skillSky.label} hidden>
+        <button type="button" class="filter-btn is-active" data-skill-view="list" aria-pressed="true">{ui.skillSky.list}</button>
+        <button type="button" class="filter-btn" data-skill-view="sky" aria-pressed="false">{ui.skillSky.sky}</button>
+      </div>
+
+      <div class="skills-dir-grid" id="skill-list-view">
         {vm.skillGroups.map((group) => {
           const sortedItems = [...group.items].sort(
             (a, b) => Number(b.projects.length >= 2) - Number(a.projects.length >= 2)
@@ -351,6 +356,14 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
             </section>
           );
         })}
+      </div>
+
+      <SkillSky vm={vm} />
+
+      <div class="ctf-invite" data-reveal>
+        <h3>{ui.ctf.title}</h3>
+        <p>{ui.ctf.text.replace('{n}', String(challenges.length))}</p>
+        <button type="button" class="btn-primary" data-terminal-run="ctf">{ui.ctf.start}</button>
       </div>
     </div>
   </section>

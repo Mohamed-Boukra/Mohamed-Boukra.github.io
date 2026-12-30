@@ -7,11 +7,14 @@ import { getTheme, setBodyScrollLock, setTheme, type Locale } from '../scripts/a
 import { playUiClick } from '../scripts/sound';
 import { completeInput, executeCommand, type TerminalContext } from './commands';
 import { dim, wrap } from './ansi';
+import { buildCtfDir, createCtf, type Challenge } from './ctf';
 import { strings } from './strings';
-import { buildVirtualFs, HOME_DIR, type TerminalPayload } from './vfs';
+import { buildVirtualFs, getNodeAt, HOME_DIR, type TerminalPayload } from './vfs';
 
 const HISTORY_KEY = 'terminalHistory';
-const FIRST_STEPS = ['help', 'timeline', 'projects', 'certs', 'puzzle', './head'];
+const FIRST_STEPS = ['ctf', 'help', 'timeline', 'projects', 'certs', './head'];
+/** Commands that need the challenge data. */
+const GAME = /(^|[|;&]\s*)(ctf|flag|hint|dossier)\b|\bctf\b/;
 
 function loadHistory(): string[] {
   try {
@@ -165,6 +168,7 @@ export async function initShellRuntime(lang: Locale): Promise<void> {
       print(['', ...executeCommand('neofetch', ctx).lines, '', dim(t.motd), '']);
       ready = true;
       newPrompt();
+      void loadGame();
     } else {
       resize();
       term.scrollToBottom();
@@ -250,10 +254,35 @@ export async function initShellRuntime(lang: Locale): Promise<void> {
       document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
     },
     startHead: () => void startHead(),
+    ctf: null,
+    download: (name, bytes) => {
+      const url = URL.createObjectURL(new Blob([bytes as BlobPart]));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+    },
   };
+
+  // The game data is larger than the terminal, so it arrives on its own
+  let game: Promise<void> | null = null;
+  const loadGame = () =>
+    (game ??= import('../data/ctf/challenges.json')
+      .then((m) => {
+        const challenges = m.default as Challenge[];
+        ctx.ctf = createCtf(challenges);
+        const home = getNodeAt(ctx.vfs, HOME_DIR);
+        home?.children?.set('ctf', buildCtfDir(challenges, lang));
+      })
+      .catch(() => {
+        game = null; // try again on the next command
+      }));
+  let busy = false;
 
   function submit() {
     const command = line.trim();
+    if (busy) return;
     leaveInput();
     if (command) {
       if (history.at(-1) !== command) history.push(command);
@@ -263,9 +292,24 @@ export async function initShellRuntime(lang: Locale): Promise<void> {
       } catch {
         // ignore
       }
+      if (!ctx.ctf && GAME.test(command)) {
+        print([dim(t.ctf.loading)]);
+        busy = true;
+        void loadGame().then(() => {
+          busy = false;
+          finish(command);
+        });
+        return;
+      }
+    }
+    finish(command);
+  }
+
+  function finish(command: string) {
+    if (command) {
       const res = executeCommand(command, ctx);
       print(res.isError ? res.lines.map((l) => `\x1b[31m${l}\x1b[0m`) : res.lines);
-      showSuggestions(res.next ?? FIRST_STEPS);
+      showSuggestions(res.next ?? (cwd.startsWith(`${HOME_DIR}/ctf/`) ? ['hint', 'ls', 'ctf list', 'ctf', 'help'] : FIRST_STEPS));
     }
     if (!stopHead) newPrompt();
   }
@@ -326,6 +370,7 @@ export async function initShellRuntime(lang: Locale): Promise<void> {
   };
 
   term.onData((input) => {
+    if (busy) return;
     playUiClick(560, 0.018);
     if (stopHead) {
       if (['q', 'Q', '\x03', '\x1b'].includes(input)) stopHead();
@@ -357,9 +402,15 @@ export async function initShellRuntime(lang: Locale): Promise<void> {
     if (e.key === 'Escape' && !mount.contains(e.target as Node)) close();
   });
   term.onResize(() => {
-    if (ready && !stopHead) render();
+    if (ready && !stopHead && !busy) render();
   });
   window.addEventListener('resize', resize);
   window.visualViewport?.addEventListener('resize', resize);
   window.addEventListener('portfolio:terminal-toggle', () => (isOpen ? close() : open()));
+  window.addEventListener('portfolio:terminal-run', (e) => {
+    open();
+    if (busy || stopHead) return;
+    setLine((e as CustomEvent<string>).detail);
+    submit();
+  });
 }

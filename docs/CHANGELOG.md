@@ -3,7 +3,8 @@
 Entries M0 and later describe the retired man-page site and are kept as history.
 
 ## v11 (branch `v11`, not deployed)
-- About: field map. Drag the head between mathematics, informatics and AI to find ten pieces of work, each linked to its place on the site.
+- Terminal: capture-the-flag game with 50 challenges in six levels. Every flag opens a piece of the dossier (education, skills, certificates, roles, projects). New tools: `base64`, `xxd`, `rot`, `vigenere`, `xor`, `ascii`, `tr`, `rev`, `strings`, `sha256sum`, `download`.
+- Skills: a second view as constellations; a project gathers its skills in orbit. The list stays the default.
 - Large section titles; the background dots gather into a symbol for each section and the logo at Contact.
 - Gallery: dots form the year, details under each certificate, years in the strip, full-window viewer with zoom. The way in is a fan of real certificates.
 - Timeline: moving across it reads one month at a time. NotiBac: a flash card to turn over.

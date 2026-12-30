@@ -41,6 +41,8 @@ export interface VfsNode {
   content?: string;
   size?: number;
   perms?: string;
+  /** Content holds one character per byte. */
+  binary?: boolean;
   children?: Map<string, VfsNode>;
 }
 

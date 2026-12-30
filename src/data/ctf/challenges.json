@@ -1,0 +1,1255 @@
+[
+ {
+  "id": "hello",
+  "tier": 1,
+  "cat": "files",
+  "en": {
+   "title": "Hello",
+   "brief": "Every challenge has a folder. Read the note in this one and send me the flag you find.",
+   "hints": [
+    "cd ctf/01-hello, then ls, then cat note.txt",
+    "To send it: flag mb{...}"
+   ]
+  },
+  "fr": {
+   "title": "Bonjour",
+   "brief": "Chaque épreuve a son dossier. Lisez la note dans celui-ci et envoyez le flag trouvé.",
+   "hints": [
+    "cd ctf/01-hello, puis ls, puis cat note.txt",
+    "Pour l'envoyer : flag mb{...}"
+   ]
+  },
+  "files": {
+   "note.txt": "Flags always look like mb{...}.\nHere is your first one: mb{first_steps_count}\n"
+  },
+  "hash": "8a940152186d81edc4f213d61cb8eb3a6a4ba82b538468639f2673d0557a9e51"
+ },
+ {
+  "id": "hidden",
+  "tier": 1,
+  "cat": "files",
+  "en": {
+   "title": "Nothing here",
+   "brief": "The folder looks almost empty. It is not.",
+   "hints": [
+    "A name that starts with a dot is hidden from a plain ls",
+    "ls -a"
+   ]
+  },
+  "fr": {
+   "title": "Rien à voir",
+   "brief": "Le dossier semble presque vide. Il ne l'est pas.",
+   "hints": [
+    "Un nom qui commence par un point n'apparaît pas avec un simple ls",
+    "ls -a"
+   ]
+  },
+  "files": {
+   "empty.txt": "Nothing here.\n",
+   ".not-empty.txt": "You looked twice. mb{dots_hide_nothing}\n"
+  },
+  "hash": "775663cf36daa78dce475a330a2152b3f86e0dc29d074d633549805f951a31ed"
+ },
+ {
+  "id": "haystack",
+  "tier": 1,
+  "cat": "files",
+  "en": {
+   "title": "Haystack",
+   "brief": "Somebody typed a flag into the wrong box, and the log kept it. The log is long.",
+   "hints": [
+    "Do not read it. Search it",
+    "grep mb{ server.log"
+   ]
+  },
+  "fr": {
+   "title": "Botte de foin",
+   "brief": "Quelqu'un a tapé un flag dans le mauvais champ, et le journal l'a gardé. Le journal est long.",
+   "hints": [
+    "Ne le lisez pas : cherchez",
+    "grep mb{ server.log"
+   ]
+  },
+  "files": {
+   "server.log": "06:00:52 systemd[6620]: worker started\n06:02:01 sshd[7566]: session opened\n06:04:22 sshd[5205]: request served in 12 ms\n06:06:36 systemd[2466]: worker started\n06:08:37 nginx[5942]: job finished\n06:10:46 postgres[2411]: session opened\n06:12:00 postgres[5803]: retry scheduled\n06:14:32 cron[3025]: retry scheduled\n06:16:01 postgres[6993]: cache refreshed\n06:18:37 postgres[6056]: job finished\n06:20:10 nginx[3056]: job finished\n06:22:31 nginx[1289]: worker started\n06:24:42 systemd[521]: retry scheduled\n06:26:04 cron[2089]: request served in 12 ms\n06:28:38 cron[8390]: request served in 12 ms\n06:30:14 nginx[1157]: worker started\n06:32:29 cron[4923]: disk check passed\n06:34:12 kernel[8738]: retry scheduled\n06:36:59 systemd[2569]: connection closed\n06:38:31 sshd[1139]: request served in 12 ms\n06:40:32 systemd[7337]: job finished\n06:42:20 postgres[6232]: retry scheduled\n06:44:51 sshd[5858]: session opened\n06:46:00 cron[1215]: job finished\n06:48:01 nginx[1658]: request served in 12 ms\n06:50:40 cron[8379]: session opened\n06:52:45 postgres[5924]: retry scheduled\n06:54:51 kernel[5807]: worker started\n06:56:55 systemd[7842]: retry scheduled\n06:58:26 cron[3568]: job finished\n07:00:28 cron[7345]: disk check passed\n07:02:19 cron[7864]: retry scheduled\n07:04:49 nginx[7028]: request served in 12 ms\n07:06:49 systemd[7763]: request served in 12 ms\n07:08:28 systemd[7969]: worker started\n07:10:30 cron[7768]: cache refreshed\n07:12:44 sshd[7674]: session opened\n07:14:30 cron[4468]: worker started\n07:16:07 nginx[8403]: job finished\n07:18:23 postgres[8777]: request served in 12 ms\n07:20:13 postgres[8281]: retry scheduled\n07:22:05 systemd[2171]: connection closed\n07:24:12 nginx[996]: request served in 12 ms\n07:26:10 nginx[2127]: connection closed\n07:28:25 kernel[6621]: disk check passed\n07:30:31 kernel[7484]: cache refreshed\n07:32:33 systemd[3729]: request served in 12 ms\n07:34:41 systemd[4267]: disk check passed\n07:36:11 kernel[1846]: cache refreshed\n07:38:09 sshd[3493]: connection closed\n07:40:05 kernel[3172]: session opened\n07:42:52 postgres[2806]: job finished\n07:44:29 sshd[7575]: job finished\n07:46:14 cron[795]: worker started\n07:48:00 postgres[1513]: disk check passed\n07:50:10 systemd[989]: retry scheduled\n07:52:25 kernel[8098]: request served in 12 ms\n07:54:37 systemd[3598]: session opened\n07:56:56 nginx[8165]: cache refreshed\n07:58:11 systemd[8550]: request served in 12 ms\n08:00:26 postgres[4754]: request served in 12 ms\n08:02:49 sshd[2946]: session opened\n08:04:09 kernel[8795]: disk check passed\n08:06:29 systemd[5613]: connection closed\n08:08:11 kernel[7370]: worker started\n08:10:58 nginx[8566]: connection closed\n08:12:06 systemd[3449]: cache refreshed\n08:14:30 cron[6081]: cache refreshed\n08:16:59 sshd[7743]: request served in 12 ms\n08:18:44 postgres[3293]: cache refreshed\n08:20:48 postgres[3440]: session opened\n08:22:16 kernel[4332]: worker started\n08:24:53 kernel[3323]: disk check passed\n08:26:00 systemd[8710]: worker started\n08:28:25 postgres[6426]: worker started\n08:30:38 kernel[5807]: disk check passed\n08:32:49 cron[5785]: retry scheduled\n08:34:01 systemd[8837]: retry scheduled\n08:36:43 kernel[7414]: disk check passed\n08:38:30 systemd[6653]: disk check passed\n08:40:38 cron[8175]: disk check passed\n08:42:03 kernel[2402]: request served in 12 ms\n08:44:26 kernel[7505]: job finished\n08:46:38 cron[8804]: session opened\n08:48:11 postgres[2412]: disk check passed\n08:50:11 kernel[5479]: session opened\n08:52:22 sshd[5002]: worker started\n08:54:43 kernel[8876]: session opened\n08:56:33 postgres[6616]: connection closed\n08:58:31 kernel[2678]: retry scheduled\n09:00:46 sshd[5447]: connection closed\n09:02:41 sshd[1379]: retry scheduled\n09:04:40 systemd[4150]: connection closed\n09:06:11 nginx[2198]: session opened\n09:08:19 kernel[394]: connection closed\n09:10:29 kernel[6452]: session opened\n09:12:40 postgres[6728]: disk check passed\n09:14:12 sshd[1575]: session opened\n09:16:21 systemd[7316]: connection closed\n09:18:28 nginx[4954]: worker started\n09:20:45 sshd[3074]: connection closed\n09:22:25 nginx[3998]: retry scheduled\n09:24:46 sshd[786]: connection closed\n09:26:50 sshd[3939]: disk check passed\n09:28:01 systemd[8706]: disk check passed\n09:30:34 sshd[4718]: cache refreshed\n09:32:38 nginx[3825]: worker started\n09:34:54 kernel[2280]: cache refreshed\n09:36:38 postgres[7904]: worker started\n09:38:17 postgres[5582]: session opened\n09:40:58 sshd[5665]: worker started\n09:42:50 cron[8359]: job finished\n09:44:23 sshd[2482]: job finished\n09:47:31 sshd[4410]: password typed in the wrong field: mb{needle_meets_grep}\n09:46:58 cron[2804]: cache refreshed\n09:48:08 postgres[8115]: request served in 12 ms\n09:50:40 systemd[8124]: session opened\n09:52:10 postgres[3201]: session opened\n09:54:39 systemd[8806]: worker started\n09:56:13 systemd[5321]: disk check passed\n09:58:16 cron[6564]: session opened\n10:00:38 cron[5144]: disk check passed\n10:02:29 postgres[948]: request served in 12 ms\n10:04:30 nginx[6588]: worker started\n10:06:28 cron[6630]: cache refreshed\n10:08:21 postgres[8226]: retry scheduled\n10:10:54 systemd[8469]: disk check passed\n10:12:48 systemd[8271]: job finished\n10:14:11 kernel[666]: cache refreshed\n10:16:13 postgres[5819]: worker started\n10:18:23 kernel[5738]: job finished\n10:20:31 sshd[2133]: request served in 12 ms\n10:22:01 cron[5789]: cache refreshed\n10:24:12 systemd[835]: disk check passed\n10:26:11 nginx[6032]: worker started\n10:28:25 cron[7288]: cache refreshed\n10:30:51 kernel[7976]: connection closed\n10:32:01 postgres[7751]: disk check passed\n10:34:35 sshd[6716]: retry scheduled\n10:36:06 systemd[8205]: worker started\n10:38:11 kernel[737]: disk check passed\n10:40:20 postgres[7393]: worker started\n10:42:02 sshd[7354]: retry scheduled\n10:44:02 nginx[4938]: job finished\n10:46:36 sshd[5942]: session opened\n10:48:59 nginx[2085]: session opened\n10:50:31 sshd[8434]: worker started\n10:52:15 systemd[3751]: job finished\n10:54:13 postgres[7847]: session opened\n10:56:29 cron[4560]: retry scheduled\n10:58:43 kernel[4498]: session opened\n11:00:02 sshd[1316]: retry scheduled\n11:02:43 cron[3876]: job finished\n11:04:20 systemd[6450]: disk check passed\n11:06:46 nginx[7308]: worker started\n11:08:16 cron[3504]: request served in 12 ms\n11:10:13 nginx[7409]: job finished\n11:12:56 sshd[3539]: session opened\n11:14:19 kernel[1077]: connection closed\n11:16:39 cron[660]: session opened\n11:18:59 kernel[7478]: session opened\n11:20:27 cron[8792]: connection closed\n11:22:57 sshd[6748]: worker started\n11:24:42 postgres[6512]: cache refreshed\n11:26:49 nginx[7601]: disk check passed\n11:28:57 postgres[5771]: disk check passed\n11:30:07 postgres[8307]: session opened\n11:32:15 nginx[1628]: cache refreshed\n11:34:59 cron[7674]: session opened\n11:36:25 kernel[3346]: worker started\n11:38:30 kernel[5262]: job finished\n11:40:19 cron[1280]: disk check passed\n11:42:28 nginx[6190]: session opened\n11:44:00 cron[4598]: request served in 12 ms\n11:46:40 postgres[5903]: cache refreshed\n11:48:38 postgres[2982]: request served in 12 ms\n11:50:07 postgres[7279]: worker started\n11:52:01 sshd[318]: request served in 12 ms\n11:54:03 systemd[1203]: session opened\n11:56:14 systemd[308]: session opened\n11:58:54 systemd[8881]: cache refreshed\n"
+  },
+  "hash": "4643dfd0a8282e2e623de3ce5d105c61d9cb46d3506c921ac652a8c3963d39c1"
+ },
+ {
+  "id": "mirror",
+  "tier": 1,
+  "cat": "encoding",
+  "en": {
+   "title": "Mirror",
+   "brief": "This line is perfectly readable, from the other side.",
+   "hints": [
+    "The last character comes first",
+    "rev mirror.txt"
+   ]
+  },
+  "fr": {
+   "title": "Miroir",
+   "brief": "Cette ligne se lit très bien, mais de l'autre côté.",
+   "hints": [
+    "Le dernier caractère vient en premier",
+    "rev mirror.txt"
+   ]
+  },
+  "files": {
+   "mirror.txt": "gnola lla ereh saw ti dna }cibara_ekil_ti_daer{bm si galf eht\n"
+  },
+  "hash": "6ab6234216d777b58e2cf9469747ad7b310fda2f18f9155cf1abef6bd9ae833b"
+ },
+ {
+  "id": "sixtyfour",
+  "tier": 1,
+  "cat": "encoding",
+  "en": {
+   "title": "Sixty-four",
+   "brief": "Letters, digits and an equals sign at the end. This is not a secret, only a costume.",
+   "hints": [
+    "The name of the challenge is the name of the encoding",
+    "base64 -d message.txt"
+   ]
+  },
+  "fr": {
+   "title": "Soixante-quatre",
+   "brief": "Des lettres, des chiffres, un signe égal à la fin. Ce n'est pas un secret, juste un costume.",
+   "hints": [
+    "Le nom de l'épreuve est celui de l'encodage",
+    "base64 -d message.txt"
+   ]
+  },
+  "files": {
+   "message.txt": "QW55b25lIGNhbiB1bmRvIHRoaXM6IG1ie2VuY29kaW5nX2lzX25vdF9lbmNyeXB0aW9ufS4=\n"
+  },
+  "hash": "6dce0d35bc697d7db7ce8722d10641610b287c6d29248ed955ac256bbfc8fe49"
+ },
+ {
+  "id": "thirteen",
+  "tier": 1,
+  "cat": "crypto",
+  "en": {
+   "title": "Thirteen",
+   "brief": "Every letter has walked half-way round the alphabet. Walk them home.",
+   "hints": [
+    "There are 26 letters, and doing it twice changes nothing",
+    "rot 13 letter.txt"
+   ]
+  },
+  "fr": {
+   "title": "Treize",
+   "brief": "Chaque lettre a parcouru la moitié de l'alphabet. Ramenez-les chez elles.",
+   "hints": [
+    "Il y a 26 lettres, et le faire deux fois ne change rien",
+    "rot 13 letter.txt"
+   ]
+  },
+  "files": {
+   "letter.txt": "Pnrfne jbhyq unir hfrq guerr, ohg guvegrra haqbrf vgfrys. Gur synt vf zo{unys_na_nycunorg_njnl}\n"
+  },
+  "hash": "a8d6385cdc9c4c6697a34a87da1a90ad4137df06ce63cd137c2e35497c44ac32"
+ },
+ {
+  "id": "sixteen",
+  "tier": 1,
+  "cat": "encoding",
+  "en": {
+   "title": "Sixteen fingers",
+   "brief": "What if people had sixteen fingers? They would write text like this.",
+   "hints": [
+    "Two symbols make one character. 6d is m",
+    "xxd -r -p fingers.txt"
+   ]
+  },
+  "fr": {
+   "title": "Seize doigts",
+   "brief": "Et si nous avions seize doigts ? Nous écririons les textes ainsi.",
+   "hints": [
+    "Deux symboles font un caractère. 6d, c'est m",
+    "xxd -r -p fingers.txt"
+   ]
+  },
+  "files": {
+   "fingers.txt": "43 6f 75 6e 74 69 6e 67 20 69 73 20 6f 6e 6c 79 20 61 20 68 61 62 69 74 2e 20 6d 62 7b 73 69 78 74 65 65 6e 5f 66 69 6e 67 65 72 73 7d\n"
+  },
+  "hash": "9a6c6c008757636887a0ae50c72e943d17dcbe2e27a9a9a261e403c41b1d5630"
+ },
+ {
+  "id": "three-numbers",
+  "tier": 1,
+  "cat": "recon",
+  "en": {
+   "title": "Three numbers",
+   "brief": "Nothing is hidden here; you only have to read about me. A: which edition of the Iranian Geometry Olympiad did I take part in? B: how many checks does the BEA Digital KYC project run, in order? C: in which year do I finish my degree at ENSIA? The flag is mb{A_B_C}, digits only.",
+   "hints": [
+    "The site behind this window and the files under ~ both know",
+    "grep Iranian ~/certificates, project bea-kyc, cat ~/journey/ensia.md"
+   ]
+  },
+  "fr": {
+   "title": "Trois nombres",
+   "brief": "Rien n'est caché ici : il suffit de lire qui je suis. A : à quelle édition de l'Iranian Geometry Olympiad ai-je participé ? B : combien de contrôles le projet BEA Digital KYC enchaîne-t-il ? C : en quelle année se termine mon diplôme à l'ENSIA ? Le flag est mb{A_B_C}, en chiffres.",
+   "hints": [
+    "Le site derrière cette fenêtre et les fichiers de ~ le savent",
+    "grep Iranian ~/certificates, project bea-kyc, cat ~/journey/ensia.md"
+   ]
+  },
+  "files": {},
+  "hash": "fa9090a4df637262b79d05a30f2fca4d474c46a70b8d8ed4ee434882a91f31c0"
+ },
+ {
+  "id": "twins",
+  "tier": 2,
+  "cat": "files",
+  "en": {
+   "title": "Twins",
+   "brief": "Two hundred and eighty-one flags. Every one of them has a twin, except the real one.",
+   "hints": [
+    "Equal lines are easier to spot when they are neighbours",
+    "sort crowd.txt | uniq -u"
+   ]
+  },
+  "fr": {
+   "title": "Jumeaux",
+   "brief": "Deux cent quatre-vingt-un flags. Chacun a un jumeau, sauf le vrai.",
+   "hints": [
+    "Des lignes égales se voient mieux côte à côte",
+    "sort crowd.txt | uniq -u"
+   ]
+  },
+  "files": {
+   "crowd.txt": "mb{uytb_hytmyy}\nmb{jqnv_fvsutj}\nmb{rirc_wqksbf}\nmb{dssp_ridhyw}\nmb{fhpw_uhtuzn}\nmb{vxhk_qwbunr}\nmb{usgz_mdkbcv}\nmb{ssjs_ghgqgb}\nmb{kumm_wqzbig}\nmb{xqdq_sfhvjg}\nmb{akqq_qmeskr}\nmb{csni_gwqxib}\nmb{qxjt_heqtrx}\nmb{dnmc_rkuftr}\nmb{hsfe_wmvvvc}\nmb{idqp_kgigjv}\nmb{acrx_dkzecq}\nmb{fabs_qdzbmq}\nmb{odd_one_out_wins}\nmb{jpts_fhzzjw}\nmb{msmf_kbvbef}\nmb{tsca_rgvrjv}\nmb{exbb_nabhdf}\nmb{uxmj_vpryxd}\nmb{wwdq_wgkvjp}\nmb{sqdu_pregph}\nmb{kpfe_nsbefg}\nmb{iasm_ksisfu}\nmb{nzxy_nidifz}\nmb{qypv_uwcksz}\nmb{zthb_fsgcce}\nmb{tjnp_beiyym}\nmb{iraq_pdcdnh}\nmb{steb_zfmrvp}\nmb{mety_cbcgvi}\nmb{quks_ragnzy}\nmb{pyvv_byftbg}\nmb{uxmj_vpryxd}\nmb{ezum_mkvzpz}\nmb{nayv_ruaxsu}\nmb{srmn_izymvy}\nmb{scjc_yrycwx}\nmb{cane_sinrtf}\nmb{scgi_mwqyhv}\nmb{xtpi_vbuqaa}\nmb{eezc_acksmt}\nmb{nmek_qzejkh}\nmb{tzgf_xacbxm}\nmb{vtxv_vqcumq}\nmb{uazi_vetkqm}\nmb{bxgn_ttapbj}\nmb{camn_gfexji}\nmb{vvdc_ncakpq}\nmb{zthb_fsgcce}\nmb{jfvk_yvdanb}\nmb{qisp_vxaqms}\nmb{erpv_pdsnbb}\nmb{wrep_ecwdgm}\nmb{facp_aytdin}\nmb{hzdj_gxtvtd}\nmb{steb_zfmrvp}\nmb{tzgf_xacbxm}\nmb{vvdc_ncakpq}\nmb{bxbh_yvwnes}\nmb{akkt_nrmysc}\nmb{zwtf_vsssbc}\nmb{fabs_qdzbmq}\nmb{brrr_vwkvam}\nmb{ptyi_fzrdxs}\nmb{basg_kvzhrt}\nmb{hzdj_gxtvtd}\nmb{zzbj_dugevh}\nmb{pvrd_erdysr}\nmb{brrr_vwkvam}\nmb{yyvs_csmpcg}\nmb{phfi_tuewpu}\nmb{isbc_ktrfke}\nmb{qkxz_aqntim}\nmb{usgz_mdkbcv}\nmb{rkmc_dehudt}\nmb{qxjt_heqtrx}\nmb{nmek_qzejkh}\nmb{qisp_vxaqms}\nmb{vyfi_iajacf}\nmb{grpn_gdbhjf}\nmb{xqdq_sfhvjg}\nmb{edpw_hdrguc}\nmb{sqdu_pregph}\nmb{geum_graspn}\nmb{ixeu_wzphck}\nmb{uqpb_mjbmbn}\nmb{ceiu_usixbs}\nmb{akqq_qmeskr}\nmb{djen_wzzqda}\nmb{jygc_zpwzdi}\nmb{ikkc_vxuqcf}\nmb{axxm_qcjsgz}\nmb{eair_ttzpps}\nmb{bxzp_dhbjse}\nmb{pyvv_byftbg}\nmb{gbzb_uueatu}\nmb{ssrf_npivgr}\nmb{bxbh_yvwnes}\nmb{nwkp_xmajfg}\nmb{cjjy_vkvhre}\nmb{cyrm_izfdss}\nmb{gaxs_prkybe}\nmb{ptyi_fzrdxs}\nmb{ifcn_zvycjy}\nmb{pzin_frzwkx}\nmb{uiim_rsbqnu}\nmb{scea_vwrbtg}\nmb{djen_wzzqda}\nmb{fawf_ketfmu}\nmb{mscx_awtawi}\nmb{echm_dgicta}\nmb{zazb_muebda}\nmb{idqp_kgigjv}\nmb{vjht_tuzueu}\nmb{mety_cbcgvi}\nmb{yyvs_csmpcg}\nmb{grpn_gdbhjf}\nmb{mvye_zqphfs}\nmb{qruf_mqkkpb}\nmb{kumm_wqzbig}\nmb{fhpw_uhtuzn}\nmb{upau_qckfak}\nmb{pnqv_sqdnhv}\nmb{vjht_tuzueu}\nmb{gyek_iifscy}\nmb{sirp_nvgtyp}\nmb{xtch_ukerfb}\nmb{zzcm_gfcxmi}\nmb{cyjt_juedmq}\nmb{dyqp_pjkfgd}\nmb{utxb_jcxkfw}\nmb{ceiu_usixbs}\nmb{zzbj_dugevh}\nmb{nayv_ruaxsu}\nmb{iikp_ujksev}\nmb{utxb_jcxkfw}\nmb{vcam_sjdjrv}\nmb{wrep_ecwdgm}\nmb{fawf_ketfmu}\nmb{tpyu_mfptfn}\nmb{uqpb_mjbmbn}\nmb{mnpq_nfwxas}\nmb{irep_ksckrh}\nmb{quks_ragnzy}\nmb{phfi_tuewpu}\nmb{gbzb_uueatu}\nmb{scgi_mwqyhv}\nmb{pndw_vcgugs}\nmb{pndw_vcgugs}\nmb{echm_dgicta}\nmb{rkfy_wevbaz}\nmb{xwzd_rpatin}\nmb{zzcm_gfcxmi}\nmb{uazi_vetkqm}\nmb{jpts_fhzzjw}\nmb{swka_mazmnb}\nmb{pmvm_vezpmq}\nmb{rkmc_dehudt}\nmb{jygc_zpwzdi}\nmb{jhpn_daewyn}\nmb{scea_vwrbtg}\nmb{exbb_nabhdf}\nmb{dmsx_wmigwy}\nmb{cyjt_juedmq}\nmb{qimz_nmjdwy}\nmb{uytb_hytmyy}\nmb{iasm_ksisfu}\nmb{facp_aytdin}\nmb{ezum_mkvzpz}\nmb{sirp_nvgtyp}\nmb{gyek_iifscy}\nmb{eezc_acksmt}\nmb{bevf_yrpxgi}\nmb{hsfe_wmvvvc}\nmb{pzin_frzwkx}\nmb{mnpq_nfwxas}\nmb{dyqp_pjkfgd}\nmb{eair_ttzpps}\nmb{zwtf_vsssbc}\nmb{xhxd_zifqcb}\nmb{xhxd_zifqcb}\nmb{qruf_mqkkpb}\nmb{fnia_ddrwbx}\nmb{tqrt_jnvjgm}\nmb{qkxz_aqntim}\nmb{nwkp_xmajfg}\nmb{cwwv_xaenfv}\nmb{wwdq_wgkvjp}\nmb{ssrf_npivgr}\nmb{znze_gyirdu}\nmb{bxgn_ttapbj}\nmb{upau_qckfak}\nmb{xtch_ukerfb}\nmb{atpx_phzybw}\nmb{jhpn_daewyn}\nmb{axxe_zafsnu}\nmb{basg_kvzhrt}\nmb{ixeu_wzphck}\nmb{zbmr_zrdsfe}\nmb{wuje_ukybui}\nmb{qypv_uwcksz}\nmb{jfvk_yvdanb}\nmb{pvrd_erdysr}\nmb{akkt_nrmysc}\nmb{xmar_dutkxy}\nmb{navw_hvyjby}\nmb{navw_hvyjby}\nmb{edpw_hdrguc}\nmb{zbmr_zrdsfe}\nmb{ftfz_xmnrgx}\nmb{jrng_sxtpsb}\nmb{gaxs_prkybe}\nmb{srmn_izymvy}\nmb{cwwv_xaenfv}\nmb{nzxy_nidifz}\nmb{geum_graspn}\nmb{camn_gfexji}\nmb{nmxk_gzfwsc}\nmb{zazb_muebda}\nmb{qnuh_sgaefq}\nmb{axxe_zafsnu}\nmb{isbc_ktrfke}\nmb{ftfz_xmnrgx}\nmb{atpx_phzybw}\nmb{msmf_kbvbef}\nmb{jrng_sxtpsb}\nmb{mvye_zqphfs}\nmb{pmvm_vezpmq}\nmb{rkfy_wevbaz}\nmb{csni_gwqxib}\nmb{pnqv_sqdnhv}\nmb{iraq_pdcdnh}\nmb{cyrm_izfdss}\nmb{xgdt_hbjwhp}\nmb{dssp_ridhyw}\nmb{irep_ksckrh}\nmb{mscx_awtawi}\nmb{dnmc_rkuftr}\nmb{tqrt_jnvjgm}\nmb{bevf_yrpxgi}\nmb{tsca_rgvrjv}\nmb{asvm_rnemwb}\nmb{erpv_pdsnbb}\nmb{tjnp_beiyym}\nmb{rirc_wqksbf}\nmb{kpfe_nsbefg}\nmb{bxzp_dhbjse}\nmb{swka_mazmnb}\nmb{scjc_yrycwx}\nmb{dmsx_wmigwy}\nmb{xtpi_vbuqaa}\nmb{tpyu_mfptfn}\nmb{xgdt_hbjwhp}\nmb{axxm_qcjsgz}\nmb{cjjy_vkvhre}\nmb{vxhk_qwbunr}\nmb{qimz_nmjdwy}\nmb{znze_gyirdu}\nmb{nmxk_gzfwsc}\nmb{cane_sinrtf}\nmb{vyfi_iajacf}\nmb{jqnv_fvsutj}\nmb{qnuh_sgaefq}\nmb{vtxv_vqcumq}\nmb{xwzd_rpatin}\nmb{xmar_dutkxy}\nmb{acrx_dkzecq}\nmb{ikkc_vxuqcf}\nmb{ifcn_zvycjy}\nmb{iikp_ujksev}\nmb{uiim_rsbqnu}\nmb{asvm_rnemwb}\nmb{fnia_ddrwbx}\nmb{wuje_ukybui}\nmb{ssjs_ghgqgb}\nmb{vcam_sjdjrv}\n"
+  },
+  "hash": "321fedf0ca3290957f851dc8f916577cf9625d4afa0b3973f32168203a097bbb"
+ },
+ {
+  "id": "onion",
+  "tier": 2,
+  "cat": "encoding",
+  "en": {
+   "title": "Onion",
+   "brief": "Three coats, one on top of the other. You have already met all of them.",
+   "hints": [
+    "The outer coat ends with an equals sign, or could have",
+    "base64 -d onion.txt | xxd -r -p | rev"
+   ]
+  },
+  "fr": {
+   "title": "Oignon",
+   "brief": "Trois couches, l'une sur l'autre. Vous les avez déjà toutes rencontrées.",
+   "hints": [
+    "La couche extérieure finit par un signe égal, ou aurait pu",
+    "base64 -d onion.txt | xxd -r -p | rev"
+   ]
+  },
+  "files": {
+   "onion.txt": "N2Q2ZTZmNjk2ZTZmNWY2ZTYxNWY2NTZiNjk2YzdiNjI2ZDIwMmU2NDY1NmM2NTY1NTA=\n"
+  },
+  "hash": "b69934cf24298bea99a722fd638e2563a8ba16966c2434d56d74c1b2e2d0f224"
+ },
+ {
+  "id": "switches",
+  "tier": 2,
+  "cat": "encoding",
+  "en": {
+   "title": "Light switches",
+   "brief": "On, off, on, on. Eight switches at a time.",
+   "hints": [
+    "Each group is one number below 256, and each number is one character",
+    "ascii switches.txt"
+   ]
+  },
+  "fr": {
+   "title": "Interrupteurs",
+   "brief": "Allumé, éteint, allumé, allumé. Huit interrupteurs à la fois.",
+   "hints": [
+    "Chaque groupe est un nombre inférieur à 256, et chaque nombre un caractère",
+    "ascii switches.txt"
+   ]
+  },
+  "files": {
+   "switches.txt": "01101101 01100010 01111011 01101111 01101110 01100101 01110011 01011111 01100001 01101110 01100100 01011111 01111010 01100101 01110010 01101111 01110011 01011111 01110011 01110000 01100101 01100001 01101011 01111101\n"
+  },
+  "hash": "b1ccbff30c6733312b5153b2078644507d85c3ca5ad4096b3aeca9107009c81f"
+ },
+ {
+  "id": "telegraph",
+  "tier": 2,
+  "cat": "encoding",
+  "en": {
+   "title": "Telegraph",
+   "brief": "A message from 1844. Letters are separated by spaces, words by a slash. The last word is the flag: put it inside mb{ } in lower case.",
+   "hints": [
+    "Samuel Morse",
+    "Any table of Morse code will do; there are only a few words"
+   ]
+  },
+  "fr": {
+   "title": "Télégraphe",
+   "brief": "Un message de 1844. Les lettres sont séparées par des espaces, les mots par une barre. Le dernier mot est le flag : mettez-le dans mb{ } en minuscules.",
+   "hints": [
+    "Samuel Morse",
+    "N'importe quelle table de morse suffit ; il n'y a que quelques mots"
+   ]
+  },
+  "files": {
+   "telegram.txt": "- .... . / ..-. .-.. .- --. / .. ... / -.. .- ... .... ..-. --- .-. .--. .- - .. . -. -.-. .\n"
+  },
+  "hash": "525144354c947bff1753070504b4fa602139b8f55fd16eec4ec85d7275b79999"
+ },
+ {
+  "id": "schoolbag",
+  "tier": 2,
+  "cat": "crypto",
+  "en": {
+   "title": "School bag",
+   "brief": "A Vigenère cipher. The key is five letters long, and I go there every morning.",
+   "hints": [
+    "The key is the short name of my school, in the Education section",
+    "vigenere <key> bag.txt"
+   ]
+  },
+  "fr": {
+   "title": "Cartable",
+   "brief": "Un chiffre de Vigenère. La clé fait cinq lettres, et j'y vais tous les matins.",
+   "hints": [
+    "La clé est le nom court de mon école, dans la section Formation",
+    "vigenere <clé> bag.txt"
+   ]
+  },
+  "files": {
+   "bag.txt": "Oageirt lpe trjaor vk wfxrf nawgwz tlnf jrincqnk gzm cmczmr. qo{eg_sgugwl_mf_lpe_orq}\n"
+  },
+  "hash": "b5b0c597951eff28f12baa5e8d5e9f0ac853f078ea3151e64669e5aaf79405c1"
+ },
+ {
+  "id": "one-byte",
+  "tier": 2,
+  "cat": "crypto",
+  "en": {
+   "title": "One byte",
+   "brief": "Each byte of a sentence was XORed with the same secret byte. How many secrets are there to try?",
+   "hints": [
+    "You know how the hidden flag starts, and XOR undoes itself: 6d xor something",
+    "The most frequent byte is probably the space, 20. Then: xor <key> sealed.txt"
+   ]
+  },
+  "fr": {
+   "title": "Un octet",
+   "brief": "Chaque octet d'une phrase a été combiné par XOR au même octet secret. Combien de secrets faut-il essayer ?",
+   "hints": [
+    "Vous savez comment commence le flag, et XOR s'annule lui-même : 6d xor quelque chose",
+    "L'octet le plus fréquent est sans doute l'espace, 20. Puis : xor <clé> sealed.txt"
+   ]
+  },
+  "files": {
+   "sealed.txt": "e687cbc8c4cc87d0ced3cf87d3d0c887cfd2c9c3d5c2c387c6c9c387c1cec1d3de8ad4cedf87ccc2ded487ced487c9c8d387c687cbc8c4cc8987cac5dcc8c9cbdef8959291f8c3c8c8d5d4da\n"
+  },
+  "hash": "2f257037f82a36e25175dc167f522a68ce478bfd5bed933f73b17ceb8f7c98fd"
+ },
+ {
+  "id": "regret",
+  "tier": 2,
+  "cat": "forensics",
+  "en": {
+   "title": "Regret",
+   "brief": "A password was committed, and removed in the next commit. Problem solved?",
+   "hints": [
+    "A minus at the start of a line means the line was removed, not that it is gone",
+    "The removed value ends with ==, and you know that costume"
+   ]
+  },
+  "fr": {
+   "title": "Regret",
+   "brief": "Un mot de passe a été commité, puis retiré au commit suivant. Problème réglé ?",
+   "hints": [
+    "Un moins en début de ligne signifie que la ligne a été retirée, pas qu'elle a disparu",
+    "La valeur retirée se termine par ==, et vous connaissez ce costume"
+   ]
+  },
+  "files": {
+   "history.patch": "commit 7c41e0a\n    remove secret, nobody saw it\n\n--- a/config.env\n+++ b/config.env\n@@ -1,5 +1,5 @@\n PORT=8000\n DEBUG=false\n-DEPLOY_TOKEN=bWJ7aGlzdG9yeV9uZXZlcl9mb3JnZXRzfQ==\n+DEPLOY_TOKEN=${DEPLOY_TOKEN}\n REGION=eu\n LOG_LEVEL=info\n\ncommit 19b2f5d\n    first version\n\n--- /dev/null\n+++ b/config.env\n@@ -0,0 +1,5 @@\n+PORT=8000\n+DEBUG=false\n+DEPLOY_TOKEN=(see the commit above)\n+REGION=eu\n+LOG_LEVEL=info\n"
+  },
+  "hash": "7ecf40fab3302e0a678d9a496300ae8d65be87ccdfdc6a8dc91335dd0174c210"
+ },
+ {
+  "id": "shouting",
+  "tier": 2,
+  "cat": "crypto",
+  "en": {
+   "title": "Shouting at random",
+   "brief": "Whoever typed this has a broken shift key, or something to say. The hidden text has no spaces; put it inside mb{ }.",
+   "hints": [
+    "The words do not matter. Each letter is either small or capital: two states",
+    "Francis Bacon, five letters at a time, a = 00000, b = 00001 ... z = 11001. The small letters at the end are padding"
+   ]
+  },
+  "fr": {
+   "title": "Crier au hasard",
+   "brief": "La touche majuscule est cassée, ou bien on veut nous dire quelque chose. Le texte caché n'a pas d'espaces ; mettez-le dans mb{ }.",
+   "hints": [
+    "Les mots ne comptent pas. Chaque lettre est minuscule ou majuscule : deux états",
+    "Francis Bacon, cinq lettres à la fois, a = 00000, b = 00001 ... z = 11001. Les minuscules de la fin sont du remplissage"
+   ]
+  },
+  "files": {
+   "letter.txt": "counTing problEms LOOk hARmLesS uNtIL ThE day You muST couNt tHe same thiNg TwicE aNd get tWo dIfFerENt answers then you learn to love careful definitions and patient proofs above every clever trick\n"
+  },
+  "hash": "6d9eae9791ab560c77574d720697ae771345b5376f6cad3a134e8bda235aec02"
+ },
+ {
+  "id": "signatures",
+  "tier": 2,
+  "cat": "recon",
+  "en": {
+   "title": "Two signatures",
+   "brief": "Open my certificate from the 5th Olympiade Francophone de Mathématiques (2024). Two organisers signed it. The flag is their family names, left then right, in lower case: mb{left_right}.",
+   "hints": [
+    "certs lists them all, and open <number> shows one",
+    "The names are printed under the signatures"
+   ]
+  },
+  "fr": {
+   "title": "Deux signatures",
+   "brief": "Ouvrez mon attestation de la 5e Olympiade Francophone de Mathématiques (2024). Deux organisateurs l'ont signée. Le flag est formé de leurs noms de famille, de gauche à droite, en minuscules : mb{gauche_droite}.",
+   "hints": [
+    "certs les liste toutes, et open <numéro> en affiche une",
+    "Les noms sont imprimés sous les signatures"
+   ]
+  },
+  "files": {},
+  "hash": "a54884c21490fe632aad1c8df79d10cc91e7050a961c39231c0579ad7f0f9014"
+ },
+ {
+  "id": "blank",
+  "tier": 2,
+  "cat": "forensics",
+  "en": {
+   "title": "Between the lines",
+   "brief": "A short poem, repeated. Read what is not written.",
+   "hints": [
+    "Look at the ends of the lines with xxd. 20 is a space, 09 is a tab",
+    "Eight blanks after each line: space is 0, tab is 1"
+   ]
+  },
+  "fr": {
+   "title": "Entre les lignes",
+   "brief": "Un court poème, répété. Lisez ce qui n'est pas écrit.",
+   "hints": [
+    "Regardez les fins de ligne avec xxd. 20 est une espace, 09 une tabulation",
+    "Huit blancs après chaque ligne : espace vaut 0, tabulation vaut 1"
+   ]
+  },
+  "files": {
+   "poem.txt": "A page is mostly paper, \t\t \t\t \t\na proof is mostly thought, \t\t   \t \na song is mostly silence \t\t\t\t \t\t\nthat somebody has caught. \t\t\t \t  \nYou read the words and nod, \t\t \t   \nyou close the file and go; \t\t  \t \t\nthe ink was only half of it, \t \t\t\t\t\t\nthe rest you do not know. \t\t  \t \t\n \t\t \t\t \t\nA page is mostly paper, \t\t\t    \na proof is mostly thought, \t\t\t \t  \na song is mostly silence \t\t\t\t  \t\nthat somebody has caught. \t \t\t\t\t\t\nYou read the words and nod, \t\t\t    \nyou close the file and go; \t\t    \t\nthe ink was only half of it, \t\t\t  \t \nthe rest you do not know. \t\t\t \t  \n \t \t\t\t\t\t\nA page is mostly paper, \t\t \t\t \t\na proof is mostly thought, \t\t    \t\na song is mostly silence \t\t\t \t  \nthat somebody has caught. \t\t\t \t  \nYou read the words and nod, \t\t  \t \t\nyou close the file and go; \t\t\t  \t \nthe ink was only half of it, \t\t\t  \t\t\nthe rest you do not know. \t\t\t\t\t \t\n"
+  },
+  "hash": "49b0a605ec5dc85e28d3f3b674058889e4cf11320364ca00cae9f8a452ba9a42"
+ },
+ {
+  "id": "frequency",
+  "tier": 3,
+  "cat": "crypto",
+  "en": {
+   "title": "Frequency",
+   "brief": "Every letter was replaced by another one, always the same. There are 403291461126605635584000000 possible keys, so do not try them all. The flag is the last word, inside mb{ }.",
+   "hints": [
+    "Count the letters. English text loves one of them",
+    "Start with the one-letter word, then the most common three-letter word"
+   ]
+  },
+  "fr": {
+   "title": "Fréquence",
+   "brief": "Chaque lettre a été remplacée par une autre, toujours la même. Il y a 403291461126605635584000000 clés possibles : ne les essayez pas toutes. Le texte est en anglais, et le flag est le dernier mot, dans mb{ }.",
+   "hints": [
+    "Comptez les lettres. L'anglais en adore une",
+    "Commencez par le mot d'une lettre, puis le mot de trois lettres le plus fréquent"
+   ]
+  },
+  "files": {
+   "page.txt": "Ueob gofgwo lgoit irfmv fwxhgpis hiveohivpnl veox fkvob phidpbo i lmssob kwile fk dobpml, i vcpnt veiv kiwwl kcfh veo ltx ibs nwflol veo gcfrwoh. Veo vcmve pl hmne lwfuoc ibs hmne tpbsoc. Xfm lgobs veo kpclv efmc sciupbd lhiww nilol, xfm dmoll i givvocb, xfm rcoit veo givvocb, ibs veob xfm dmoll idipb. Hflv fk ueiv xfm ucpvo dfol pbvf veo rpb. Lfhoueoco pb veiv gpwo veoco pl fbo efbolv frlocqivpfb, ibs oqocxvepbd veiv kfwwful pl rmpwv mgfb pv. Rcoitpbd i npgeoc ufctl pb oyinvwx veo liho uix. Xfm nfmbv veo wovvocl, xfm bfvpno veiv fbo fk veoh iggoicl kic hfco fkvob veib veo fveocl, ibs xfm sico vf niww pv rx i biho. Veo lefcv ufcsl rodpb vf fgob, veob veo wfbdoc fbol, ibs ikvoc i uepwo veo gido pl coispbd pvlowk vf xfm. Bfrfsx boosl vf ro zmpnt. Veo gofgwo uef kpbple ico veo gofgwo uef lvix iv veo virwo. Veo kihfml lozmobno veiv vxgolovvocl tbou rx eoicv, veo vuowqo hflv nfhhfb wovvocl pb fcsoc, pl veo kwid xfm ico wfftpbd kfc. Ucpvo pv upvefmv ibx lginol: ovifpblecswm.\n"
+  },
+  "hash": "1f73f8eef6fce091b932ce25a265920b3bedf7f625d651c92861f6d7f2cf0fbb"
+ },
+ {
+  "id": "piles",
+  "tier": 3,
+  "cat": "crypto",
+  "en": {
+   "title": "Nine piles, maybe",
+   "brief": "One byte was too easy, so this English text was XORed with a longer key, repeated from start to end. You do not know the key, nor how long it is.",
+   "hints": [
+    "The number of differing bits between blocks is lowest at the right key length",
+    "Then each position of the key is the challenge One byte again"
+   ]
+  },
+  "fr": {
+   "title": "Neuf piles, peut-être",
+   "brief": "Un octet, c'était trop facile : ce texte anglais a été combiné par XOR à une clé plus longue, répétée du début à la fin. Vous ne connaissez ni la clé ni sa longueur.",
+   "hints": [
+    "Le nombre de bits différents entre blocs est minimal pour la bonne longueur",
+    "Ensuite, chaque position de la clé est de nouveau l'épreuve Un octet"
+   ]
+  },
+  "files": {
+   "cipher.hex": "2204ef6bc1fb4c4b760d43bd65d4e70d53700c4fee2ec2ea5f50710404ff6bd2ff584c7a4350f56b91ed4c527a4348f87ac5fb5f1f761004f567d5fa48513f0a4abd63d0f0541f7b0a42fb6bc3fb434b3f1445e47d9fbe644b6c4353f86fdaf0484c6c434dee2ec5f6481f680c56f92ec3fb5d5a7e174df3699fbe62517c0604e461c4be4651701404f561c6be4150710404e966d4be465a66434dee2291ea455a3f1741e57a91f84c53731004fc7ed0ec591f760d50f22ed0be455e710742e86291f14b1f6f0a48f87d9dbe4c517b4341eb6bc3e70d4f760f41bd79d0ed0d5370004ff86a91e9444b774345bd7dd8f04a537a4346e47ad4b00d66701604f56fc7fb0d5e731141fc6ac8be424f7a0d41f92edef0481f700504e966deed48113f374bbd68d8f0491f6b0b41bd62d4f04a4b774f04fe61dcee4c4d7a4350f56b91ea48476b4353f47ad9be4c1f6c0b4dfb7ad4fa0d5c70135dbd61d7be444b6c0648fb2ed0f0491f7c0c51f37a91f642483f0e45f37791fc444b6c4340f468d7fb5f053f0250bd7ad9fb0d4d76044ce92ed5f75e4b7e0d47f82ec5f6481f74065dbd6dd0f04e5a731004f27bc5be4c517b4361f369ddf75e573f0e41f87ac2be6851780f4dee669fbe7957761004f46ad4ff0d487e1004fb61c4f0491f760d04e966d4be4356710650f86bdfea451f7c064ae97bc3e7011f7d1a04fc2edcff431f680b4bbd67c2be4f5a6b1741ef2ec3fb405a720141ef6bd5be4b506d4345bd63d0fd4556710604f56b91f048497a1104fb67dff75e577a070abd63d3e54e577e1148f87deefc4c5d7d0243f851d5f7496076177bfb67c3ed59423f374cf87cd4be444c3f0d4be966d8f04a1f7a0f57f82ed8f00d4b770a57bd68d8f248133f104bbd77deeb0d5c7e0d04ee7adeee0d4d7a0240f460d6be455a6d0604fc60d5be4a503f0c4abd7adebe59577a434af876c5be42517a4d\n"
+  },
+  "hash": "79274c17d09dd34bf1477e42bfcaa537e2e186ebddfd8cdbcbba2c11faf3169c"
+ },
+ {
+  "id": "token",
+  "tier": 3,
+  "cat": "web",
+  "en": {
+   "title": "Weak signature",
+   "brief": "This token says you are only a reader. It is signed with HMAC-SHA256, and whoever chose the secret took an ordinary word from the list. Find the secret; the flag is mb{secret}.",
+   "hints": [
+    "A token has three parts, separated by dots. The third one signs the first two, dots included",
+    "For each word, compute HMAC-SHA256(word, first.second) and compare with the third part in base64url"
+   ]
+  },
+  "fr": {
+   "title": "Signature faible",
+   "brief": "Ce jeton dit que vous n'êtes qu'un lecteur. Il est signé en HMAC-SHA256, et le secret est un mot ordinaire pris dans la liste. Trouvez-le ; le flag est mb{secret}.",
+   "hints": [
+    "Un jeton a trois parties séparées par des points. La troisième signe les deux premières, point compris",
+    "Pour chaque mot, calculez HMAC-SHA256(mot, première.deuxième) et comparez avec la troisième partie en base64url"
+   ]
+  },
+  "files": {
+   "token.txt": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoidmlzaXRvciIsInJvbGUiOiJyZWFkZXIiLCJpYXQiOjE3NjcwNTI4MDB9.7eBiaeT3abw6x2k-q55vMn2143FEYlTG-rnbujyXY7o\n",
+   "words.txt": "aborted\nabsolute\naccept\naccepts\naccess\naccount\nacross\naction\nactions\nactiontuple\nactive\nadapter\naddition\nadditional\nadvanced\nagainst\nagents\naliases\nallowed\nalready\nalternative\namount\nancestor\nancestry\nanswer\nanymatch\nappear\nappears\nappended\napplied\napplies\napproach\nappropriate\nargument\narguments\narticle\nassert\nassigned\natomic\nattached\nattacks\nattempts\nattributes\nauthor\nautomd\navatar\nawesome\nbackers\nbackground\nbackref\nbackticks\nbackward\nbackwards\nbadgen\nbadges\nbecause\nbefore\nbehave\nbetter\nbetween\nbeyond\nbinary\nboolean\nborder\nboundaries\nbraces\nbracket\nbranded\nbrowserify\nbudget\nbundled\ncached\ncaching\ncallback\ncalling\ncancel\ncannot\ncapturing\nccount\ncertain\nchaijs\nchange\nchanged\ncheckbox\nchecked\nchecking\nchecks\nchecksum\ncheerio\nchildren\nchokidar\nchoose\nchromium\nchunks\ncircular\nclasses\nclient\nclosed\ncloudflare\ncodecov\ncoerced\ncollection\ncolors\ncombine\ncombined\ncommand\ncommands\ncomment\ncommit\ncomparator\ncompare\ncompile\ncompiles\ncompiling\ncompliant\ncomponent\ncomponents\ncompress\nconditional\nconfigure\nconfigured\nconnect\nconsidered\nconstructor\nconsume\nconsumer\nconsumption\ncontain\ncontainer\ncontent\ncontents\ncontinue\ncontribute\ncontroller\ncontrols\nconventions\nconversion\ncopies\ncopyright\ncorrectly\ncoveralls\ncreated\ncreates\ncreating\ncrypto\ncsstree\ncustomize\ndatabase\ndebugging\ndecimalturn\ndecoding\ndeeply\ndefault\ndefaults\ndefine\ndefined\ndefinition\ndependency\ndepending\ndepends\ndeprecate\ndescription\ndescriptor\ndeserialize\ndesired\ndetailed\ndetails\ndetected\ndetects\ndetermine\ndetermined\ndevalue\ndevelopers\ndevice\ndifferences\ndifferent\ndiffing\ndirect\ndirection\ndirectives\ndirectly\ndirectories\ndirectory\ndirname\ndisabled\ndisconnect\ndispatcher\ndisplay\ndistance\ndistributed\ndocumented\ndocuments\ndonmccurdy\ndownload\ndownloads\nduplicate\nearlier\neasier\necosystem\neditor\neemeli\neffect\nefficient\neffort\neither\nellipsis\nembedded\nenable\nenabled\nencode\nencodes\nencoding\nencountered\nending\nentire\nentities\nentries\nenvironment\nescalade\nescaped\nescapes\nescaping\nespree\nestools\nevents\neverything\nexcept\nexclude\nexecute\nexecuted\nexecution\nexisting\nexpand\nexpansion\nexpected\nexpired\nexpires\nexplicit\nexport\nexports\nexposed\nexpression\nextend\nextends\nextension\nextensions\nexternal\nextglobs\nextname\nextract\nfailed\nfallback\nfeatures\nfilename\nfilepath\nfilter\nfiltered\nfixtures\nflatted\nflattie\nfloats\nfolding\nfollowing\nfontace\nfootnotes\nformally\nformats\nformatter\nformatting\nformula\nfragment\nfrozen\nfunction\nfunctions\nfurther\ngenerating\ngenerator\ngiving\nglobally\nglobbing\ngoogle\ngrammars\ngraphs\ngreater\ngreedy\ngroups\nguaranteed\ngzipped\nhandle\nhandler\nhandles\nhashery\nhashes\nhashing\nhaving\nheader\nhighly\nhomepage\nhookified\nidentical\nidentifier\nidentifiers\nidentify\nignored\nignores\nimmediately\nimplement\nimplements\nimportant\nincluded\nincludes\ninclusive\nindentation\ninitial\ninputs\ninsensitive\ninserted\ninside\ninstall\ninstalled\ninstanceof\nintegers\ninteractive\ninterface\ninternal\ninterpolate\nisaacs\nitalic\niterate\njaredwray\njsdelivr\njsdiff\njsdocs\njustmoon\nkeyword\nkeywords\nlanczos\nlanguages\nlatency\nlatest\nleading\nlength\nlevels\nlevenshtein\nlibrary\nlightweight\nlimitation\nlimited\nlimiting\nlinting\nlisten\nliterally\nlocale\nlocalhost\nlocally\nlogged\nlogger\nlogging\nlonger\nlookup\nmaintained\nmaintaining\nmaintenance\nmaking\nmanage\nmanagement\nmanual\nmanually\nmapping\nmarkdown\nmaster\nmatched\nmatcher\nmatchers\nmatter\nmaximum\nmeasured\nmeshes\nmessages\nmethod\nmicrosoft\nmiddle\nmillion\nminified\nminify\nminimal\nminimatch\nminimum\nminutes\nminzip\nminzipped\nmisses\nmissing\nmodule\nmodules\nmozilla\nmrmime\nmuggle\nnarrow\nnatively\nndarray\nnecessary\nneostandard\nnested\nnetlify\nnetwork\nnocase\nnormal\nnormalize\nnormalized\nnormally\nnormals\nnumber\nnumbered\nobject\noccurs\noffset\noffsets\nondata\noniguruma\noperations\noperator\noptimal\noptional\noptionally\norigin\noriginal\noutput\noverhead\noverload\noverridden\noverride\noverrides\noverwrite\nparameters\nparents\nparsed\nparser\nparsers\nparsing\npartial\nparticular\npassing\npathname\npatterns\npending\nperform\nperforms\npermutation\npersistent\npipeline\npipelining\nplaced\nplaces\nplatform\nplatforms\nplaywright\npoints\npollution\npolyfill\nportion\nposition\npositive\npossessive\npossible\npostcss\npotentially\npowerful\npreceding\nprefixed\nprepend\nprerelease\npresent\npreset\nprevents\nprevious\nprimary\nprints\npriority\nproblem\nprocess\nprocessed\nprocesses\nprocessing\nprocessor\nproduce\nproject\nprojects\nproperly\nproperty\nproposals\nproviders\nproviding\npublic\nquality\nquantifier\nquantifiers\nqueries\nquestions\nquickly\nrather\nreadme\nreason\nreasons\nreceive\nreceives\nrecent\nrecommended\nreconcile\nrecord\nrecursive\nrecursively\nregardless\nregexes\nregister\nregistry\nregular\nrehype\nreject\nrelated\nrelative\nreleases\nrelevant\nremaining\nremoved\nrendered\nrenders\nreplace\nreport\nreporting\nrepresented\nrepresents\nrequests\nrequires\nresource\nresources\nresponses\nretext\nreturn\nreturned\nreturning\nreturns\nreverse\nrunning\nruntimes\nsafety\nsanitize\nsatisfies\nsatteri\nscalar\nscheme\nscopes\nscreen\nsearching\nsecond\nsection\nsecure\nsemver\nsentence\nsequence\nsequences\nserialize\nserialized\nserializer\nserver\nservers\nservices\nsetting\nsettings\nseveral\nshared\nshields\nshorthand\nshould\nsignificant\nsimply\nsisteransi\nskypack\nslevithan\nslower\nslugger\nsmaller\nsmartypants\nsoftware\nsometimes\nsourcemap\nsources\nspaces\nspecific\nspecified\nspecifier\nsponsors\nsquare\nstable\nstandalone\nstandards\nstderr\nstores\nstrategy\nstreaming\nstrictly\nstringify\nstrings\nstroke\nstrong\nstylesheet\nsubject\nsubmit\nsubpattern\nsubroutine\nsubset\nsuccess\nsuffix\nsupplied\nsupport\nsupporting\nsupports\nsurrounding\nswitch\nsynchronous\nsystem\nsystems\ntemplate\nterminate\ntested\ntexture\nthings\nthough\nthrough\nthrowing\nthrows\ntimeout\ntimers\ntimestamp\ntinybench\ntinyexec\ntinyglobby\ntinylibs\ntogether\ntrailing\ntransform\ntransforms\ntranspiled\ntraversal\ntraversing\ntravis\ntreated\ntriangle\ntrigger\ntruncated\ntwitter\ntypically\nultrahtml\nuncrypto\nundici\nunescape\nunescaped\nunifiedjs\nunifont\nunique\nunknown\nunless\nunstorage\nupdate\nupdates\nuseful\nusername\nusually\nutility\nvalidate\nvalign\nvector\nvendor\nversion\nvertex\nvisitor\nvisitors\nvitest\nwaiting\nwalker\nwarmup\nwarning\nwarnings\nwatching\nwebpack\nwebsite\nwelcome\nwhatever\nwhether\nwikipedia\nwithin\nwooorm\nworkflows\nwrapped\nwrapping\nwriter\nwritten\nxxhash\nyellow\nyields\nzwitch\n"
+  },
+  "hash": "cf5ce6d90196287032bf67af8864b4571276258c8482a999d0b2d4817cb63051"
+ },
+ {
+  "id": "luggage",
+  "tier": 3,
+  "cat": "forensics",
+  "en": {
+   "title": "Luggage",
+   "brief": "A picture of a chessboard. There is nothing to see in it, and a little too much inside it.",
+   "hints": [
+    "A PNG is a list of chunks: length, type, data, checksum. Not all of them are pixels",
+    "One chunk holds a comment compressed with zlib. Its keyword ends with a zero byte, then one byte for the method, then the data"
+   ]
+  },
+  "fr": {
+   "title": "Bagages",
+   "brief": "L'image d'un échiquier. Il n'y a rien à y voir, et un peu trop de choses dedans.",
+   "hints": [
+    "Un PNG est une liste de blocs : longueur, type, données, somme de contrôle. Tous ne sont pas des pixels",
+    "Un bloc contient un commentaire compressé avec zlib. Son mot-clé se termine par un octet nul, puis un octet pour la méthode, puis les données"
+   ]
+  },
+  "files": {
+   "board.png": {
+    "b64": "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAIAAABMXPacAAAASnpUWHRDb21tZW50AAB4nHMuLS7Jzy1WSMlMUcjLL1HIL0jNUyjJyCxWyM9L1VPITaouyEwuKS1KLY5PTiwqqozPKU1PT0xPrQUAa74V/MqSYfwAAAEZSURBVHja7duxCQAgDEXBLGfp/r0DCFa2biAEITYH1r94VwZjrp16vY3Us39/IRAAAAIBACAQAAACAQAgEAAAAgEAIBAAAAIVAAj6dx8AAAACAQAgEAAAAgEAIBAAAAIBACAQAAACVQAI6iIGQCAAAAQCAEAgAAAEAgBAIAAABAIAQCAA/gcI6iIGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8DxDURQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgfYN9FDIB9AADsAwBgHwAA+wAA2AcAwD4AAPYB+B/gIiYQAAACAQAgEAAAAgEAIBAAAAIBACAQAAAC+R/gIgYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA87x83bUgIuqGuXwAAAABJRU5ErkJggg=="
+   }
+  },
+  "hash": "7bb65141811999405a6ed5f70dac6140bb14d175293147b06d02d439921276be"
+ },
+ {
+  "id": "quiet-exit",
+  "tier": 3,
+  "cat": "forensics",
+  "en": {
+   "title": "The quiet exit",
+   "brief": "The firewall blocks everything except name lookups. Something left the network anyway.",
+   "hints": [
+    "One domain gets questions that no person would type",
+    "The first label is an order, the second is hexadecimal. Some questions were asked twice"
+   ]
+  },
+  "fr": {
+   "title": "Sortie discrète",
+   "brief": "Le pare-feu bloque tout, sauf les résolutions de noms. Quelque chose a quand même quitté le réseau.",
+   "hints": [
+    "Un domaine reçoit des questions qu'aucun humain ne taperait",
+    "La première étiquette est un numéro d'ordre, la deuxième est de l'hexadécimal. Certaines questions ont été posées deux fois"
+   ]
+  },
+  "files": {
+   "dns.log": "09:30:03.863 IP 10.0.0.15.42727 > 10.0.0.1.53: AAAA? updates.example.net\n09:30:12.592 IP 10.0.0.31.51147 > 10.0.0.1.53: A? time.example.org\n09:30:15.205 IP 10.0.0.23.42642 > 10.0.0.1.53: A? time.example.org\n09:30:23.618 IP 10.0.0.12.49840 > 10.0.0.1.53: A? api.example.com\n09:30:30.165 IP 10.0.0.15.50818 > 10.0.0.1.53: AAAA? updates.example.net\n09:30:35.703 IP 10.0.0.31.51918 > 10.0.0.1.53: A? fonts.example.org\n09:30:38.956 IP 10.0.0.12.51060 > 10.0.0.1.53: AAAA? cdn.example.net\n09:30:41.585 IP 10.0.0.31.50826 > 10.0.0.1.53: AAAA? mail.example.com\n09:30:45.410 IP 10.0.0.15.58816 > 10.0.0.1.53: AAAA? api.example.com\n09:30:47.326 IP 10.0.0.31.59488 > 10.0.0.1.53: TXT? 03.5f615f.metrics.example\n09:30:51.499 IP 10.0.0.31.47227 > 10.0.0.1.53: AAAA? time.example.org\n09:30:54.339 IP 10.0.0.31.44523 > 10.0.0.1.53: TXT? 05.5f7761.metrics.example\n09:30:56.771 IP 10.0.0.12.47714 > 10.0.0.1.53: AAAA? cdn.example.net\n09:31:01.993 IP 10.0.0.12.55182 > 10.0.0.1.53: AAAA? mail.example.com\n09:31:09.382 IP 10.0.0.23.47168 > 10.0.0.1.53: AAAA? api.example.com\n09:31:14.564 IP 10.0.0.12.56639 > 10.0.0.1.53: A? mail.example.com\n09:31:14.913 IP 10.0.0.23.46728 > 10.0.0.1.53: AAAA? cdn.example.net\n09:31:16.308 IP 10.0.0.15.53508 > 10.0.0.1.53: AAAA? www.example.com\n09:31:18.219 IP 10.0.0.12.40286 > 10.0.0.1.53: A? updates.example.net\n09:31:18.475 IP 10.0.0.12.55604 > 10.0.0.1.53: A? updates.example.net\n09:31:21.066 IP 10.0.0.31.40748 > 10.0.0.1.53: A? updates.example.net\n09:31:24.087 IP 10.0.0.12.50622 > 10.0.0.1.53: AAAA? api.example.com\n09:31:28.880 IP 10.0.0.15.48663 > 10.0.0.1.53: AAAA? api.example.com\n09:31:36.591 IP 10.0.0.15.59043 > 10.0.0.1.53: A? mail.example.com\n09:31:37.569 IP 10.0.0.15.56628 > 10.0.0.1.53: A? time.example.org\n09:31:42.574 IP 10.0.0.31.41865 > 10.0.0.1.53: A? fonts.example.org\n09:31:43.652 IP 10.0.0.15.57951 > 10.0.0.1.53: AAAA? cdn.example.net\n09:31:46.197 IP 10.0.0.23.55687 > 10.0.0.1.53: AAAA? fonts.example.org\n09:31:50.099 IP 10.0.0.23.46491 > 10.0.0.1.53: AAAA? www.example.com\n09:31:54.551 IP 10.0.0.15.52930 > 10.0.0.1.53: AAAA? fonts.example.org\n09:31:54.597 IP 10.0.0.15.56181 > 10.0.0.1.53: AAAA? cdn.example.net\n09:31:58.174 IP 10.0.0.31.50762 > 10.0.0.1.53: A? updates.example.net\n09:32:05.462 IP 10.0.0.31.46167 > 10.0.0.1.53: A? api.example.com\n09:32:13.886 IP 10.0.0.15.57967 > 10.0.0.1.53: TXT? 05.5f7761.metrics.example\n09:32:22.798 IP 10.0.0.12.42983 > 10.0.0.1.53: AAAA? time.example.org\n09:32:23.591 IP 10.0.0.15.46877 > 10.0.0.1.53: AAAA? time.example.org\n09:32:29.205 IP 10.0.0.12.52083 > 10.0.0.1.53: TXT? 08.65747d.metrics.example\n09:32:34.923 IP 10.0.0.23.57145 > 10.0.0.1.53: AAAA? mail.example.com\n09:32:39.903 IP 10.0.0.31.49379 > 10.0.0.1.53: A? time.example.org\n09:32:42.468 IP 10.0.0.23.59565 > 10.0.0.1.53: AAAA? mail.example.com\n09:32:46.498 IP 10.0.0.31.59150 > 10.0.0.1.53: A? mail.example.com\n09:32:51.672 IP 10.0.0.31.44273 > 10.0.0.1.53: AAAA? www.example.com\n09:32:54.471 IP 10.0.0.31.58366 > 10.0.0.1.53: AAAA? mail.example.com\n09:33:00.738 IP 10.0.0.23.49226 > 10.0.0.1.53: AAAA? www.example.com\n09:33:04.388 IP 10.0.0.15.42628 > 10.0.0.1.53: A? fonts.example.org\n09:33:04.982 IP 10.0.0.23.43069 > 10.0.0.1.53: AAAA? fonts.example.org\n09:33:06.351 IP 10.0.0.12.49174 > 10.0.0.1.53: A? mail.example.com\n09:33:06.929 IP 10.0.0.31.42919 > 10.0.0.1.53: AAAA? www.example.com\n09:33:11.420 IP 10.0.0.23.46055 > 10.0.0.1.53: A? www.example.com\n09:33:13.356 IP 10.0.0.31.46356 > 10.0.0.1.53: AAAA? www.example.com\n09:33:20.842 IP 10.0.0.15.42815 > 10.0.0.1.53: AAAA? updates.example.net\n09:33:22.240 IP 10.0.0.12.53360 > 10.0.0.1.53: AAAA? mail.example.com\n09:33:30.566 IP 10.0.0.23.47509 > 10.0.0.1.53: AAAA? www.example.com\n09:33:38.054 IP 10.0.0.31.59143 > 10.0.0.1.53: AAAA? www.example.com\n09:33:38.645 IP 10.0.0.23.41306 > 10.0.0.1.53: A? time.example.org\n09:33:44.585 IP 10.0.0.31.52096 > 10.0.0.1.53: A? cdn.example.net\n09:33:45.165 IP 10.0.0.12.52908 > 10.0.0.1.53: A? updates.example.net\n09:33:48.930 IP 10.0.0.12.49810 > 10.0.0.1.53: A? cdn.example.net\n09:33:49.049 IP 10.0.0.12.41363 > 10.0.0.1.53: A? time.example.org\n09:33:52.825 IP 10.0.0.31.56897 > 10.0.0.1.53: AAAA? cdn.example.net\n09:33:58.836 IP 10.0.0.12.48408 > 10.0.0.1.53: A? api.example.com\n09:34:02.448 IP 10.0.0.23.44301 > 10.0.0.1.53: A? fonts.example.org\n09:34:10.332 IP 10.0.0.12.49692 > 10.0.0.1.53: AAAA? updates.example.net\n09:34:16.179 IP 10.0.0.12.46234 > 10.0.0.1.53: A? mail.example.com\n09:34:20.120 IP 10.0.0.15.51158 > 10.0.0.1.53: A? cdn.example.net\n09:34:27.682 IP 10.0.0.12.42984 > 10.0.0.1.53: AAAA? fonts.example.org\n09:34:28.215 IP 10.0.0.12.55457 > 10.0.0.1.53: AAAA? api.example.com\n09:34:30.258 IP 10.0.0.15.49811 > 10.0.0.1.53: A? api.example.com\n09:34:35.787 IP 10.0.0.12.45025 > 10.0.0.1.53: A? fonts.example.org\n09:34:42.351 IP 10.0.0.15.45111 > 10.0.0.1.53: TXT? 00.6d627b.metrics.example\n09:34:43.882 IP 10.0.0.12.42324 > 10.0.0.1.53: AAAA? updates.example.net\n09:34:48.506 IP 10.0.0.15.54072 > 10.0.0.1.53: AAAA? api.example.com\n09:34:51.142 IP 10.0.0.12.47342 > 10.0.0.1.53: AAAA? time.example.org\n09:34:52.241 IP 10.0.0.12.53449 > 10.0.0.1.53: A? cdn.example.net\n09:34:56.919 IP 10.0.0.12.50186 > 10.0.0.1.53: AAAA? www.example.com\n09:35:03.113 IP 10.0.0.23.41747 > 10.0.0.1.53: AAAA? updates.example.net\n09:35:07.835 IP 10.0.0.12.54707 > 10.0.0.1.53: TXT? 02.5f6973.metrics.example\n09:35:12.588 IP 10.0.0.15.55443 > 10.0.0.1.53: A? updates.example.net\n09:35:21.382 IP 10.0.0.15.42006 > 10.0.0.1.53: TXT? 02.5f6973.metrics.example\n09:35:24.713 IP 10.0.0.15.46620 > 10.0.0.1.53: A? fonts.example.org\n09:35:33.560 IP 10.0.0.23.52577 > 10.0.0.1.53: AAAA? updates.example.net\n09:35:36.734 IP 10.0.0.31.49628 > 10.0.0.1.53: A? api.example.com\n09:35:37.642 IP 10.0.0.15.55786 > 10.0.0.1.53: A? fonts.example.org\n09:35:46.504 IP 10.0.0.31.41437 > 10.0.0.1.53: A? cdn.example.net\n09:35:46.741 IP 10.0.0.12.47157 > 10.0.0.1.53: A? updates.example.net\n09:35:51.045 IP 10.0.0.23.44094 > 10.0.0.1.53: AAAA? api.example.com\n09:35:59.313 IP 10.0.0.31.45534 > 10.0.0.1.53: AAAA? updates.example.net\n09:36:05.721 IP 10.0.0.12.51470 > 10.0.0.1.53: AAAA? cdn.example.net\n09:36:10.785 IP 10.0.0.15.46601 > 10.0.0.1.53: A? mail.example.com\n09:36:19.737 IP 10.0.0.12.51706 > 10.0.0.1.53: AAAA? www.example.com\n09:36:28.496 IP 10.0.0.31.59220 > 10.0.0.1.53: AAAA? www.example.com\n09:36:30.528 IP 10.0.0.31.43312 > 10.0.0.1.53: AAAA? cdn.example.net\n09:36:35.158 IP 10.0.0.31.49287 > 10.0.0.1.53: A? time.example.org\n09:36:39.603 IP 10.0.0.15.40009 > 10.0.0.1.53: A? mail.example.com\n09:36:42.938 IP 10.0.0.23.55345 > 10.0.0.1.53: AAAA? cdn.example.net\n09:36:46.608 IP 10.0.0.12.44341 > 10.0.0.1.53: AAAA? api.example.com\n09:36:47.199 IP 10.0.0.15.53363 > 10.0.0.1.53: A? updates.example.net\n09:36:52.792 IP 10.0.0.12.58250 > 10.0.0.1.53: AAAA? time.example.org\n09:36:57.082 IP 10.0.0.31.59727 > 10.0.0.1.53: A? fonts.example.org\n09:37:02.636 IP 10.0.0.31.54962 > 10.0.0.1.53: AAAA? time.example.org\n09:37:03.778 IP 10.0.0.31.53853 > 10.0.0.1.53: AAAA? mail.example.com\n09:37:09.714 IP 10.0.0.31.50523 > 10.0.0.1.53: A? api.example.com\n09:37:14.200 IP 10.0.0.15.55971 > 10.0.0.1.53: A? fonts.example.org\n09:37:15.361 IP 10.0.0.23.54138 > 10.0.0.1.53: A? fonts.example.org\n09:37:16.992 IP 10.0.0.12.51859 > 10.0.0.1.53: AAAA? www.example.com\n09:37:23.042 IP 10.0.0.15.54521 > 10.0.0.1.53: TXT? 06.795f73.metrics.example\n09:37:23.493 IP 10.0.0.23.44920 > 10.0.0.1.53: AAAA? fonts.example.org\n09:37:29.608 IP 10.0.0.15.58887 > 10.0.0.1.53: A? www.example.com\n09:37:38.013 IP 10.0.0.31.59757 > 10.0.0.1.53: AAAA? time.example.org\n09:37:44.247 IP 10.0.0.12.53734 > 10.0.0.1.53: AAAA? mail.example.com\n09:37:46.159 IP 10.0.0.23.57649 > 10.0.0.1.53: A? www.example.com\n09:37:51.593 IP 10.0.0.31.57708 > 10.0.0.1.53: AAAA? api.example.com\n09:37:52.083 IP 10.0.0.15.41782 > 10.0.0.1.53: AAAA? api.example.com\n09:37:56.398 IP 10.0.0.12.57805 > 10.0.0.1.53: AAAA? api.example.com\n09:38:00.550 IP 10.0.0.15.46115 > 10.0.0.1.53: A? fonts.example.org\n09:38:01.711 IP 10.0.0.12.58660 > 10.0.0.1.53: A? mail.example.com\n09:38:07.082 IP 10.0.0.23.45669 > 10.0.0.1.53: A? api.example.com\n09:38:09.058 IP 10.0.0.23.50993 > 10.0.0.1.53: A? www.example.com\n09:38:16.676 IP 10.0.0.31.56205 > 10.0.0.1.53: AAAA? www.example.com\n09:38:24.311 IP 10.0.0.12.47578 > 10.0.0.1.53: A? api.example.com\n09:38:28.532 IP 10.0.0.15.48832 > 10.0.0.1.53: A? api.example.com\n09:38:29.317 IP 10.0.0.23.49864 > 10.0.0.1.53: AAAA? www.example.com\n09:38:35.656 IP 10.0.0.15.49995 > 10.0.0.1.53: AAAA? www.example.com\n09:38:43.327 IP 10.0.0.12.44113 > 10.0.0.1.53: AAAA? cdn.example.net\n09:38:50.530 IP 10.0.0.23.49173 > 10.0.0.1.53: A? time.example.org\n09:38:57.027 IP 10.0.0.31.43209 > 10.0.0.1.53: AAAA? mail.example.com\n09:38:57.952 IP 10.0.0.31.52418 > 10.0.0.1.53: AAAA? api.example.com\n09:39:00.050 IP 10.0.0.23.45157 > 10.0.0.1.53: AAAA? cdn.example.net\n09:39:08.615 IP 10.0.0.23.59842 > 10.0.0.1.53: AAAA? fonts.example.org\n09:39:11.396 IP 10.0.0.15.46668 > 10.0.0.1.53: AAAA? api.example.com\n09:39:16.808 IP 10.0.0.31.41168 > 10.0.0.1.53: A? time.example.org\n09:39:22.247 IP 10.0.0.12.54395 > 10.0.0.1.53: AAAA? api.example.com\n09:39:25.033 IP 10.0.0.15.55605 > 10.0.0.1.53: A? updates.example.net\n09:39:32.859 IP 10.0.0.31.46804 > 10.0.0.1.53: A? updates.example.net\n09:39:37.633 IP 10.0.0.12.44846 > 10.0.0.1.53: AAAA? api.example.com\n09:39:40.892 IP 10.0.0.15.44866 > 10.0.0.1.53: AAAA? time.example.org\n09:39:41.144 IP 10.0.0.12.49033 > 10.0.0.1.53: AAAA? mail.example.com\n09:39:46.604 IP 10.0.0.23.58522 > 10.0.0.1.53: A? mail.example.com\n09:39:47.179 IP 10.0.0.23.46564 > 10.0.0.1.53: A? fonts.example.org\n09:39:55.547 IP 10.0.0.23.52806 > 10.0.0.1.53: AAAA? time.example.org\n09:39:57.041 IP 10.0.0.23.58400 > 10.0.0.1.53: A? mail.example.com\n09:39:58.717 IP 10.0.0.15.43002 > 10.0.0.1.53: AAAA? api.example.com\n09:39:59.188 IP 10.0.0.23.43393 > 10.0.0.1.53: A? mail.example.com\n09:40:05.746 IP 10.0.0.12.45190 > 10.0.0.1.53: A? api.example.com\n09:40:13.418 IP 10.0.0.15.48933 > 10.0.0.1.53: A? updates.example.net\n09:40:19.884 IP 10.0.0.23.52249 > 10.0.0.1.53: AAAA? mail.example.com\n09:40:24.021 IP 10.0.0.12.52733 > 10.0.0.1.53: A? mail.example.com\n09:40:26.566 IP 10.0.0.15.43011 > 10.0.0.1.53: A? time.example.org\n09:40:26.610 IP 10.0.0.15.55950 > 10.0.0.1.53: AAAA? cdn.example.net\n09:40:31.258 IP 10.0.0.12.41289 > 10.0.0.1.53: TXT? 07.747265.metrics.example\n09:40:39.996 IP 10.0.0.31.52045 > 10.0.0.1.53: AAAA? time.example.org\n09:40:41.302 IP 10.0.0.15.46445 > 10.0.0.1.53: AAAA? www.example.com\n09:40:44.427 IP 10.0.0.31.50484 > 10.0.0.1.53: AAAA? updates.example.net\n09:40:46.257 IP 10.0.0.15.55952 > 10.0.0.1.53: A? time.example.org\n09:40:51.089 IP 10.0.0.15.59655 > 10.0.0.1.53: AAAA? time.example.org\n09:40:58.688 IP 10.0.0.31.48893 > 10.0.0.1.53: AAAA? cdn.example.net\n09:41:06.258 IP 10.0.0.31.57389 > 10.0.0.1.53: A? cdn.example.net\n09:41:13.814 IP 10.0.0.23.49575 > 10.0.0.1.53: A? fonts.example.org\n09:41:17.284 IP 10.0.0.12.55014 > 10.0.0.1.53: AAAA? cdn.example.net\n09:41:20.826 IP 10.0.0.12.55097 > 10.0.0.1.53: AAAA? updates.example.net\n09:41:25.318 IP 10.0.0.12.41174 > 10.0.0.1.53: AAAA? fonts.example.org\n09:41:31.975 IP 10.0.0.31.42995 > 10.0.0.1.53: A? www.example.com\n09:41:35.916 IP 10.0.0.15.54614 > 10.0.0.1.53: AAAA? mail.example.com\n09:41:36.241 IP 10.0.0.12.58800 > 10.0.0.1.53: AAAA? api.example.com\n09:41:44.626 IP 10.0.0.23.59136 > 10.0.0.1.53: AAAA? time.example.org\n09:41:50.188 IP 10.0.0.12.59690 > 10.0.0.1.53: A? mail.example.com\n09:41:58.955 IP 10.0.0.23.53037 > 10.0.0.1.53: AAAA? api.example.com\n09:41:59.402 IP 10.0.0.12.49483 > 10.0.0.1.53: A? fonts.example.org\n09:42:02.461 IP 10.0.0.15.55002 > 10.0.0.1.53: A? time.example.org\n09:42:05.724 IP 10.0.0.15.43844 > 10.0.0.1.53: A? cdn.example.net\n09:42:13.627 IP 10.0.0.12.41252 > 10.0.0.1.53: AAAA? time.example.org\n09:42:14.644 IP 10.0.0.15.41566 > 10.0.0.1.53: A? cdn.example.net\n09:42:21.646 IP 10.0.0.31.56626 > 10.0.0.1.53: AAAA? mail.example.com\n09:42:22.359 IP 10.0.0.12.47919 > 10.0.0.1.53: AAAA? mail.example.com\n09:42:26.414 IP 10.0.0.12.46476 > 10.0.0.1.53: AAAA? mail.example.com\n09:42:29.033 IP 10.0.0.12.43525 > 10.0.0.1.53: AAAA? www.example.com\n09:42:29.303 IP 10.0.0.31.51488 > 10.0.0.1.53: AAAA? api.example.com\n09:42:29.311 IP 10.0.0.23.57076 > 10.0.0.1.53: TXT? 04.74776f.metrics.example\n09:42:38.112 IP 10.0.0.31.42146 > 10.0.0.1.53: TXT? 01.646e73.metrics.example\n09:42:39.658 IP 10.0.0.23.53273 > 10.0.0.1.53: AAAA? fonts.example.org\n09:42:41.539 IP 10.0.0.31.53805 > 10.0.0.1.53: A? time.example.org\n"
+  },
+  "hash": "54dbfdcbd2bc450fb4886c16af31c9432fcfc08ecb89d9020841fc4f1f51922d"
+ },
+ {
+  "id": "tiny-exponent",
+  "tier": 3,
+  "cat": "crypto",
+  "en": {
+   "title": "Tiny exponent",
+   "brief": "Textbook RSA with e = 3, a big modulus and a short message. Factoring n is hopeless. Do you need to? The message is the flag as a big-endian number.",
+   "hints": [
+    "How large is m^3 compared with n?",
+    "The modulus never came into play, so take an ordinary integer cube root"
+   ]
+  },
+  "fr": {
+   "title": "Petit exposant",
+   "brief": "Du RSA scolaire avec e = 3, un grand module et un message court. Factoriser n est sans espoir. Est-ce nécessaire ? Le message est le flag lu comme un nombre gros-boutiste.",
+   "hints": [
+    "Quelle est la taille de m^3 par rapport à n ?",
+    "Le module n'a jamais servi : prenez une racine cubique entière ordinaire"
+   ]
+  },
+  "files": {
+   "rsa.txt": "n = 145692156865803052061940344482499484131016677662130699573898040295356769206035147862204537321950328679351442917485024997991713977253539907743003129494871764398525868149486873108824147265699278696625726766249641953747691346296753874544261764990902407480734055664642080431897831458978680708261970014558978060499\ne = 3\nc = 1150025298687793419535380913760909854139557008319729336461790348790972251367213148035121484747565023117374812750407759432744607458055470566062138973603769720399557733\n"
+  },
+  "hash": "4dbe8b18eaf0b22a9d9b63ed3c0ce514ff84d5997bd052d428afdf44ea7d3101"
+ },
+ {
+  "id": "soldiers",
+  "tier": 3,
+  "cat": "maths",
+  "en": {
+   "title": "Counting soldiers",
+   "brief": "A general never counts his army. He lines it up in rows and looks at how many are left over. The size of this army, written as big-endian bytes, is the flag.",
+   "hints": [
+    "The problem is about 1700 years old and comes from China",
+    "Chinese remainder theorem. The answer is the smallest positive solution"
+   ]
+  },
+  "fr": {
+   "title": "Compter les soldats",
+   "brief": "Un général ne compte jamais son armée. Il la range en lignes et regarde combien il en reste. L'effectif, écrit en octets gros-boutistes, est le flag.",
+   "hints": [
+    "Le problème a environ 1700 ans et vient de Chine",
+    "Théorème des restes chinois. La réponse est la plus petite solution positive"
+   ]
+  },
+  "files": {
+   "parade.txt": "rows of 851686361: 659322955 left over\nrows of 920052611: 641290413 left over\nrows of 246186461: 38363736 left over\nrows of 861237857: 619468015 left over\nrows of 467476913: 114766465 left over\nrows of 272471783: 199240548 left over\nrows of 223166161: 76882666 left over\nrows of 109883861: 42520172 left over\n"
+  },
+  "hash": "94f170f34fc3a7ff6c85f8e3e61fcb6fc1d1dc2312aa7517eabbeed576ac859c"
+ },
+ {
+  "id": "maze",
+  "tier": 3,
+  "cat": "algorithms",
+  "en": {
+   "title": "One way through",
+   "brief": "There is exactly one way from S to E. Read the letters you walk over and put them inside mb{ }. The other letters are lies.",
+   "hints": [
+    "Fill the dead ends, or let a program do the walking",
+    "Breadth-first search from S, remember where you came from, walk back from E"
+   ]
+  },
+  "fr": {
+   "title": "Un seul chemin",
+   "brief": "Il y a exactement un chemin de S à E. Lisez les lettres sur lesquelles vous marchez et mettez-les dans mb{ }. Les autres lettres mentent.",
+   "hints": [
+    "Bouchez les impasses, ou laissez un programme marcher",
+    "Parcours en largeur depuis S, retenez d'où vous venez, puis remontez depuis E"
+   ]
+  },
+  "files": {
+   "maze.txt": "#############################################################\n#S#a#e c#a c      #  d#     #   #   #   ch r    e   #b#     #\n# # # # # ### ### # # ###s# # # ### # ####### ##### # # # ###\n#b# ic# # #   # #   #   # #   #   #c    #     #     #f  #   #\n# ### #h# #a### ####### # #######t##### # ##### ########### #\n#   # # # #   #   s #   #   #   #   #   # # b # #           #\n### # #l# ### # ##### ##### # # ### ##### # ### # # ####### #\n# # # #b  #   #    t# #   # # #   #     # #fg # # #f    #v  #\n# # ####### ### ### # # # # # ### ##### # # #g# ##### # # ###\n# # #       # # # #   #r#   # # #   #   # # # #  r  # # #   #\n# # #e####### # # ##### #####n# # ### ###v### ##### #e#t#####\n#   #       # # #     #     # # #  a  #     #       # #d    #\n# ######### # # # ### ### # # # ####### ### ### ######### # #\n#  r        #   # #o#   # # # #b      #  r#   #   #    t# # #\n############# ### # ### #t# # ### ### ####### ### # # # # #g#\n#  u#n c    #   h #   f # # #   # #  e        #l  # # # # # #\n# ### ### ######### ####### ### # ############# ### # # ### #\n# #c cc #     #   #       #   # #     #    p  #   #r# #   # #\n# #k####### # # # ####### ### # ##### ### ### ### ### ### # #\n#g l#   c   # a #   #   #    i# #   #n  # o #   # #   #   #p#\n##### ############### # ####### #d# # # # # ##### # ### ### #\n#  h  #ml #     a   #t# m #   #   # # # # #       #   #   # #\n# ##### # # ####### # # ### # ##### ### # ########### ### # #\n#       #    d   c#p g#g  m # d n n     #           s #    E#\n#############################################################\n"
+  },
+  "hash": "2c2d6e858d5f4badc26366b67d5de7503d213948a98e25f8d77fbce761aa43b3"
+ },
+ {
+  "id": "dolls",
+  "tier": 3,
+  "cat": "encoding",
+  "en": {
+   "title": "Russian dolls",
+   "brief": "Twelve boxes, one inside the other: base64, base32, hexadecimal, gzip (then base64) or simply written backwards. The labels fell off.",
+   "hints": [
+    "Look at which characters appear: only 0-9 a-f, only A-Z 2-7, or more",
+    "Write a loop that tries each kind of box. A wrong one usually fails loudly; an equals sign at the front means backwards"
+   ]
+  },
+  "fr": {
+   "title": "Poupées russes",
+   "brief": "Douze boîtes, l'une dans l'autre : base64, base32, hexadécimal, gzip (puis base64) ou simplement écrit à l'envers. Les étiquettes sont tombées.",
+   "hints": [
+    "Regardez quels caractères apparaissent : seulement 0-9 a-f, seulement A-Z 2-7, ou davantage",
+    "Écrivez une boucle qui essaie chaque sorte de boîte. Une mauvaise échoue en général bruyamment ; un signe égal au début signifie à l'envers"
+   ]
+  },
+  "files": {
+   "doll.txt": "JA2HGSKBIFAUCQKBIFBS66KYIJ4VOS3RJVBFCQJQIEXUWNDPN5TUURLTON2G652LIZQW26KFGVETI32BPBBVC43KLB3DQVJXPA3WMR3XKAZXMQ3ZPJVDSS3ENFGDGQLGFNBVGU2LJ5CU2L3UPBUW4WCEPJITQTZVOVMW4WRLG5TS6RTKHBCTG3TRJZRXU3DYMI2E4Q32KR4VMODPJV4VETZWNZ4WI5DYJNCES3CDGBRWWVKINZ5DSNDVOBXTQWKLJ5WUUMDYIM3EW3ZRJJLFIY2WNRGE24DZGBIXEZTTOFMFKTZPLJUTQSZXJVVTEQZLKZGEMMJPLJMVCVKGIZBHGQKTOY4W4Q3ONR5HC5SGNJFEMWTNNBMTSOJZGJGTG5SDOZ3EKM2TN4VVGM3LIRVVU3SYIFMTC3ZLNU3HMNBXMMYECMJPGJFVA6CJKZ3GMQTVLJUUGK32ORKDA2SDIU4WE3JTJRMHQVLKMJ2XKNTDPE2GERSCF4YUISLBOJUDK4RRIRGFMT2RLJBE4ZJXOJNGG2TVKA3VC4DZIM3XKMDEMRWXCTRYOVUECZLZPBRTINRRNM4USRKTLJJVGNBPGN4DOR2MNZBVUU3UJJTG4YZTHEVUKTDKGVTFMV2PMJ4U6U3HNJRE2M2YGQZFUWLLONBE6UDVJVGTI6KCKNLVGSCKIJAUC5TSN5CUWTLQLJ5HI43TG5RTMV2QMNBXSQJPGBUDOZDYJ53FQN3RIRGG6QLEIFWWE52UPFRGWTKWNN2UIZRYGJTEUSSPOVWXKODBJBNEY53LMNSTEZCFJNTUUWSRONDGYMBUJFCUIR2JINIGKVSFNNJCWSTDKBUUUNBSK5MVKVDBG4ZDQ6BRF53UMZLHKNCEUOKBIVAUCQJ5HU======\n"
+  },
+  "hash": "f83fdacff787797f6bf449797bb70dab007fc436627161feb27ffd744e8e3b5a"
+ },
+ {
+  "id": "lazy-password",
+  "tier": 3,
+  "cat": "recon",
+  "en": {
+   "title": "Lazy password",
+   "brief": "A password made from this very site: one word from ~/skills.txt in lower case, then a year from 2020 to 2030, then one of ! ? # $ . Its SHA-256 is in the file. The flag is mb{ } around the password without its last symbol.",
+   "hints": [
+    "That is about a thousand candidates, not a billion",
+    "sha256 of the bytes of the password alone, with no newline at the end"
+   ]
+  },
+  "fr": {
+   "title": "Mot de passe paresseux",
+   "brief": "Un mot de passe fabriqué à partir de ce site : un mot de ~/skills.txt en minuscules, puis une année de 2020 à 2030, puis un symbole parmi ! ? # $ . Son SHA-256 est dans le fichier. Le flag est mb{ } autour du mot de passe sans son dernier symbole.",
+   "hints": [
+    "Cela fait environ mille candidats, pas un milliard",
+    "sha256 des octets du mot de passe seul, sans retour à la ligne"
+   ]
+  },
+  "files": {
+   "hash.txt": "d02542108b470e3b59c1a9a6e930d73fc31e648ff420ec39575bb2e0c384fc6e\n"
+  },
+  "hash": "62e2274b64672375153bb8288eee9ac79c45a0b5892cf211001dc59e5521ac83"
+ },
+ {
+  "id": "neighbours",
+  "tier": 4,
+  "cat": "crypto",
+  "en": {
+   "title": "Neighbours",
+   "brief": "2048-bit RSA, done almost right. The two primes were generated one shortly after the other.",
+   "hints": [
+    "If p and q are close, both are close to the square root of n",
+    "Fermat: look for a such that a^2 - n is a perfect square"
+   ]
+  },
+  "fr": {
+   "title": "Voisins",
+   "brief": "Du RSA 2048 bits, presque bien fait. Les deux nombres premiers ont été générés l'un peu après l'autre.",
+   "hints": [
+    "Si p et q sont proches, tous deux sont proches de la racine carrée de n",
+    "Fermat : cherchez a tel que a^2 - n soit un carré parfait"
+   ]
+  },
+  "files": {
+   "rsa.txt": "n = 20229947601656434163756957646836800147744443448097296824326113959399898578369423530109573181153976413912486726693047066706864772155286191670555605735158400373073417838515194825132852116213422387358568862216430082511991327579892050021469999770014558784509576543137731350873276905094221657847718534209718822434681296131855633015720860593292184086867945085416646444841065404134614335233579476191145336530058410024515992891196526766084032898173079702481400923511712637687236511403467791779711689086941158268584963047712203766935526307673025527869909043907579070621878183363558420922412764776784170492460670284682296346727\ne = 65537\nc = 4803470783171678845209914074125181545110480759154884201611741859735424395602722187325953294258151154279293920077893344521062522429121775555399138143740775223356442104899462438142412283450298805133756889129897615725060786936937165929217059808770098075949055674017248267884924349995523603821515407681348251785110627164641693829894628903398769837782276777551165839927116578976755171746744843406766208343978193442825790276500263972856535445802110623787761782861303235747380639080814353169060877290967975347319857757410554030971739945184206692873498002234079140263534960745636301991167285683428372777139271918709028790644\n"
+  },
+  "hash": "16989db0356689f2a86de3931a6b79f7267c67d7643d6bb4c23bfd6e26398186"
+ },
+ {
+  "id": "two-letters",
+  "tier": 4,
+  "cat": "crypto",
+  "en": {
+   "title": "The same letter twice",
+   "brief": "One modulus for the whole office, a different exponent for each person. The same announcement went to two of them.",
+   "hints": [
+    "The two exponents have no common factor. What does Bézout say?",
+    "Find u, v with u*e1 + v*e2 = 1. Then c1^u * c2^v is the message"
+   ]
+  },
+  "fr": {
+   "title": "La même lettre deux fois",
+   "brief": "Un seul module pour tout le bureau, un exposant différent par personne. La même annonce est partie chez deux d'entre elles.",
+   "hints": [
+    "Les deux exposants n'ont aucun facteur commun. Que dit Bézout ?",
+    "Trouvez u, v tels que u*e1 + v*e2 = 1. Alors c1^u * c2^v est le message"
+   ]
+  },
+  "files": {
+   "office.txt": "n = 1984121947279343304467666075573043031775037874929896127416358810014716203812235987620805505100368103877078656366630438387878896851091599722414954008935327091532516524217765829752719257461587338948874302054947104666411213989864959599701799015244603775480389871217447669830573692869474814202275572551389636084442469189299031870716034141033238563967615918161364620454084390740426406267087033692495247922151809780139298250704407342744240630801508347313858289788447067\ne1 = 65537\nc1 = 877888643060858927997001495014650111196535544035936344045887274170158483982780295391911649414603969560564753749965902469167435214284427678996672366376647387706989624926300297684031124207029876078752876401533890017369670535942914712354179114863292325982316392611233170547699287809084909353765641153490577486109592665519179159578211538043263103020344258136132581028993828799944773299936960924383286733207148700915435655230462752586480650418857566490634458537667792\ne2 = 98317\nc2 = 1865646757671334964050029895519289618603742900998279228412693630864367643106393165158893285800529457692561811659297945643464076650375745115968749516427772057288898762352077497694329984917775120853150034694812540374411627851779691020215123047552347310989031801236826472526152455867194515531194672630114227412688756008997786508701153868244370250065173678379470193410197695641061276818190408429402424306042989645638368418571507689515600308303652416989907142943646894\n"
+  },
+  "hash": "5a6ef8baf1848b25fae03bc381bfc462ea5800a75d9e564bc03125a0f6c1508b"
+ },
+ {
+  "id": "cheap-routers",
+  "tier": 4,
+  "cat": "crypto",
+  "en": {
+   "title": "Eighteen cheap routers",
+   "brief": "Eighteen devices made their own RSA keys on first boot, with very little randomness around. One factory message was sent to each of them (e = 65537).",
+   "hints": [
+    "You cannot factor any of these keys. You can compare them",
+    "Two of them share a prime. A gcd is all it takes"
+   ]
+  },
+  "fr": {
+   "title": "Dix-huit routeurs bon marché",
+   "brief": "Dix-huit appareils ont créé leur clé RSA au premier démarrage, avec très peu de hasard autour d'eux. Un même message d'usine a été envoyé à chacun (e = 65537).",
+   "hints": [
+    "Aucune de ces clés n'est factorisable. Mais on peut les comparer",
+    "Deux d'entre elles partagent un nombre premier. Un pgcd suffit"
+   ]
+  },
+  "files": {
+   "keys.txt": "01 n=d31e48f1d8e750364b7745c54da19423ea353372bb60d19356ea648ed3198c58f9f511176f0e2af2cdf510a451fb9383a43f98fd433b0f808926b49da40aefc7eb845aeec88ddc7d860cc2103fd51c10bfaadb2422a4273511c8e7ff27c13899 c=8c3d6afc38cccecc7cd1aab72c3adb062b8e715803c3f38dcd91dba2614649b7a18426c7d94556abbb5ee04572d6a77967acbfa67cfdaaf3116176da4d3f7d88b67219c03924006566bcc8c4cce24095a6c1e8ff064917fd82bfeecfb61b4cfe\n02 n=bd46865956d929944aea44a55b7e210bd5514d7283c71d25bb81fb22a9f5c5f85ac5bf1e3a972d6c0a6edc917307c7accd9728efed13bc537302f66f079ee302f4c612374307a7db163a60ef7856bb30921e2c240248be9787de713ae05370c3 c=1533099f93877fb07cb154e99c821def9e56953b4c3180ead98372b75e7f2728cd6b72c23fc8430b814e949a18891f9532d0e874af62e995d3d6faf6426c8e38ee88413b163cd3a78b5f706a5d2099a37574c687bda89932e2711ed7a445b054\n03 n=baca8618fe3fdb3b59e1b0bbaf8f6c213b3db143681b0854f3a758bca0da743172cf19e879e00cb28ba89e2cce0ef97c117d178e9ca253b2d9be7dc2d1155a829c638045efc725d04173e31951a111fb7312060fbcfbb6ac84d7106a17ed04ab c=4c4b2eb8c009fbd16eb9eaf23afa1f58f03682c638756326d52d115248fdbe6d915e05c249105d3fdf3f46753a0fecbead92da9e4adb6963cc524051792d33c849eaa1c88640c38d6b6bce2e541ca01e89add477d6d18f483837f9f6f91b9ec8\n04 n=be415ec9ffa54f7c2376270ee47238d520f16cb2221968892a6358adf06c3f2e81e636564c5dc0e670c3a737a603d9a867b2b4af42c86e23d355b7f84df8a647a288a97d84492560d07b3f1cde76862dd8eb6c72af9333c30e8fbfd86936d28b c=a9eb044852b123999e1435b70ab314847c9700c61fd9ac388d3e5444a4e5cbbd5b2503eae3b60dea4ddbad67f4c52f3fe7ed7df7cf24c3971e9312fb08797f004023c58981a78bbc8194f5fbfafad8d205a71283f1ddc8308330b853eb0d1f25\n05 n=b83607c42b83aeda2f19a103f58888282fc6865d763b69cdf39a3fdd3104830e9d62c65ff4533353f256d468122aad78b6bd269d122545f555d19dde5b91cba7ea6eda1666f6bec76f7012ea3003c7d6ca464c11b31249b7ad31b128e54bc1cf c=7d1c72f72e00f993ee12267ec08366989a288ec9f8c79e09ec1848e7e68ffe26fb16a6a6798b8ffbc6b1d38049394a06b6eae6f07a460715184740b7b63499fdfe5c02ae48eda1808aa2713614dbc7d58ef620f107e351255461fb1ee83c2164\n06 n=d004dfdbcb716ede0638605908bb71e9dbc9479131a9c27631cd72f4e574aac560f6ddd6231bdbe6b9da4a6799dbcea5201d46cacfe2858e6c2335eced8a624989589cf9c0f3f91c926745ebb4544057dacf5ce6dd4db790ece6c68005849809 c=a6a2ec1f7ab5df4bce97078f7b368ac8612ca49ee449389ebde58bab1522ce7e1f19356433a934d75d70700492c81484fab35a6e53ed7705a0a696927b8d19667ec0d01f45b0b27e14bca08ddc764901be23b54d6615b0a50f61d03164a108db\n07 n=e5d8c5a64bc15a504d7f227d965c4a27940ea53d2a72b4f1f8c823265bc32e74ff7bad8de2c2d2fa35f0d2fde5fc03c8976589989d9ea0b73b55eb22258cd9281fec742951fdec07e498d7f6d758fa2a59dfe5ec6a06f479d96e6560a030122f c=85095e76b6ddf6cd81929d71a0ce63fe4d2817d3ee750ea2fb68b9d788734d2bdf83a85ac123c345b4ddaa9e9170100947bf5d34ba24187ce3cce17f2990b5c0e411dbad207316b2d3ae8aef5fc0a88701498c05aed23ce823b151e948f844b2\n08 n=ddddcc8c80a3fd93d25fbd89f2f26541fb957c384ce5a151b7ccfd82124235d49cdab66b11731262a2c1afb04028b4b0b052602104116181ea80ec3c329a08a10142aa437f0b7b2093c24b937be870bbe4f4f888df7f6d6c561f5ff70c599d33 c=24e6159ad12de986d75d49348071e4d8b4e40b84736095d7baa9eda4814a2ca9cf9ad2f237d2a0a3582708b8b3e33d29c5fa93c637ba3bf77dc7cc92d027bb08b6215bf9c02b5a8e91d577d16b6c22a4f726512edb6fdfa099d2ad51eb5319ea\n09 n=a55ebd1bd34c07905c1db4e5ce7fd7aa06c5c059c1b896b1857e2e3c0354feebf120fd9465c995c209f3f1efc98d77aa8d026a3713ad8c40cb362348e041a1c98c019fd0cd68628326f48f949185ab9d6ca041a329de50bf7e94ca17423b9e27 c=37a32d8dec7a2dfc59c44291f23c806896ee9fd963f8514fc49db273f7c1dfedabf3f0d65f16eb0de0f6673182427caa140cbd1ba1377e85c7b6ccf8b74eaba4c8575b7d9c6cb4ed748187866cfdb7fac6b7626746547da2f5dd0445c207e0f\n10 n=dc7366bde44c642166b425dc7fe88998c6cb21e2686ea1b4f49198119491afbf2459794425a7af1c0dab423eedb4bcaaa137998bc2ba10f7a749fdf4da6eff70410d9e4ac8639e986653d7af9a0cdbcd3f541f806c8ed0767882cd3ced6e32cb c=43f92315dacc90bb6ffc6bc3f137c9e85c3d1910f076a7ec632a2c2c8bd1d22be1eb4ba125259f0c2d593a10bf6abb6ed45fa0abc0dc65b874fc6d4e9403f4e8cb69a89576932a0a987005eb947b5823ca4a20daf30e7e6fd43ca37a94da875b\n11 n=c634304dcb50ea0aa6b49872033b4f3f2940af03efaa48e23ffc458208c4ad436a8bacf0dd30b66efe0c10cd80dcbd231211ae065a5eefb18edd091a38e7c5eb58e8b55fcfb20ce250391fde6ecdf9bfc591a24f197a2e72959d51c7d4e545f1 c=9989c56237102009a5c505dd0efee254da147dde2e80bcd6f2a9e0085cad9a2f22480dc146b66cca0c9adf5443bbb6ed277858b02bb79ed7130e476292c4c703f88f48b65ab783ed9990b398c7c0ab8ae9f5596e1184046d9105dd69a33a590f\n12 n=b26050c36b8413e079cc86781f7a188def3ac98b2a1e2a95b7eb5dd997f82ee7156a2df659e4857bc4e45b3328af80ec2054ce4d3fb4b8ee33c923dc7395df4d33038a2f478d28a229218f537e5f9bd5b6a6725f2cd4efb321528a3b59d5c001 c=953b80a48535699499f515c321dff6a8eb35add622a87f977d81255db11c03f46583492559e8607eefaebaee6aa1afa84fce0f5381f322e676b6b199a76fe038743b343f7df2fcc0c18fb94f82cb58fe2885cbfe88f0dbfe835d9fe669200fae\n13 n=b0a15b269b906afa8c9f7d01a3e574b0a16a99399133debf9b379418933ae64e416b3b47695f4ac7d4759675c31fa0113bfccb87a8971352d5bce1304d44f5e38b5fe227350d1b3d6c93d29d0dab07de37fbbd5d75296f85a4351dbd86140273 c=15c55c9773883a581a01d65f647e5757bc9380f213601b2390a483d60847d8a6432a93b62e2e312cb50fbd1d0c62b2b7d1585c95254d7f2624f061e043848f2df8f3555903ed90f21d2f679fe79fe65f91be74291af3f89061b1de71e8efc4a4\n14 n=ba8c565728ccd5283fd6ea45176e9fb723cf31c463d1bcac23e974ada9e46e813a103fb614b341ccef2f4aa73b6db41216545530b773cdba27e730925ac271caf95b11e417bbf71b41f71bb74b4de4b098a928bffda352c95e3a4974977b8435 c=42f283d222b58a0f29320058042f7a2d2b0cf3728ee5fbb91fb7ba08f373d1d3ce874906cc87326401067186c49af8a93431f7041081d6e6dceba588dbc482430ff395d8f00344f158c70cbd33e5fef580737147ef3254b0e730b16972077855\n15 n=eebab7725d1aa365e4dc61a450a89c1d8218ca4b2c4887f954bc3876506c48d3b33266711aefe9b4d2ea9e873f323e639cc697efe678651e4aed51b47bcab3815289d6938fd25d732f3c7d8bc1a480557ab1b1df06fcb488671bb2e974d0948d c=d534bb0cfa7f6d5a4ee83de35f9fcd2289c79e8c8cf54293518c0df91aed02558bee4604cf857b0d4be9ad10a957ffd862af66b709a9a2c9b2c67ecd492e51e5ac2c702293f5db9b4a61f42b1eff992615ee5e6cca083a4bab671bd43fe92480\n16 n=bc7fc74bd5adfeebb88534c78c03b7af83d0ac4b1d2321d50f834f8fc3c9f2e71232246e3428c307097f8d2656fa92b9dcea106bb581be4a0a69810b717a730c78e62526c27df374a85cac65ad1e0253c46af82709f7392b909fab5fd7a098f7 c=aba0c892026abb198419656374dc301e17ddf4b73a5996239703e87e20c92c5ddd669662fd3fa7e846d21707dc98d8a80267b9fa23fdd779b1fd61d4aafad99272ed04425d6d2cc67b63fc6acaf52375566c173807aad2a96e0007c819ed3979\n17 n=ee856693fa681cb4a5f3c71ae1480f88362cba2314b04d6cae1675d78474030e92c6c1994394fa20181775de1ea323d4026d60f460251683a716527ac0499402c97d704baa83c148ea4f4e4398de728f1c442ba40fcb0b3627be5a3f528097ed c=b66c21c72ccd4b8ac01950fc0eccf4f6c6663b1c0c14623eee5a4bd99eba37b71e7ee3765c1a7a393257060e93f5ff926bd1885367c8fcab93204b6949e6a37f05c880e045b3da8812437f7dac0473eee4587d53f5f492adf7d4a0e12d00695e\n18 n=c8675e43085330cabc0382e4853ae8312d17b76ce9cb2db7f2f41d063bcc8f77513e9696bd396abe9ca6bee63930e57ebe04cb45176c4db045334087713ff2f70063d72c8048521f21fddaf9aa8c13492abe9785770e66ef980bc4ae5285f7b3 c=6ecd97a08b66ebcf3fc8978c61693cf9ed060b139594cdbc3253f4b856c3c6e2ed374a27a94c975f4241db5c81605ce830c18fb9f19126df7d07b50776252285ae875d271f5b06f9464aec17ad03c51315df1b23bfaf5158af100fec6cde4bf3\n"
+  },
+  "hash": "2ee155b794657317c1a295a216d7dcf6b5f48f26e0cc8fa0ff3d8ac89fc881aa"
+ },
+ {
+  "id": "little-machine",
+  "tier": 4,
+  "cat": "reverse",
+  "en": {
+   "title": "Little machine",
+   "brief": "A program for a processor that does not exist. It reads your input and answers YES to exactly one text: the flag. The manual is included.",
+   "hints": [
+    "Write the program down as instructions first. It is one short loop",
+    "Each character changes the state, and every state is compared with a table. Knowing two neighbouring states gives you the character"
+   ]
+  },
+  "fr": {
+   "title": "Petite machine",
+   "brief": "Un programme pour un processeur qui n'existe pas. Il lit votre texte et ne répond YES qu'à un seul : le flag. Le manuel est fourni (en anglais).",
+   "hints": [
+    "Écrivez d'abord le programme sous forme d'instructions. C'est une seule petite boucle",
+    "Chaque caractère modifie l'état, et chaque état est comparé à une table. Deux états voisins donnent le caractère"
+   ]
+  },
+  "files": {
+   "manual.txt": "Registers r0..r7 hold 8 bits; arithmetic wraps around at 256.\nIN is your text, DATA is a table of bytes. Execution starts at CODE[0].\n\n10 a v      ra = v\n20 a b      ra = IN[rb]\n21 a b      ra = DATA[rb]\n30 a b      ra = ra + rb\n31 a b      ra = ra xor rb\n40 a v      ra = ra * v\n41 a v      ra = ra + v\n50 a b t    if ra != rb, jump to CODE[t]\n51 a v t    if ra != v, jump to CODE[t]\n60          answer NO and stop\n61          answer YES and stop\n\nAll numbers in this file and in program.hex are hexadecimal.\n",
+   "program.hex": "CODE 10 00 5a 10 01 00 20 02 01 31 02 01 40 00 0d 30 00 02 21 03 01 50 00 03 21 41 01 01 51 01 1b 06 61 60\nDATA ff 56 d7 5b 08 cc c6 79 7c b0 5b 07 bf 17 8b 79 88 36 24 4a 3a 6b b8 ce ea 57 d2\n"
+  },
+  "hash": "3c4a7b8bc9b403036c4be873d07c98b9ca136e6818250762264dcbdbe08c3168"
+ },
+ {
+  "id": "next-number",
+  "tier": 4,
+  "cat": "crypto",
+  "en": {
+   "title": "The next number",
+   "brief": "A generator computes each number from the previous one as x -> a*x + b mod m. Nobody will tell you a, b or m. Nine numbers are known. The following ones, as 8 big-endian bytes each, were XORed with the flag.",
+   "hints": [
+    "The differences between neighbours form a sequence without b",
+    "With d the differences, every d[i]*d[i+2] - d[i+1]^2 is a multiple of m"
+   ]
+  },
+  "fr": {
+   "title": "Le nombre suivant",
+   "brief": "Un générateur calcule chaque nombre à partir du précédent : x -> a*x + b mod m. Personne ne vous dira a, b ni m. Neuf nombres sont connus. Les suivants, de 8 octets gros-boutistes chacun, ont été combinés au flag par XOR.",
+   "hints": [
+    "Les différences entre voisins forment une suite sans b",
+    "Avec d les différences, chaque d[i]*d[i+2] - d[i+1]^2 est un multiple de m"
+   ]
+  },
+  "files": {
+   "numbers.txt": "11177883022345789007\n13519600741609072882\n15870861426418325745\n2735903648512587201\n12846524362339927873\n10191182935473161853\n12850917805483844411\n1514622031896277464\n3414028014308428500\nflag xor next = a4328cee5ba1a62760240b43ed5c99443b226cffcf62b8366d5aa12f\n"
+  },
+  "hash": "777f7e229a4c6ed36db5fb66043f15920f9e463e3dae0614a618a7090cd61ff8"
+ },
+ {
+  "id": "sunset",
+  "tier": 4,
+  "cat": "forensics",
+  "en": {
+   "title": "A blue lie",
+   "brief": "A small gradient, 48 pixels wide. Two of its colours are honest.",
+   "hints": [
+    "Compare how smooth the red, green and blue channels are, down to the last bit",
+    "Lowest bit of blue, read column by column from the top left, eight bits per character"
+   ]
+  },
+  "fr": {
+   "title": "Un mensonge bleu",
+   "brief": "Un petit dégradé de 48 pixels de large. Deux de ses couleurs sont honnêtes.",
+   "hints": [
+    "Comparez la régularité des canaux rouge, vert et bleu, jusqu'au dernier bit",
+    "Bit de poids faible du bleu, lu colonne par colonne depuis le coin supérieur gauche, huit bits par caractère"
+   ]
+  },
+  "files": {
+   "gradient.png": {
+    "b64": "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"
+   }
+  },
+  "hash": "1a209f5cfde8bc949811aebe8c32a35b94aaa07a4ab96c143ff3263d8a6dac0d"
+ },
+ {
+  "id": "smooth-sea",
+  "tier": 4,
+  "cat": "maths",
+  "en": {
+   "title": "Smooth sea",
+   "brief": "A discrete logarithm: h = g^x mod p, with p around 400 bits. The number x, as big-endian bytes, is the flag. In general nobody can do this. In general.",
+   "hints": [
+    "Factor p - 1 and look at the size of the largest factor",
+    "Pohlig and Hellman: solve modulo each small factor, then put the pieces together"
+   ]
+  },
+  "fr": {
+   "title": "Mer lisse",
+   "brief": "Un logarithme discret : h = g^x mod p, avec p d'environ 400 bits. Le nombre x, en octets gros-boutistes, est le flag. En général, personne ne sait faire. En général.",
+   "hints": [
+    "Factorisez p - 1 et regardez la taille du plus grand facteur",
+    "Pohlig et Hellman : résolvez modulo chaque petit facteur, puis rassemblez les morceaux"
+   ]
+  },
+  "files": {
+   "dlog.txt": "p = 2334793548944904762325599187128955925757055054378039968084077999496905793917995141282577005957625702092521820243333675859\ng = 2\nh = 1885511521901689841120051069195082155950092530639314972580274088204641184928202141783499638064904869865389151755912362879\n"
+  },
+  "hash": "846588987723db7f4f3995a5caf80ea265d3da3cbb341f0621682872994000ea"
+ },
+ {
+  "id": "longer",
+  "tier": 4,
+  "cat": "crypto",
+  "en": {
+   "title": "A little longer",
+   "brief": "A server signs requests with SHA-256(secret || request). The secret has 16 bytes and you will not find it. Produce the signature of: the request in the file, then the padding SHA-256 added when it was signed, then &role=admin. The flag is mb{ } around the first 32 hex digits of that signature.",
+   "hints": [
+    "A SHA-256 digest is the complete internal state after the last block",
+    "Start SHA-256 from that state, with 64 bytes already counted, and feed it &role=admin"
+   ]
+  },
+  "fr": {
+   "title": "Un peu plus long",
+   "brief": "Un serveur signe ses requêtes avec SHA-256(secret || requête). Le secret fait 16 octets et vous ne le trouverez pas. Produisez la signature de : la requête du fichier, puis le bourrage ajouté par SHA-256 lors de la signature, puis &role=admin. Le flag est mb{ } autour des 32 premiers chiffres hexadécimaux de cette signature.",
+   "hints": [
+    "Une empreinte SHA-256 est l'état interne complet après le dernier bloc",
+    "Reprenez SHA-256 depuis cet état, avec 64 octets déjà comptés, et donnez-lui &role=admin"
+   ]
+  },
+  "files": {
+   "request.txt": "request = user=guest&role=reader\nsignature = ec867a8ee37807a5f3156d3e5e4bfddef1a80c37ab9aaff61e97527accc5b6f0\n"
+  },
+  "hash": "99c74e7db187fe8f7e30a5eba13046b6ebafadefedaa85b356f18569dd7960b2"
+ },
+ {
+  "id": "dominoes",
+  "tier": 4,
+  "cat": "algorithms",
+  "en": {
+   "title": "Dominoes",
+   "brief": "In how many ways can the free squares (.) of this board be covered completely by dominoes of size 1 x 2? The flag is mb{ } around the exact number.",
+   "hints": [
+    "The number has more than fifteen digits, so do not list the coverings",
+    "Go square by square and remember only which squares of the frontier are taken: at most 2^14 states"
+   ]
+  },
+  "fr": {
+   "title": "Dominos",
+   "brief": "De combien de façons peut-on recouvrir entièrement les cases libres (.) de ce plateau avec des dominos 1 x 2 ? Le flag est mb{ } autour du nombre exact.",
+   "hints": [
+    "Le nombre a plus de quinze chiffres : n'énumérez pas les pavages",
+    "Avancez case par case en retenant seulement quelles cases de la frontière sont prises : au plus 2^14 états"
+   ]
+  },
+  "files": {
+   "board.txt": "....#.........\n............#.\n..............\n..............\n.......#......\n..............\n..#...........\n..............\n..............\n.............#\n...#..........\n..............\n.#.......#....\n.#.......#....\n"
+  },
+  "hash": "f43a08fb24efc94b2d8be7ce089881dc797b18dd3a6a78df375db82da79adcd2"
+ },
+ {
+  "id": "one-neuron-deep",
+  "tier": 4,
+  "cat": "ai",
+  "en": {
+   "title": "One neuron deep",
+   "brief": "A neural network with a single layer reads 29 character codes x and computes y = W*x + b. It only recognises one sentence: the one for which every output is exactly 0.",
+   "hints": [
+    "This is the first week of linear algebra wearing a neural network costume",
+    "Solve W*x = -b. 29 equations, 29 unknowns, and the solution is made of character codes"
+   ]
+  },
+  "fr": {
+   "title": "Un neurone de profondeur",
+   "brief": "Un réseau de neurones à une seule couche lit 29 codes de caractères x et calcule y = W*x + b. Il ne reconnaît qu'une phrase : celle pour laquelle toutes les sorties valent exactement 0.",
+   "hints": [
+    "C'est la première semaine d'algèbre linéaire, déguisée en réseau de neurones",
+    "Résolvez W*x = -b. 29 équations, 29 inconnues, et la solution est faite de codes de caractères"
+   ]
+  },
+  "files": {
+   "model.json": "{\"W\":[[4,2,2,8,9,-5,2,-4,6,-5,9,0,8,2,-9,-3,-3,0,0,4,6,-2,6,-4,5,-6,-2,6,8],[0,1,6,-5,2,2,-1,2,2,0,8,4,1,-9,-4,9,-5,3,-8,6,-1,-2,-2,-8,0,-5,-5,5,-8],[6,0,-4,5,-8,2,6,-3,3,9,3,-4,-6,1,2,0,-9,0,2,2,-3,6,1,0,-6,9,2,3,-7],[3,0,-4,-2,0,7,-6,7,5,-4,2,5,2,-1,1,7,7,7,3,-4,-1,-1,5,-5,-9,7,1,6,-6],[-4,3,-6,0,6,-5,-1,1,3,-4,9,-7,1,-2,9,8,2,-4,0,0,-9,1,-6,-7,-6,9,4,2,-9],[2,3,0,-8,-4,-1,-2,-3,-3,6,5,6,-2,6,8,-8,-3,-7,5,-3,-5,-9,-1,-1,-3,9,-3,-6,-8],[8,-2,-3,-4,1,4,-2,1,-9,2,-2,4,2,6,-4,-6,-3,-1,-6,-7,-9,9,4,3,5,-1,-4,8,4],[-7,7,6,-7,2,0,7,-4,8,-4,-4,6,4,-5,5,0,5,-2,-2,-8,9,-3,6,0,7,-4,-3,9,2],[-9,5,-6,-4,-7,-2,8,9,-1,0,7,-4,2,2,-8,-6,5,-9,-7,-3,-7,4,-2,3,-6,3,-4,5,2],[4,5,6,1,2,-2,6,1,-1,6,-1,8,-4,-9,-9,-3,-7,-9,2,1,-8,6,-6,-9,1,-9,5,5,-5],[3,0,9,6,-9,1,-4,9,5,5,7,4,8,-1,-9,3,-3,-4,2,0,-2,5,4,7,-6,0,-7,9,6],[9,-1,-4,-5,-6,-2,-2,8,-6,4,-7,8,-7,2,-4,0,6,1,-6,-1,-3,3,-4,-8,-3,-7,2,2,5],[-2,-6,8,4,-3,7,1,5,3,4,-9,9,-9,3,-4,-5,4,1,-3,6,-6,-8,1,-7,-1,-3,1,5,3],[-1,-5,4,-6,9,-8,-1,9,3,3,-6,1,5,8,7,-7,4,-8,3,7,-7,3,3,6,-8,9,-2,5,6],[-3,7,-8,8,9,3,7,5,-5,5,-4,-9,0,9,-7,-6,2,5,7,6,-7,1,1,7,0,8,-1,2,4],[-2,-9,8,-3,-4,-1,3,-9,-9,0,3,5,5,-9,-1,-4,1,-1,3,8,-9,-1,4,-5,-8,4,1,-4,-5],[-6,-3,0,5,7,-9,0,-3,7,5,4,-3,0,5,-9,1,-6,4,7,1,5,-6,-5,1,6,-5,-1,6,-6],[1,-4,-6,3,-1,-8,1,7,9,-2,0,-9,-1,1,-1,-8,-3,2,-4,5,6,0,9,9,8,2,-2,3,-8],[3,0,2,-2,6,3,-7,3,4,-2,5,-8,-7,9,4,-4,9,6,-1,0,8,6,-3,-8,8,-1,-5,-7,-1],[3,-3,-4,-9,-6,-9,3,4,3,-9,5,2,-8,-5,-8,5,6,1,-3,-6,3,-4,-4,8,-1,8,7,1,-2],[-3,7,0,6,8,-3,3,-1,6,-8,9,-8,-8,6,-4,7,0,-7,-1,8,7,1,3,-1,-1,5,9,-2,-5],[-2,5,5,-6,5,1,-9,0,9,8,9,0,1,1,7,9,-2,8,0,4,-5,9,4,-9,-6,-7,3,-3,-7],[3,-9,-5,-2,4,-7,-9,2,-1,0,-3,-8,7,-1,-5,-6,-2,-8,9,-8,5,7,-4,-1,-1,-9,5,-9,2],[-6,9,1,-7,-4,6,6,-4,8,1,6,6,-9,3,9,1,0,-5,3,-2,-3,1,-8,5,1,-7,-8,-3,4],[-4,-6,6,-6,-8,0,8,6,-2,-7,-3,-2,7,-2,4,8,-9,5,1,4,0,-7,4,5,1,-1,1,-8,0],[-1,2,3,5,-5,5,6,0,8,4,7,-6,-1,8,8,-6,4,-6,3,3,3,4,8,-2,-4,-5,7,7,-3],[7,-2,9,-6,-6,-5,2,-8,6,8,7,5,0,0,9,-3,-8,6,-3,9,-4,-5,-9,2,2,-4,1,9,8],[-9,-7,-6,-3,8,4,8,-2,-2,5,0,-1,1,-4,-9,-7,-9,-9,-8,7,-2,4,-4,-9,-6,8,9,-2,-2],[2,6,2,4,9,-8,4,-1,-6,-2,-7,-9,8,4,-7,2,-5,6,-8,4,-3,-5,-1,-6,-4,-5,-9,8,-4]],\"b\":[-4574,1480,-1110,-3142,1696,3021,243,-2785,3742,2287,-5072,2405,-563,-4197,-4944,3730,-118,-557,-2143,2776,-3038,-3602,5653,-358,502,-5868,-3465,5154,3466]}\n"
+  },
+  "hash": "69e86021f5432777f24d6c5ff337e254125bfc16bd18c2637a7d77c75379fe18"
+ },
+ {
+  "id": "fast-decryption",
+  "tier": 5,
+  "cat": "crypto",
+  "en": {
+   "title": "Fast decryption",
+   "brief": "Somebody wanted decryption to be quick, so they chose a small private exponent and computed the public one from it. That is why e looks so strange.",
+   "hints": [
+    "e/n is extremely close to a fraction k/d with a small denominator",
+    "Expand e/n as a continued fraction and test every convergent (Wiener, 1990)"
+   ]
+  },
+  "fr": {
+   "title": "Déchiffrement rapide",
+   "brief": "Quelqu'un voulait déchiffrer vite : il a choisi un petit exposant privé et en a déduit l'exposant public. D'où l'allure étrange de e.",
+   "hints": [
+    "e/n est extrêmement proche d'une fraction k/d de petit dénominateur",
+    "Développez e/n en fraction continue et testez chaque réduite (Wiener, 1990)"
+   ]
+  },
+  "files": {
+   "rsa.txt": "n = 1889867150989671018932288913664390608885548260743712119048143455493253158421007274441929187256626531131949810040189029904608483434684907479368979494090270824535448711635790349404041499078785879774524750905275867912992374945391614173662627774952778096431551127657084874919482663168938572947806744757986572373333055935462276098224971269888152019380378157140759306115918393302872852276320154527976921104827253754080002762412070737752338895332230306094542514719189497\ne = 1068907349140084892857645475969227923535418386831038197758978846295637793428851581902783297487842476048970279390044228884114699575086451504528212242316840095020078949765745400491577234844573650379472163643399187984401005975347791905462363791223290791562978072262643798698980488232980718895314250533015175207371487409072577059984028366883720891114642753765266992993986266637333340717388236007663343681105722776947074463924764290126788402236927189356037484768693799\nc = 1623697679941240197370066067944893451624618327818110822409805278052346543242383400851330921468069461462719233406863652219967130033254171596921032896675576575636323501663914743123109154796890911359000119582604485254477359408179067444045872370865998979371406911698255047173061403913207490215276681501484628294601493315710375569124779683215773666299613648289651488218838229156118959609597784357327448391334089363414930621136550388460478709364289242694137561260569288\n"
+  },
+  "hash": "903379c1124e05909759d2c2884cb6a1af546dccd0ccfc6b725953560cd77c50"
+ },
+ {
+  "id": "twister",
+  "tier": 5,
+  "cat": "crypto",
+  "en": {
+   "title": "Storm warning",
+   "brief": "Python's random module printed 624 numbers, each with getrandbits(32). It then printed eight more, which were XORed with the flag as 4 big-endian bytes each. Say what they were.",
+   "hints": [
+    "The generator is MT19937. Its whole state is 624 words of 32 bits",
+    "The last step of each output (the tempering) can be undone bit by bit. Undo it 624 times and you own the generator"
+   ]
+  },
+  "fr": {
+   "title": "Avis de tempête",
+   "brief": "Le module random de Python a produit 624 nombres avec getrandbits(32), puis huit autres, combinés au flag par XOR sous forme de 4 octets gros-boutistes chacun. Dites lesquels.",
+   "hints": [
+    "Le générateur est MT19937. Son état complet tient en 624 mots de 32 bits",
+    "La dernière étape de chaque sortie (le tempering) s'inverse bit à bit. Inversez-la 624 fois et le générateur est à vous"
+   ]
+  },
+  "files": {
+   "storm.txt": "adb78086 6bc046e8 b9e7c68d 803a15e1 b14714c7 e0a2124c 54fa0f3f 2f2d8b01\na41c0e87 1d457a45 596e8204 bc8585d5 d53af811 c0716575 0b55e4e3 327dbd34\nc9c84e77 3c130609 132d822c aaaba98e 2a1fbf45 0f338b3f 1a0a022c 7817d341\nc149178b 5f0d61c7 058100c4 4be250f5 0bcaf604 af20de24 6262af70 b5256f14\n7a62b0d8 5c42813f ac613502 edc6f0e6 5ddfa916 6890ae70 f7f80702 f2d76131\n99fdb43e de0dd2e8 67826a29 9eead9b9 38ca721c 384c1421 bad79e5f 0a771f44\n7f3a9848 bafba384 1540cf44 4a8b7301 8d97db35 60a3c84a 62fa1c54 7b69c072\n3490b834 f8290174 6b82feed 599ddef1 7c2edb01 226f5d4d 607512c5 0ab95e29\n1dba7f60 2f190f9b e6a9d460 a24cb5ae 894ac57e 8c512016 a4e47a73 0ca9b4a2\nba3a7eff 21099fd4 41041945 bd250f0c c2042066 93ba0831 f81e2912 1c0b1edd\ncaedcf4a d8b6f8cf 540878b1 bc758108 f9aff773 0e59a314 91e192c7 3e54721f\nee45625b 12a385b4 53475216 3cd76d14 cb5451f3 c9cbdcf0 da12333d c6a895bb\n7f92d807 a83374f4 1ef1a5cb 17bc36ad 5b2c8019 12bd40fc 64473e93 82c8f127\n60f0db23 a6e7266e 695532c7 ef065049 a3001d7b 5b5ddd1d b298e1b9 9c081dbb\n293f1e4c 92037515 f4d317e7 f1864ec1 ac51044e 0bf535f4 bfd6ec20 454ff5fa\nf8d91404 b825d6ac 3d02c849 a9221925 3c8db7b1 bacc270b 8f562231 c1c97122\naef9c3cb b11677a7 bd04190a 39fd3275 b17ee1ef f8d9d4ad f3c4caf4 e5ae1667\na7d61d1f a2aac35b 088c21bb e1d908b6 53f2d01d 4aba7a67 9de6f3f6 a76699d7\nef97b7f3 0f061756 1e361d03 e5c2e9db adb3ff89 1a228920 b147823c 7f0130ee\n682f94e8 b91b0fe2 e61d1e88 c60d7321 b3068e9f 55482a5c 63eb267f f5cb6dac\na0c8f8c3 5b6fe9e3 c873c461 bc13bfdd e12a87a4 f6da71d5 9db9ec7b 788e1c9b\nd21c9d35 2fa31e01 ebb1eb00 27dc35a3 648b7c3c 899ac16d 72cb467a f0a032d8\n8a7ac4d7 f26f8595 36b00604 3499dae7 44a719c9 684c75d8 4bbe6da0 17361297\n5d1b98d8 2ceae823 dc825ae6 67586ade b7368a88 28c25bd5 9a2f58b2 68ea82c4\n8feb4dbb d37c694c 4632b58d 00bc4369 13467da2 9c5a1754 41b958a0 affc14f0\n71ff85f5 5d412a04 a6e32091 2c289dcd a01097a4 f6d6f288 93c92304 a4a66bda\n89744276 bf5d215e e1414e0f 7ab30e9b 818af685 6ecbc810 283b5daa 23913252\n883e8158 b8d84775 298e8e4c b368fa8d c6df6c5e 095c9bab af3ea2c1 b895ca90\n54fe17aa 2043b3ea a02165d9 8da44cd6 54b40b09 0c9f4b03 273ab201 f285c8c1\ne19b1728 59536e2a 1231c4df 3dfa123d 15a93802 1a279d90 7fd55a1c 74c193f5\n0223e59c e50f0392 efee9434 44e2775c d13924b5 44f92e52 0c0b5e8e 99a38c9c\n7a5a7db6 99244031 770b2048 f925e24e 980cf44f c7327d3b e98ce0d6 31b83eb4\nfbfe60e1 55c163fc 78116d8d 829c9e50 045f252c 9bb5e8ca 705028dc f1cc43da\n13ece889 c87ce5bc 22429a5c 8639cfa7 670fc365 a423b324 2f556479 8846e7f4\n214f4b6b e796a2fc 44dbe2b1 ce569136 51e0af3a 5cfc0776 5a34c436 6b0ac4d2\n63e9d56c df82bbda ce2c110a 6883d3f2 66eb4a22 238effc2 27ee174a 5ab16cfe\n3928d22a 93dedf69 0db41dcd 6ba6f053 1bbac879 b535264a 8ce7561a 01e059be\n2aaf151c dd569344 75185974 c6e1fabe 6723484d d68ad409 c276f157 d8ee77cf\n9f12b3a1 f83aabce 6ff1ceb0 d5971c2e 80f02150 ef5529bc 4b34ea16 99d257da\na7f2c1e3 f8ab20ee 1d4593c1 67bc8ff4 075958d8 398ee3bf 64e3c5aa 66e03e4e\ne731c1ac edb28518 23c98979 097a539b 3d87a13b a46e65b9 351dcb7f c21e0a7b\n55b581c2 66e6121b 4b2b33ea a97e0253 14844299 082ae90a 09f24d21 adb31aa6\nbcfd01c7 2ef9bf55 e0bfef16 b9db3973 a65371bb 78eebb2a 6652a509 4c7ccca9\nb774ce27 bcd8dda1 5d02a256 fbe49a8f e65f91ff 635c6467 af6c1dc1 9b1f00f2\nc7adbaa4 ae6d96e8 81089496 f19c784b 4e001f5f 014de97d 70bdda63 ee9636e0\n0989c1b3 3ec25a67 176ea8a5 b1e4f57c 716d5343 aeea5f07 39328cb7 420fc93f\n5b12972c cf95765f ef4a6f11 e6ce1f69 094b6e6e 3380f492 d56cec24 83360e3a\n4569a748 15cdd7bb efe8cddd 387e8211 6747422b 065f0201 4c45e818 b4894a86\n86bef747 95f83ca4 1ff91fb1 e8327760 a766eb1f b074a325 ddfb8b37 cf7d4250\n24ae3e55 714a08f9 47d661fa e04f36fa 14495917 68447092 f01ab4a6 1cd37249\n28c64884 e59d2cd1 8c1bf8d6 f5f5c160 c7e6820a 6ece86a6 35c5005b 4a506e5c\n5d113838 57d8a12f ed0c2e0e 9d6aa8cd 2cc570ea c01b93a3 e07f2ee3 cf381cd7\n30a705b1 7091034a 70c1de94 4864a459 5083314b d16e758f b0782611 9096d78d\n1304d5ae 84971502 94ceb306 4e7746c2 a63be01d 00d910ec bed5b6cf 1f32a001\nbc31bbe6 9c44d748 854b4d33 b6d54cbe fc2403f4 d9453856 0153dad5 aa90465e\n9e65d726 73207126 f3ac97f6 f01fb40b b320500e 76fcc47f dce4e651 fec6c3d1\nfea0dfa5 1f5386b0 43c3c58a 41c83a90 c02ca72f 9f057303 19423ce1 692db34b\n1ea5a6eb 1d5e8334 9385fe87 2f5668e3 53172fdf f4aab0dd 247cea56 4dce83ba\n6db811cb b93a2ae5 d87e7d62 6b7c7b9c 49d3747f 05bd4a60 04726bac 33ed0136\ndbced24c 45e01ca0 b838298f 4f2b976b e94dd7e0 e9054c04 7e692d9d 9a8c4fb5\n27485eb8 a309db8c aa5ab3d6 556d1741 38bdbe57 b2d8c5db f14f3c49 1c443e18\na5e9cc73 10cbac78 7d112f88 1c7d1b57 d02060a2 c6eeb225 48b50670 eaa06ee1\n1b079d33 99baeb11 9c3e7c2a 26762c9c dfd5ec72 da021619 da308045 86326d35\nd406234c 06e2adf8 8892fe27 c63f9891 32c7951c cf425bbb f6b673e4 b67d794e\nc9cd30ef a8bc7b17 c4640291 8dac0162 1b101ecf fd8cd2e0 910b3586 d97e5d5b\n10a2e9b7 e5bf39a5 2550e1d9 0b4560d9 baf3f7d5 769d8590 fa0bd946 7506120f\nf5624cfe e996760e fec7da69 22236d54 56129151 9711dd95 0bdc00ae 55dc0fde\n9df0b0f8 340057be 3010202f 782b0c9b b020f63d 917cb4c3 5c4b91d0 b9730ae7\nca428690 62805b72 d0e2845d 1b2b5364 c1654f9a d7a32322 a015c61f 495a7815\n15ee3dfc cd00e6aa 71b51657 12d833af c4b6ce8c fc652a7a 62b6c19f 64fe1cda\n608788a4 3a99fcf8 70c6dc2e 0aedf8ed 055c2a6a 2b008654 1dea72c4 642db895\n0b271a01 8674a3d1 0229cb1c 7fc7c758 48aed720 fc5ca803 d92cc6b9 aca33e61\n0bee7a53 380d4a2a 836714cd 6a2eb10d e1b1989c e015a360 3fc76e8f fa0111af\n2fd97707 53c8e1c4 e711015d eaeb5bb9 fc126137 283a3986 9ab4da51 6cefd96f\n8edef8b0 27cd88ea c644ed46 4ee30303 e6ef6992 d5441404 63215b52 fe705a39\n9b811dc7 e7d50aa1 d0f2add9 d663474d e24c2776 45a5a368 18374589 e04a70cb\nfa9e6cb0 44539431 8a70f10b 8fe54b9f fdab4e10 c6a15670 02a91980 e28e2356\n7eb123ce 8e829738 bf0b49fe 487b72ff 2ce16e9a 62cca0b6 e506d526 0fc70788\n\nflag xor next = 70d03c906f89ca479e4968f1a36940d506bc898fbe067ff5bffb8e77e5354c\n"
+  },
+  "hash": "3c9c27450b8eb40f47f151fcf0dea1e551cba63f465d74f1c6f1f80c748ef8a4"
+ },
+ {
+  "id": "sequel",
+  "tier": 5,
+  "cat": "crypto",
+  "en": {
+   "title": "The sequel",
+   "brief": "Two messages, encrypted with the same key and e = 17. You know neither of them. You only know that the second is the first plus the number delta. The first message starts with the flag.",
+   "hints": [
+    "Two polynomials modulo n share one root: the first message",
+    "Compute gcd(x^17 - c1, (x + delta)^17 - c2) modulo n. It has degree one"
+   ]
+  },
+  "fr": {
+   "title": "La suite",
+   "brief": "Deux messages chiffrés avec la même clé et e = 17. Vous n'en connaissez aucun. Vous savez seulement que le second vaut le premier plus le nombre delta. Le premier message commence par le flag.",
+   "hints": [
+    "Deux polynômes modulo n ont une racine commune : le premier message",
+    "Calculez pgcd(x^17 - c1, (x + delta)^17 - c2) modulo n. Il est de degré un"
+   ]
+  },
+  "files": {
+   "related.txt": "n = 140876440754880983098791281349997055215411856659135378037453201299856406053901180249923702150832402436981517372194009289848502533134817749072963142631339998821549453296733127150050251958149785042582404034371912186081093068264249942130356873873271536137583524648874558502548517230651195231943779212126077958571\ne = 17\ndelta = 237502656294211288604845966580232917104577080646732202341951859065013558920225986891073206\nc1 = 111386518074285992886186956920457905365121760445582533215450136187117792761028257701938327767382940136307039787248066778184777383671418265534398994131664640658447472700844433579604080388948137382910189788444306542658113419445398327870113091888655828568435113272668826107422255282259211692521531220302877721265\nc2 = 43779177405359918969441629707938151713507065198346155583123944490778768997223752255336714174666634206768553212516989976575828516208865284252967220565242961325288510154493946984449004956506166078547011694246837695235912809478910715195202331564801382998723442749199039778482465466984766561345071161947832101307\n"
+  },
+  "hash": "ba3a8d65e8118eab665df376728aac896fa2b4af3abf623357693eec294b7ab6"
+ },
+ {
+  "id": "twice",
+  "tier": 5,
+  "cat": "crypto",
+  "en": {
+   "title": "Used twice",
+   "brief": "Two ECDSA signatures on the curve secp256k1, with SHA-256. Something in them should never be equal. The flag was XORed with SHA-256 of the private key (32 bytes, big-endian).",
+   "hints": [
+    "Compare the two values of r",
+    "Same r means same nonce k. Two linear equations, two unknowns: k and the private key"
+   ]
+  },
+  "fr": {
+   "title": "Deux fois",
+   "brief": "Deux signatures ECDSA sur la courbe secp256k1, avec SHA-256. Quelque chose y est égal et ne devrait jamais l'être. Le flag a été combiné par XOR au SHA-256 de la clé privée (32 octets, gros-boutiste).",
+   "hints": [
+    "Comparez les deux valeurs de r",
+    "Même r, donc même nonce k. Deux équations linéaires, deux inconnues : k et la clé privée"
+   ]
+  },
+  "files": {
+   "signatures.txt": "message = Transfer 10 to the library\nr = 28464882702937428910490893624553708891837172925332270359523431276426091285477\ns = 52628172530364422044883735733225017806304844936684347032140926849403907069202\n\nmessage = Transfer 25 to the maths club\nr = 28464882702937428910490893624553708891837172925332270359523431276426091285477\ns = 10806291687840815962359718272263725969416517150650488378583531186304722783856\n\nsealed flag = 61390ce74cf0f7017b86c4630e40e95975b347ad7349d7865a9f5a\n"
+  },
+  "hash": "136835249a498c83dc033098f5dc344c857cc93771f4c58cf07247de1c191af0"
+ },
+ {
+  "id": "liar",
+  "tier": 5,
+  "cat": "reverse",
+  "en": {
+   "title": "The program that lies",
+   "brief": "Another imaginary processor, with sixteen registers. Your text is copied to address 0400, padded with zero bytes to 36, and the machine starts at address 0. It halts with 1 for the flag. Most of what you see in the memory image is not what will run.",
+   "hints": [
+    "Write an emulator from the manual and dump the memory once the first loop has finished",
+    "The real code encrypts blocks of two 16-bit words with a small ARX cipher, chained, and compares. The key and the targets are in the dump; run the rounds backwards"
+   ]
+  },
+  "fr": {
+   "title": "Le programme qui ment",
+   "brief": "Un autre processeur imaginaire, avec seize registres. Votre texte est copié à l'adresse 0400, complété par des octets nuls jusqu'à 36, et la machine démarre à l'adresse 0. Elle s'arrête avec 1 pour le flag. L'essentiel de ce que montre l'image mémoire n'est pas ce qui s'exécutera. Le manuel est en anglais.",
+   "hints": [
+    "Écrivez un émulateur d'après le manuel et sauvegardez la mémoire après la première boucle",
+    "Le vrai code chiffre des blocs de deux mots de 16 bits avec un petit chiffre ARX chaîné, puis compare. La clé et les cibles sont dans la mémoire ; déroulez les tours à l'envers"
+   ]
+  },
+  "files": {
+   "manual.txt": "Registers r0..r15 hold 16 bits; arithmetic wraps around. Memory is bytes, words are big-endian.\nEvery instruction is 4 bytes: op a b c. \"imm\" is the 16-bit word made of b and c.\n\n00 halt     stop, result = a\n01 movi     ra = imm\n02 mov      ra = rb\n03 add      ra = ra + rb\n04 sub      ra = ra - rb\n05 xor      ra = ra xor rb\n06 rol      ra = ra rotated left by b bits (b is a number, not a register)\n07 ld       ra = word at address rb\n08 st       word at address ra = rb\n09 ldb      ra = byte at address rb\n0a stb      byte at address ra = low byte of rb\n0b addi     ra = ra + imm\n0c jnz      if ra != 0, jump to address imm\n0d jmp      jump to address imm\n0e andi     ra = ra and imm\n0f shr      ra = ra shifted right by b bits (b is a number)\n10 or       ra = ra or rb\n11 mul      ra = ra * rb\n",
+   "memory.hex": "0000: 01 00 01 00 01 01 02 34 01 02 60 23 01 05 62 55\n0010: 11 02 05 00 0b 02 36 19 02 04 02 00 0f 04 08 00\n0020: 09 03 00 00 05 03 04 00 0a 00 03 00 0b 00 00 01\n0030: 0b 01 ff ff 0c 01 00 10 0d 00 01 00 00 00 00 00\n0040: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n0050: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n0060: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n0070: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n0080: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n0090: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n00a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n00b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n00c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n00d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n00e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n00f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n0100: 86 b6 72 7f b8 e7 c1 8c d7 b6 09 ed 9b 8a d1 e3\n0110: 00 18 9c 22 49 37 95 b9 ed 36 df b9 a8 61 56 4a\n0120: 68 76 17 a9 80 56 7c 6b 77 31 21 52 e5 79 eb 72\n0130: d0 de e5 14 83 33 78 dd 65 ba a2 78 53 d4 0b c0\n0140: 29 48 08 67 2e dd 8f c5 d6 ce 2b b1 f1 88 cf 33\n0150: 73 a4 7b 97 8a 32 ae 69 c2 5c e1 76 cc 6f 11 c9\n0160: ac 16 4e ae 9b 6c ea b1 1a 6c 74 9f d9 9b f3 83\n0170: ee 9b 6f a9 6b 5a 2e 9d e6 f6 ee 2c 17 0b 68 61\n0180: 00 03 d1 88 e2 0d 89 2e 23 10 29 1d 92 bf 7c 63\n0190: 23 80 a4 4b 0c 72 07 62 dc b1 3b 73 39 ab 1b 8a\n01a0: 24 0e 45 0c fe b4 89 02 03 d8 13 2c 15 e9 46 d4\n01b0: 36 85 28 7e 82 b0 23 b4 98 89 cb 49 38 63 01 42\n01c0: 21 1e ea ed df 72 d3 d4 a8 a4 59 ca 7d 27 6a d4\n01d0: 1b a8 fd bf df f3 97 83 3d 50 bd 4f e6 34 50 8a\n01e0: ee 33 6c 77 86 42 6e 03 29 8d f1 f9 93 80 d1 64\n01f0: c0 c8 2a 93 ed 50 59 0f 95 44 f9 a6 74 10 e6 63\n0200: 86 61 3d 92 08 21 59 bf 75 7f d6 b7 89 e4 90 85\n0210: 40 fd a3 75 d7 b7 6c 13 c9 3d 86 2c d2 fc cd cb\n0220: ee 9e 5e 3c 5a 11 93 0c 91 80 0a 05 4f 57 9f 35\n0230: 90 43 6c e7 91 2f cf a8 cd 47 63 42 00 f7 04 c3\n0240: 26 eb cf 77 7c 10 1e e8 7c 91 8f e4 e5 db fe 76\n0250: b0 98 85 ea 1b b6 82 cc a0 60 90 e9 fd 02 8b 4c\n0260: 2e 49 8f 41 6d 20 f9 54 38 b3 64 52 4a 6e ac 46\n0270: a0 fe ee 7c 74 4d 85 81 44 89 0d 1f cb 1e 62 64\n0280: 06 b6 a0 9b 2f 3f 24 51 c4 e4 89 50 80 11 ab a6\n0290: 60 73 a7 9e 9e f5 d8 c5 b8 c3 da e6 69 49 89 0d\n02a0: ae 34 01 86 c1 6e 9f dd 20 25 fe df 86 c5 fa 97\n02b0: f0 f8 b0 51 98 ac 7a 99 fc 0c f6 3c d7 84 00 45\n02c0: 25 c1 b2 00 23 ae 6a f9 4c 77 c3 fd 5c 88 99 17\n02d0: 4f 8e 09 93 62 73 6d fe 10 65 63 22 15 d0 c7 0d\n02e0: 6d 5e b3 0a 55 fd 85 a6 48 d8 d8 ac 02 5b 88 27\n02f0: 7f 33 b1 66 fc 4b b0 f2 f4 cf 20 99 23 2b dd 66\n0300: 6d 7e fb df c5 61 d0 a7 14 4a 3d ea 78 3f c7 c8\n0310: c8 de 9b 74 27 c4 1f 42 24 38 1c 5b e2 72 d9 69\n0320: 21 d1 ac fc 95 03 15 8d de c9 5f 3f 12 55 c7 44\n0330: 99 6c d8 c6\n"
+  },
+  "hash": "45740af56f9d63ad04c5a66927866f03e23f9be401a58e1787c9ef176951a905"
+ },
+ {
+  "id": "three-layers",
+  "tier": 5,
+  "cat": "ai",
+  "en": {
+   "title": "Three layers down",
+   "brief": "A deeper network. It reads 30 character codes and applies three layers, each one computing f(W*x + b), where f(t) = 4t if t > 0 and f(t) = t otherwise. The file holds the weights and the output for the flag. Walk back to the input.",
+   "hints": [
+    "f looks like a ReLU, but it never throws anything away",
+    "The sign of an output tells you which half of f was used. Undo f, solve the linear system exactly, repeat. Avoid rounding: use fractions or work modulo a large prime"
+   ]
+  },
+  "fr": {
+   "title": "Trois couches plus bas",
+   "brief": "Un réseau plus profond. Il lit 30 codes de caractères et applique trois couches, chacune calculant f(W*x + b), où f(t) = 4t si t > 0 et f(t) = t sinon. Le fichier contient les poids et la sortie obtenue pour le flag. Remontez jusqu'à l'entrée.",
+   "hints": [
+    "f ressemble à une ReLU, mais ne jette jamais rien",
+    "Le signe d'une sortie dit quelle moitié de f a servi. Inversez f, résolvez exactement le système linéaire, recommencez. Évitez les arrondis : fractions, ou calcul modulo un grand nombre premier"
+   ]
+  },
+  "files": {
+   "network.json": "{\"layers\":[{\"W\":[[1,0,1,3,-3,0,3,1,2,1,0,-2,2,0,-1,-3,-1,-2,-1,-1,-2,2,-1,-2,-1,1,2,2,0,1],[-2,-1,-3,2,3,-2,3,0,0,0,-3,2,3,2,-2,-1,3,-2,3,3,3,1,0,3,0,2,-1,3,2,1],[1,0,2,-1,2,2,2,-2,-3,-3,1,1,1,0,0,2,-2,2,-1,0,-3,2,1,0,-2,0,1,3,-2,-1],[3,-1,0,-3,-3,-2,-2,-3,-1,0,3,-1,0,-1,2,3,-2,2,-1,1,-1,3,-1,-2,2,-1,0,0,-2,0],[2,-3,0,2,3,3,-3,2,3,-2,-3,1,-3,-2,2,0,-2,-1,-3,-2,0,3,1,3,-2,-3,-1,-1,-2,3],[-1,-3,1,0,-3,1,-3,0,-1,2,2,3,-3,3,-3,2,2,2,-1,1,0,3,-3,-2,-3,0,2,1,-3,3],[-3,0,3,-1,-1,-3,2,3,3,3,-2,3,-3,1,2,-3,-2,-1,3,-3,-2,-3,0,1,-3,-1,0,-2,-1,1],[-1,-3,3,3,2,-1,-3,1,-2,3,-2,2,-2,-3,-1,-3,3,1,-1,1,-1,-2,-1,-2,3,-2,-3,2,2,-3],[-3,1,1,-1,2,-3,2,-3,-3,-2,-2,3,2,-1,-1,2,-3,3,-1,-2,2,2,-3,-2,2,1,-3,-1,2,0],[3,0,3,2,0,2,-2,-2,2,-2,-1,-3,-2,3,-3,1,-3,3,-2,2,-3,3,0,2,2,-1,-2,-2,1,-3],[1,0,-3,0,2,-3,1,2,-3,-3,-1,0,1,0,3,2,2,3,0,-2,1,3,2,-2,-2,3,1,-2,-1,-3],[-1,-1,0,1,0,3,-1,0,-2,1,-1,1,1,0,0,3,2,-3,-3,-3,-3,-1,0,-1,3,2,0,-3,2,2],[3,2,3,-3,-1,-1,-1,1,-3,-3,-1,-3,-3,-3,2,-1,-1,-2,3,3,-1,0,-3,-2,1,2,2,-3,1,0],[0,0,-3,-1,-3,-1,-3,1,1,0,-2,0,3,-1,1,2,-3,1,0,2,-3,0,0,-1,3,-1,-3,-1,1,2],[-1,1,0,-3,-1,-1,3,-1,-2,-3,-3,0,2,-1,2,-2,0,-1,1,2,2,-1,3,-2,-2,3,3,-3,-2,-1],[3,-2,-2,0,-2,-1,-3,2,0,1,-1,0,-3,-3,-1,3,-2,0,2,3,2,-1,-3,-2,-3,-3,1,-2,-2,-1],[-3,1,2,2,-1,3,-1,-2,0,0,1,0,0,2,-2,-1,0,1,-2,0,-2,0,-2,1,-1,-2,-2,3,1,-2],[-3,2,-2,1,2,0,-3,-2,0,3,1,-1,2,0,-2,-2,2,1,2,2,3,1,2,3,-1,0,1,1,-3,2],[3,3,2,1,-3,0,0,3,-1,-1,0,2,0,-2,0,0,3,0,-3,1,-1,3,-1,-1,-3,-2,-2,-1,0,0],[0,3,1,1,2,3,3,-2,1,-2,0,3,2,3,-1,0,1,0,2,-2,-2,-3,0,-1,-2,-1,-1,2,0,-1],[0,2,-2,-2,-1,3,-2,-2,-2,3,1,-1,0,3,-2,0,-1,2,-3,-2,3,2,-3,-2,1,-1,-2,3,-2,-3],[1,-1,-1,-1,-2,-2,2,1,2,2,-3,2,3,-3,3,-2,1,0,0,2,-3,-1,-3,-3,-3,1,3,-1,2,3],[2,-3,1,-2,2,-3,-3,-1,-3,-3,-3,-2,0,0,3,2,-2,-3,-2,-1,1,-1,3,0,3,1,2,3,-2,-2],[-3,0,3,1,1,1,1,-3,-2,-1,1,1,2,2,-2,-2,-2,2,0,-2,-1,-3,-1,-3,1,-3,-2,-1,0,2],[-2,1,3,1,-1,0,1,-2,2,2,0,1,1,-2,1,-3,-3,1,1,1,-2,1,2,3,2,0,1,1,2,1],[0,2,3,-1,2,1,3,1,-1,-3,-2,-3,-3,1,-1,-2,0,-2,3,-2,-2,-1,-2,-2,-2,2,3,0,0,3],[-1,0,-1,-2,1,-3,-1,-1,-3,0,-1,-2,-1,1,-1,1,1,0,2,1,-2,2,0,-2,-1,2,1,-1,-3,0],[-2,0,2,-1,-2,3,0,-3,-2,2,1,-2,-2,-2,0,-1,-1,3,1,0,-3,-1,-3,0,-3,-1,-1,1,1,-1],[-2,-1,3,1,-1,2,0,-1,-3,3,0,-1,0,2,-1,-1,-3,-1,-2,-1,2,-2,1,2,1,3,3,1,0,3],[0,0,1,0,1,2,-3,-2,3,2,-3,0,3,-3,2,-2,-3,1,1,0,-1,-1,3,1,1,-1,-3,-3,-2,-2]],\"b\":[31,39,-12,2,-26,-31,27,34,12,-37,28,-6,24,6,22,2,19,-25,31,-17,15,21,-35,-26,26,34,-2,7,-38,7]},{\"W\":[[-1,1,2,1,-1,3,-2,0,3,3,-3,3,-2,1,-2,1,0,-2,0,-1,1,2,0,2,0,2,3,0,-1,0],[2,-2,-1,1,-2,0,1,0,3,-2,2,-1,-3,2,-1,1,2,2,3,3,-1,3,0,3,0,-2,0,2,-3,0],[3,2,-1,1,0,3,-3,-1,-3,1,2,2,-2,3,-2,-2,-2,3,3,0,2,-1,2,-2,0,-2,0,3,-2,-3],[-3,-2,0,1,-1,-2,-2,1,-3,0,-1,3,-1,-2,0,0,3,-1,-1,0,-2,1,1,1,0,0,-1,1,-2,-2],[1,0,-1,3,1,-1,-3,-2,3,0,0,1,3,2,2,3,0,-1,-2,-3,-1,3,3,1,-3,-1,-1,0,2,1],[-1,1,2,-1,-1,1,3,0,-2,2,-3,-3,1,-3,-1,-2,-2,3,0,1,-3,1,-1,-2,-3,-3,-3,-1,-1,-2],[0,2,-3,0,-2,0,0,-3,-3,-3,-1,0,-1,2,-2,-1,1,3,-2,0,1,-1,1,-1,0,0,-2,3,3,2],[-1,3,2,2,-3,-1,0,0,-1,-2,-2,-3,1,1,-2,-3,3,-2,-1,-2,1,1,-2,3,-3,-1,1,1,0,3],[0,-2,2,2,2,-2,-1,-2,3,3,0,-2,0,-3,0,0,-3,-2,-3,-3,2,2,2,3,-3,-1,3,1,1,-2],[0,1,-3,0,2,2,0,-1,0,1,1,1,3,0,2,-1,2,-1,2,-2,1,-1,3,-1,0,2,1,-2,-1,2],[3,3,2,-1,1,-3,-1,3,1,0,2,-2,3,-2,1,2,3,-2,3,1,-3,-1,1,2,3,0,1,3,1,0],[-1,2,3,0,3,1,0,2,-3,2,2,2,-1,-3,-1,0,1,0,1,1,-2,0,-2,-3,2,-3,2,-3,3,0],[2,1,0,0,0,3,1,-1,-2,0,-2,-2,-3,3,2,-2,0,-1,-3,0,-2,1,-3,3,2,-1,-3,3,-2,3],[0,2,0,3,1,1,-3,-3,1,-3,-3,0,2,2,2,3,0,-1,-2,-2,-1,2,3,-2,0,2,3,2,0,-3],[0,-1,-3,0,-3,3,3,2,2,0,-3,-2,-2,-2,1,0,-1,-1,1,2,-3,3,2,0,-2,3,2,-3,-3,1],[0,-1,0,-2,-3,0,-2,-1,-2,0,1,-2,-2,-3,2,-2,2,3,-2,2,2,-3,0,2,0,-2,1,-1,-3,2],[-2,2,-2,-3,2,0,-2,-1,2,-2,-1,1,3,-3,1,-2,2,2,0,-2,-3,-2,2,3,0,3,3,0,2,-2],[-1,-2,-3,-2,2,-2,0,-1,-2,-1,0,3,-2,1,-3,0,-2,0,3,-2,-1,0,-1,1,-1,2,-1,0,0,-2],[1,0,3,-2,2,-3,2,1,1,3,2,-3,-3,2,1,1,-3,1,1,2,1,-3,1,-3,-1,0,2,-3,1,3],[-3,3,-2,2,3,-3,1,-2,1,-2,-3,-1,3,-1,-3,2,-2,-1,2,1,1,1,-3,3,1,-3,1,1,3,2],[-2,0,2,0,3,1,-3,-2,-2,-3,-1,-2,1,3,2,-1,0,2,0,0,0,2,2,1,2,3,0,3,-2,0],[-2,-2,1,0,0,-3,1,1,-3,-3,-2,3,3,-1,-1,-2,-2,-2,-1,1,0,1,-2,0,-1,-2,-3,2,-2,1],[-2,3,3,-1,-2,3,3,-2,1,3,0,-2,-1,3,2,-1,3,0,3,1,3,3,0,2,3,-2,-1,1,-2,1],[-2,-2,0,-2,1,0,3,-2,-1,0,0,-2,0,2,1,1,1,2,0,1,-3,-2,-1,1,-1,-1,3,1,3,2],[2,1,0,1,-1,-2,-1,-3,0,-1,3,3,3,2,0,2,-3,-1,1,3,2,3,-2,-3,3,3,-1,-1,2,2],[2,0,1,-2,-1,-3,0,2,-3,1,3,-2,-1,3,3,-2,2,-1,2,-2,3,1,-1,3,1,0,-3,-2,0,0],[-3,-2,-3,2,-3,-2,1,3,1,-2,-2,1,1,1,3,-1,2,3,1,1,3,2,-1,-2,-3,3,2,2,-2,1],[-1,-3,2,1,3,3,2,0,3,2,3,-2,-2,0,3,-1,-1,-1,-3,-1,-2,1,1,-1,3,2,-2,-1,3,-2],[-2,1,-1,2,-2,-2,1,1,-2,2,0,3,3,2,-3,0,3,3,-2,-3,1,3,-2,3,2,1,0,0,-3,0],[-3,0,0,2,2,2,2,-3,0,-1,3,0,1,3,-3,-2,1,3,-1,-2,0,3,-1,-1,-2,0,2,3,-1,1]],\"b\":[-40,24,-40,-39,31,-16,12,-12,15,-20,25,-32,-26,39,-18,18,26,10,14,23,31,24,17,-18,25,38,31,36,14,6]},{\"W\":[[-1,1,-3,3,-3,-1,3,3,-1,1,-2,1,1,-3,-2,2,0,-1,-2,0,3,-1,0,0,2,-3,3,0,3,1],[-1,0,2,-1,3,2,3,3,3,-1,3,2,-3,2,-2,-3,-3,3,1,3,3,1,-3,-2,-3,-1,2,2,1,3],[-1,-2,-1,0,-2,2,-1,-2,1,3,-1,3,-3,-3,0,-3,-3,2,3,-3,2,3,0,-3,3,1,-1,0,3,2],[2,3,-1,1,1,0,2,-2,3,-2,-2,2,3,-1,3,-1,3,-3,-3,-3,-1,-3,-3,3,-1,0,-3,2,-1,-3],[-3,1,-1,-2,-2,2,2,3,-3,3,3,2,3,0,3,-2,3,3,-1,-1,-3,-3,-2,0,-3,-3,2,-3,-2,2],[-2,-1,1,-1,1,0,-2,1,-3,2,-3,3,-1,1,-2,0,2,-3,2,3,-1,1,1,1,2,1,0,-2,0,-2],[2,2,-1,1,3,2,3,2,1,-1,-2,-3,-3,-1,0,-3,2,-1,3,-1,3,-2,-2,-2,2,0,-2,0,1,-2],[0,3,3,-3,1,-3,0,0,-1,-2,2,2,-1,3,2,0,3,-2,2,1,1,-1,-2,0,3,2,-3,1,-1,0],[3,3,0,3,0,0,-2,0,-3,0,-2,-1,2,-3,0,-3,0,1,-2,3,-2,3,2,3,1,0,-1,-2,2,-2],[0,-3,-1,-3,0,3,3,3,2,0,-2,-2,3,2,3,3,2,0,3,0,0,0,-1,-2,1,2,3,0,-3,2],[2,-1,3,-1,-1,0,-3,-1,0,-3,0,-3,0,-2,2,-2,-3,-3,-2,1,1,3,2,1,3,-3,1,2,-3,0],[-3,2,-2,-3,-1,-3,2,3,1,-1,-2,-2,2,3,-3,2,1,2,-2,3,0,2,3,1,-2,0,1,2,0,0],[3,3,2,1,2,2,-3,-2,-2,0,-2,-1,-1,-3,-1,2,-1,-1,-1,2,2,3,-3,-2,-2,-2,3,3,-1,-1],[-2,2,0,2,2,3,-3,2,0,2,3,0,1,2,-2,-3,1,3,0,3,3,2,-1,1,3,-2,-1,-2,3,2],[0,1,1,0,2,-3,-1,-2,-3,-2,1,1,-1,-2,3,3,-2,3,-2,-1,-1,-3,-2,-1,-3,-3,1,1,1,-1],[3,2,0,1,0,3,-2,0,3,1,3,2,-3,2,-3,2,3,0,-2,-2,3,1,2,2,-1,-2,3,-3,-2,0],[1,2,-2,2,-3,3,2,3,-1,-3,-2,1,1,-1,-2,1,-1,-2,2,-2,-3,2,-1,2,1,2,1,-1,3,-2],[1,2,2,-3,1,-2,-2,1,-2,0,3,-3,2,-1,0,3,2,0,3,-2,3,-2,2,-2,-1,0,2,-3,0,-1],[0,1,3,0,3,2,-1,0,3,2,0,-2,-3,2,0,2,-1,-1,-3,2,1,1,-2,2,-2,0,-2,3,-3,0],[-2,0,-1,-2,0,2,2,2,0,2,1,0,1,2,3,-2,-3,-2,0,-3,2,1,2,2,1,3,0,-2,-1,1],[0,-3,-3,2,-1,0,-1,2,0,0,2,0,-2,-2,-3,0,2,3,-1,-1,0,2,1,-1,-1,2,-2,0,1,1],[-1,2,3,1,-2,1,-1,2,1,2,2,-1,3,-3,0,2,-3,-3,-3,1,0,-2,2,0,-2,3,-3,-3,-2,0],[-3,-1,0,3,-1,-1,3,1,2,1,-3,0,-3,3,-2,3,-3,-3,1,-1,3,-2,-2,0,3,1,1,1,2,-2],[3,0,-1,-3,-1,-1,-3,2,1,0,-3,-2,-2,-2,-3,-1,-3,-2,-2,1,-1,2,-2,0,-3,2,-2,0,0,2],[2,-2,3,2,-2,2,-3,-3,-3,-3,-2,-2,1,3,1,2,-2,-1,-3,3,2,-3,0,2,-2,3,0,3,3,-2],[2,0,2,-2,0,1,2,-3,1,0,-2,3,-1,-3,-3,-1,-3,0,1,0,-2,2,0,2,3,3,-1,1,-3,-1],[-1,-1,1,2,2,3,3,-2,-1,-3,3,1,-3,0,2,-3,1,-2,-2,2,1,0,1,0,-1,0,0,1,-3,2],[0,0,-3,2,3,0,-1,0,3,1,-1,-2,-2,2,1,2,1,1,-2,3,1,-2,-1,-1,0,0,2,0,0,-1],[1,-2,3,1,2,3,-3,2,3,3,-1,-3,0,3,0,-3,-3,-3,0,1,-3,1,2,-3,-3,-1,1,1,-2,2],[1,0,-1,-1,3,2,3,-3,3,0,3,0,-2,2,0,-3,2,2,-3,1,3,-1,3,-3,2,2,-1,-3,3,-3]],\"b\":[-35,-31,-21,22,29,12,-39,12,-10,4,-24,-6,5,-18,-16,-3,-2,-35,36,-27,10,18,-9,-39,0,-7,18,10,17,36]}],\"output\":[1693756,1586688,2240324,-453371,2251816,5898236,-439618,7260504,-219586,936236,-258954,-626253,-1371272,3553220,-1173570,2054428,1723468,341088,-1117275,2106440,-360290,2700896,54552,-2776891,-319648,6411924,5978092,-1662428,-1622633,6717320]}\n"
+  },
+  "hash": "d269e7b843594a687dcd27b3497985c1af4fed863bbfdfd79373c8f2c310e813"
+ },
+ {
+  "id": "fruit",
+  "tier": 5,
+  "cat": "maths",
+  "en": {
+   "title": "Fruit salad",
+   "brief": "It looks like a picture puzzle for children: find positive whole numbers a, b, c with a/(b+c) + b/(a+c) + c/(a+b) = 4. Take the solution with the smallest sum. The flag is mb{ } around the last 20 digits of a + b + c.",
+   "hints": [
+    "No search will ever reach it: the numbers have about eighty digits",
+    "Clearing the denominators gives a cubic curve, which becomes y^2 = x^3 + 109x^2 + 224x. Start from the point (-100, 260) and add it to itself until everything is positive"
+   ]
+  },
+  "fr": {
+   "title": "Salade de fruits",
+   "brief": "On dirait une devinette pour enfants : trouvez des entiers strictement positifs a, b, c tels que a/(b+c) + b/(a+c) + c/(a+b) = 4. Prenez la solution de plus petite somme. Le flag est mb{ } autour des 20 derniers chiffres de a + b + c.",
+   "hints": [
+    "Aucune recherche ne l'atteindra : les nombres ont environ quatre-vingts chiffres",
+    "En chassant les dénominateurs on obtient une cubique, qui devient y^2 = x^3 + 109x^2 + 224x. Partez du point (-100, 260) et ajoutez-le à lui-même jusqu'à ce que tout soit positif"
+   ]
+  },
+  "files": {},
+  "hash": "9d26afc9a6ef8e11f41e93abd9f511516fc8e4e0cd3694fccada5aa65fea1610"
+ },
+ {
+  "id": "loneliest",
+  "tier": 6,
+  "cat": "crypto",
+  "en": {
+   "title": "The loneliest curve",
+   "brief": "An elliptic curve y^2 = x^3 + ax + b over a 256-bit prime field, a point P, and Q = kP. The number k, as big-endian bytes, is the flag. On a normal curve this would take longer than the age of the universe.",
+   "hints": [
+    "Count the points of this curve. Compare the count with p",
+    "The curve is anomalous. Lift both points to the p-adic numbers, multiply by p, and divide two formal logarithms (Smart, 1999)"
+   ]
+  },
+  "fr": {
+   "title": "La courbe la plus seule",
+   "brief": "Une courbe elliptique y^2 = x^3 + ax + b sur un corps premier de 256 bits, un point P, et Q = kP. Le nombre k, en octets gros-boutistes, est le flag. Sur une courbe normale, il faudrait plus que l'âge de l'univers.",
+   "hints": [
+    "Comptez les points de cette courbe. Comparez avec p",
+    "La courbe est anomale. Relevez les deux points dans les nombres p-adiques, multipliez par p, et divisez deux logarithmes formels (Smart, 1999)"
+   ]
+  },
+  "files": {
+   "curve.txt": "p = 46483089403393670823769044076646790388671351389336956391450793058149467328019\na = 8697803992734672858851101026969714531662647593785724311094209195260051398310\nb = 31979883483922418586893128441086696747769533896467803209854955547282948617243\nPx = 36422297375942495535953219539875027638265997005472736153384478111571784730094\nPy = 22240152726354288581955823260648062301638618172039522819256404906256981111615\nQx = 34552101877129063477702254897504915151211255679110002540731563212233366798971\nQy = 10070543817607949333676431179983034696979820561600043749357784094362603267896\n"
+  },
+  "hash": "d73d4d928355a4b9d30771440a620ac8dbd45848fbdc675b0aef5a6fe24a903d"
+ },
+ {
+  "id": "whispers",
+  "tier": 6,
+  "cat": "crypto",
+  "en": {
+   "title": "Whispers",
+   "brief": "Nine ECDSA signatures (secp256k1, SHA-256). Every nonce is different this time. But the generator behind them only ever produced 208 random bits instead of 256. The flag was XORed with SHA-256 of the private key (32 bytes, big-endian).",
+   "hints": [
+    "Each signature says: a known multiple of the key plus a known number is unusually small modulo the group order",
+    "This is the hidden number problem. Build a lattice from the nine relations and let LLL find its shortest vectors"
+   ]
+  },
+  "fr": {
+   "title": "Murmures",
+   "brief": "Neuf signatures ECDSA (secp256k1, SHA-256). Cette fois, tous les nonces sont différents. Mais leur générateur n'a jamais produit que 208 bits aléatoires au lieu de 256. Le flag a été combiné par XOR au SHA-256 de la clé privée (32 octets, gros-boutiste).",
+   "hints": [
+    "Chaque signature dit : un multiple connu de la clé plus un nombre connu est anormalement petit modulo l'ordre du groupe",
+    "C'est le problème du nombre caché. Construisez un réseau à partir des neuf relations et laissez LLL trouver ses vecteurs les plus courts"
+   ]
+  },
+  "files": {
+   "signatures.txt": "message = Log entry 1\nr = 32196624674002985055113115310297270030235372515293050920234214346820102038858\ns = 91906271141839314751689921879193318324566525429843773824208970032604980382650\n\nmessage = Log entry 2\nr = 34938447595978356388544909293461281829740404338468058689082994221523604057612\ns = 78225649456585301736089500108487526577648391061394377096480808236783550103207\n\nmessage = Log entry 3\nr = 98032725923623820575022680674438834798402035141625649154505215891849303889924\ns = 80320674104515464295004186520943075791669354332822773793654403947821279438985\n\nmessage = Log entry 4\nr = 19516752644247596114074384312502930316519150721828705324886978574457723805615\ns = 6962194557402213013875515177586280020267336159106385475174713332764707001760\n\nmessage = Log entry 5\nr = 24904683404221049000558232045166957149421407573707806397422691044812231492287\ns = 42521303153530425557008001714780541638001556615728218794925840061398637332391\n\nmessage = Log entry 6\nr = 81412959438040925937671784848331096862823176833014960098459451771183924207187\ns = 47750865719318461095633442541420419976678552481422335338437947675215553365272\n\nmessage = Log entry 7\nr = 98643410433385624980442449000064794325965595855101223549936864858434107367904\ns = 107541173345466000142667320561278313686710125258676444307667427659432332796281\n\nmessage = Log entry 8\nr = 68131164596183177677839877290794122490973102621554703349843382020094761817441\ns = 69908533605807994691159302032262938782225720646335815242204732271402833942583\n\nmessage = Log entry 9\nr = 776687414140512176825448561097938767275559359758499953819111792505878479712\ns = 107439695878316793728861273084087757125444302493304897606992872222455838569127\n\nsealed flag = 42364f980e001315a779af601bf790709d3705c44ae0ed5ac7e8\n"
+  },
+  "hash": "f1dda7e2a30141023a2d368d8ad78626c5f5e743df3a229a4ec3baeaa8e728d4"
+ },
+ {
+  "id": "template",
+  "tier": 6,
+  "cat": "crypto",
+  "en": {
+   "title": "Polite template",
+   "brief": "RSA with e = 3 and a message long enough that the cube root trick is useless. Every message follows the same template, given in the file; only the 21 characters marked with ? are unknown. The number is the whole message as big-endian bytes.",
+   "hints": [
+    "The unknown part is a small root of a cubic polynomial modulo n",
+    "Coppersmith's method in the form of Howgrave-Graham: a lattice of dimension about 6 is enough"
+   ]
+  },
+  "fr": {
+   "title": "Modèle de politesse",
+   "brief": "RSA avec e = 3 et un message assez long pour rendre inutile l'astuce de la racine cubique. Tous les messages suivent le même modèle, donné dans le fichier ; seuls les 21 caractères marqués ? sont inconnus. Le nombre est le message entier en octets gros-boutistes.",
+   "hints": [
+    "La partie inconnue est une petite racine d'un polynôme cubique modulo n",
+    "Méthode de Coppersmith sous la forme de Howgrave-Graham : un réseau de dimension 6 environ suffit"
+   ]
+  },
+  "files": {
+   "template.txt": "Dear colleague, here is the flag of the last round. Please do not share it. The flag is mb{?????????????????????} Kind regards\n",
+   "rsa.txt": "n = 128101987768458719483683772749435979051744252809770403801862224441515197204296686260747428152815241491319562596196976076598175988787818084302876774800392970307114363015474217525232707046300402848083359492405909898961328037207733783530877323587674962962449510480726963218068677251518812638409479507292825261677\ne = 3\nc = 37123549349107606902730158406394989203050216996833118660754351890371053515283934567308731435234096944095958815987029855029666095321440379624824281147745726875821555866248166830041226865222551259404646439056249710099685086310845439831131179040305384351664267968939021716842470605797836539379970148240878132390\n"
+  },
+  "hash": "b38a39459272203791a594e0217230c3f75ee0b299708b8b05e6a05d3c05038a"
+ },
+ {
+  "id": "forbidden",
+  "tier": 6,
+  "cat": "crypto",
+  "en": {
+   "title": "The forbidden attack",
+   "brief": "Three orders, encrypted and authenticated with AES-128-GCM, no associated data. The same key and the same nonce were used for all three. Here is a fourth ciphertext. Give the 16-byte tag that makes the receiver accept it: the flag is mb{ } around its 32 hex digits.",
+   "hints": [
+    "A GCM tag is a polynomial in a secret element H of GF(2^128), plus a mask that depends only on key and nonce",
+    "Add two tags and the mask disappears. Find the roots of what is left, and use the third order to pick the right one (Joux, 2006)"
+   ]
+  },
+  "fr": {
+   "title": "L'attaque interdite",
+   "brief": "Trois ordres, chiffrés et authentifiés avec AES-128-GCM, sans données associées. La même clé et le même nonce ont servi pour les trois. Voici un quatrième texte chiffré. Donnez l'étiquette de 16 octets qui le fera accepter : le flag est mb{ } autour de ses 32 chiffres hexadécimaux.",
+   "hints": [
+    "Une étiquette GCM est un polynôme en un élément secret H de GF(2^128), plus un masque qui ne dépend que de la clé et du nonce",
+    "Additionnez deux étiquettes et le masque disparaît. Trouvez les racines de ce qui reste, et servez-vous du troisième ordre pour choisir la bonne (Joux, 2006)"
+   ]
+  },
+  "files": {
+   "orders.txt": "c1 = 4905eb5fb721ed44e1770bdfc60974b85e5557200d845997faa19a5bfa806ed4003544d7\nt1 = f0ef17406680399e911f2aaed47bbe41\n\nc2 = 4905eb5fb721ee44e1731edfd80974b85e554a200a845997faa19a5bfa82769b17315799ede96f0a211af22d76053a451e81df828d6a6365\nt2 = 1cc5b960ce4ef764c97e4fc52724f9e3\n\nc3 = 4905eb5fb721ef44e17917d6884e75b149114a6f0d9541d8efb4ce4ab5c16e9c017447d6efe269\nt3 = bdd1ae1c412114a16ef079175061dab3\n\nc4 = 4905eb5fb721e844e1770bdfc60965a65e07406f189145d2b1e08051ad\nt4 = ?\n"
+  },
+  "hash": "fe93661ee1bd130cc888d8d9c6fb5050910c1113f9f07d34978dd05b8245c578"
+ },
+ {
+  "id": "nibbles",
+  "tier": 6,
+  "cat": "crypto",
+  "en": {
+   "title": "Storm, whispered",
+   "brief": "Python's random module again. This time you only get the result of getrandbits(4), five thousand two hundred times. After that came eight calls to getrandbits(32), XORed with the flag as 4 big-endian bytes each.",
+   "hints": [
+    "getrandbits(4) is the top four bits of a full 32-bit output, so the old trick of undoing one output fails",
+    "Every step of MT19937 is linear over GF(2). Each visible bit is one equation in 19968 unknown bits. Solve the system, with rows packed into machine words"
+   ]
+  },
+  "fr": {
+   "title": "Tempête, à voix basse",
+   "brief": "Encore le module random de Python. Cette fois vous n'avez que le résultat de getrandbits(4), cinq mille deux cents fois. Ensuite sont venus huit appels à getrandbits(32), combinés au flag par XOR sous forme de 4 octets gros-boutistes chacun.",
+   "hints": [
+    "getrandbits(4) donne les quatre bits de poids fort d'une sortie de 32 bits : inverser une seule sortie ne marche plus",
+    "Chaque étape de MT19937 est linéaire sur GF(2). Chaque bit visible est une équation à 19968 inconnues. Résolvez le système en rangeant les lignes dans des mots machine"
+   ]
+  },
+  "files": {
+   "nibbles.txt": "236afcc52576a941950ee2d9e8f04ba64a0e246047b81c507dc0059f4aac7c3b1c28b4dec176e2a5\nd9e0b9a07859d20b766e6d47abd828d390efd7e41b434985d4d8e3feba739de4d2804a793c61b70a\n8f56fe5faab00307ac04d78fd8661dcaf88e997af7ba9c5022cd98fc896935d441c87308d762e923\n4173fe0966fe68b9673967b014e33ca7eadf015c21f7147d10da8da9d6cf7a165d70dccd2faaca97\na0d9730a5b82b5978cb6b61409302930784c847d8e5f95c0399e95a6786fdd4d4d05d4fa42b830f1\nf1516648da712ce5306ab6f099ec66409ac7887bbe47b8d7268cf6f6d2ab8cba30d2c220f4ddbc8b\n9a1e0d49a6f3ee57d73e6caee42de25edb90442fcda126b26811e354de11f148d6dcfda086d74c43\n05c04945f634b17f79a596c01afd6d5c84deba873ce1d90d937f7b56a4b05c006b0346ffbbf57c05\n81db385c270d12e277c4b039e728fec820669d064134e05a8a4b1a0776a10340944c298e878d9859\n2760dc14042869300db67212e0368e081fa8ee40cce4b49d0898c5fad9faf97ae078147749e302b7\n86f762a68848c615c43f83fbae500b99574d246bd2b59164ef320d07e4d5564698742c77efc412b5\n1e11dab90cc3bbb408b768befa64d52c26423476451352616d459d3c5228c88cb817dfd9fc456e7d\ned2268457578ba667db952a4ff5e12ed7a1c66175b98f13d77fedaa8ea1c6ed8d3cc134ac64e8da1\n66f3cecbd83cf52859ecee5e7d31ba6f207576c124cef64ec7b29c7cec76556ec5e3125584ef618c\nb7d249a1120183606b2d981889f8d85ed07156fb978f75e9f58df01874f020121b960806001ce227\n0d7bcfa6b1741ae2832e59d41f10f1cb54193cbe5ac7c1de6ac40acf931d34bad7904813acf5cb1e\n652dd752667cbea52e35fc727bc57ca4d1df8a117490bcf44760e9e6a7ac871cbed2b57953008138\n45f27d03629871e778060a579b83c84d63de1ccebb6ca8e5d8dbbdc0cb5e6182d8e26f259829341a\nfd2f1b8427471535cd6ad39cc5fa20b1501babc17745838771e171322ba82746ed1aef1e9d090c71\n115f7decbcdb672c6362b8943158cc330623c9e894262def36cfa1b0e5f10be62154c714adc481d7\n2a3d5f199fc6eb732f2a12d617d79032d46d5ffce4fb697124eb47273c3b4aef625fc1b9867672ea\nc56a7fe87fe61e6ae0c440a71fc49e28875b3aa9ce46189d6305f6b5590ef1688826738a0b1b2e61\nbab76fd8c7905803e67651ab42cea80d1d65683a1ad2db31450c3c98cfa57fb2a03746b13de41f3d\n3e471af9c9e65dd86e1f86abe9795b2a747ba91286d909ca95e96a5a38afb1d27b1f253b31ff9d37\n6e87732ee221a50b55b4af28d2d9d63946b033718f21b31692ef670bf8c1ccd8da1b5a9d9481c71a\nfc08e851fa88f94a79ce856c274d5ed73e416df63c8afe57af4529de9bc818fd9f714cfe60a0e08b\ncc254c14d85d02b14aef07c178321fc003a3ca8672f4900d87ee5871b34d8e8dd3ff42afa49df62e\n6e9745dab56d38f8902332f1d594dacbd418d96c248da2c49d580e4b72536ca6b1ca4475bb94a655\n0ac15443214e100c17d48d216a6ca0cd2c598e1b7d494f950bbdb8641b989e1f9d90d7f3c02ab049\n8d573c7127345c13529b574df18c9ae5828bc298832d25aeed48961431afbf282fde07ee004a852f\nb88de16411362787f40147cfc02dca277e0553fb312d7afdb4606ce4104866477ae9d5e1aedbd2e2\n4edf39a5b42968f232c639dc2843e1f72720d1619cf06527763d07547ab9a22a17c7114338bfd78d\n7bc0dfd7d57cc783a71b78cca3ef95f48d221ad0cdf958c499e8dc4eaf42f4ffb8d1df8c437fb018\n68740a63901368e1b99ebbce4864f5d653c5f6b9b48f3c425e448b5539da5f6c27631a70d7cbbc0f\nc40b95f1860685c9f1df0b72b9fb49c9fedf6eea583f7ec0b153ea807ebda6923e2a08450b5f0cb1\n11c382327ad35e3d4b38caf08c320226485c68dc41a54b16465a947cb714bf2b808b232eb8b57876\nd4a9d96f6dd62957ba2e9d9f05ee77cc9a231898c6ad15b08bfb7806b812e84fbf07bbd6afd309e0\n8e6a464775817407cc968debddeedf86c97345a09e69c54ee113642264b6ebd43f60a0eb8fa9d688\n7f090e027c53438aaf7f45a2be16219565b27287db8bd1720bcfa87de43de20022b865af03305539\n1a637993c1356f5642c810973babdf2c12fe64a69bb997585f2233c99460b9469d30bee528ec8787\n0420fe40c4330cd28862b6e3b664b059bac6a5588a5466e99bb7b3c3b151ab4a53537aff7b25ab54\nb27aac663e749f962123389cb57bda9f77d97317a048092c76352b8988cd6d3196fa4f28f78781ff\nf937ee503406b6a0d13e9d241ce7d04f6dd79b9b5c20b71cae68199cf86e753c8e9e64695421fa22\n7b37a19fae7929b1b2b23f0715da49f4aee54e0294b1e6fdca375632cb30fe815798b5ce4c447dbb\ncb600f2253072d07b56faca1da4175b998656dafe61694969addc79e3102ab801fef6b9306d4a21e\n1444fab5de98fff05cc6a013db32e78adf9ead2e91dbac01e906f550a43b7fe840d8755b05feeaa3\n28912172cf99531d22a0fec3336ae127d6f82e88c1422fcf5c7d4f237271dd4d16e95bee12ad28d5\na0265f891fda2919de7d7078de4e8210ee254e22be5e4119bc62fd0af84cbd4afa96e9e37e655290\n746a0e767c92e4a73eebf4b7491613ac7e59ddf6a7a1f65d846945026f96ba2765112ce21b2412dd\nb1fe3e44f5c77d9ab6955361677750db5b55c7bec7147197e0b956dd85db540bcf43c4d4d0aa5888\n1e75b6260b75cfdfd70ae5afdc053ab59a42112a6a0c7cdb3b882521430dbc0528f96dc32c59f56c\n8581fde9b023026a8aefe9adebf0834296b526687b0cb7d3571b19a2f532e2703fff6e468be0dc75\n9f1fe989aa1cb3769d8490557b43289beaf5588af0c518d3d5eaa9771e9d635fcc02feaa7f749ebd\ne62714dc04ab70d08729bf407effa6363bea76e4b41eaedd56f84f17e21bb200816e277de5524d91\n10f07d89551908b047f8bc56c1c0125ce1d6836fe7ee6c4b4bdc8b585bb083b4e078efb765941845\ncc09d0a6bdf7028fb68f18af97b036220f0c328a21e060f8b88dcc8f7a719ca436d7ba52e46b8d52\n21f2725a6f8266eb1a4c6a6b22259c3c1aa6c9baf6fd5f4ba6db3e7448f41bcdf4a212599a9a5205\n1f7306b874522998e41f70e5a7a26486268ff21a42d41a5da5d80a398f57e4252224a7982fcf1567\n5213e7b2d93a8aac59963785e0edf773fa254253b92339dcaa48feae6a430a346382de58dd44de71\neb7139c357e62fc61d5bf70f028e3c9bd5d9c5eba2151032772345f919b39601559656d22c178bc4\nb30c42e9ae3cd41cb07e588f54072056c7bd486909c4ad86dcc95ba3b2377bf7979e0e04fa2e16fc\n1c385e4143b403e1a248c85336f89e0857a9f9bcb730315447b178b8fc0ae45e7dbd65ea3e6a37fa\n4f3143ea154fc6670564428f6839fafe02a1d42822c8085f9661236791ff56eece5d634d91c13f0d\n3ceca1f987464919c16f13f06ca3d87031223d33eb6b8739ec1d3988a4f1220cfe2d84f63f25fe95\nf055f841e998bee25ce02019728aa14489d52e92b189810ccaf9fbd44754f3dd48002fb299b3f44a\n\nflag xor next = 96c70ead9ff966c39a0a8b433a1899966a2c996975edc4cea349a24b3a5c\n"
+  },
+  "hash": "1c5df13cc2bd647beb5c471a2cde50d468b63e383fbe0606d7801a00538f9acb"
+ }
+]

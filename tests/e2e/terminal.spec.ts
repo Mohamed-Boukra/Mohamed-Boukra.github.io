@@ -65,4 +65,26 @@ test.describe('Terminal', () => {
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
     await context.close();
   });
+
+  test('the game starts from the page, takes a flag, opens a piece and remembers it', async ({ page }) => {
+    await page.goto('/en/');
+    await page.locator('[data-terminal-run="ctf"]').click();
+    await expect(screen(page)).toContainText('0 of 50 solved');
+    await run(page, 'ctf 1');
+    await run(page, 'cat note.txt');
+    await expect(screen(page)).toContainText('Here is your first one');
+    const flag = (await screen(page).innerText()).replace(/\u00a0/g, ' ').match(/first one: (mb\{\w+\})/)![1]!;
+    await run(page, `flag ${flag}`);
+    await expect(screen(page)).toContainText('Dossier, piece 1');
+    await page.reload();
+    await page.click('#terminal-toggle');
+    await expect(screen(page)).toContainText('$');
+    await run(page, 'clear');
+    await run(page, 'ctf');
+    await expect(screen(page)).toContainText('1 of 50 solved, 10 points');
+    await run(page, 'ctf 22');
+    const download = page.waitForEvent('download');
+    await run(page, 'download board.png');
+    expect((await download).suggestedFilename()).toBe('board.png');
+  });
 });

@@ -169,31 +169,21 @@ test.describe('Navigation', () => {
     }
   });
 
-  test('the field map opens work by dragging, by keyboard, and can be completed', async ({ page }) => {
+  test('skills: the list turns into a sky, and a project gathers its skills', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/en/');
-    const map = page.locator('#fieldmap.is-live');
-    await map.scrollIntoViewIfNeeded();
-    const head = (await page.locator('.map-head-ring').boundingBox())!;
-    const goal = (await page.locator('[data-place="bea-kyc"] .map-dot').boundingBox())!;
-    await page.mouse.move(head.x + head.width / 2, head.y + head.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(goal.x + goal.width / 2, goal.y + goal.height / 2, { steps: 6 });
-    await page.mouse.up();
-    await expect(page.locator('[data-map-panel="bea-kyc"]')).toBeVisible();
-    for (const place of await page.locator('[data-place]').all()) {
-      await place.press('Enter');
-      await expect(place).toHaveClass(/is-current/);
-    }
-    await expect(page.locator('[data-map-done]')).toBeVisible();
-    // Every link leads to something that exists
-    const missing = await page.locator('[data-map-panel] a').evaluateAll((links) =>
-      links.filter((a) => {
-        const { openScore } = (a as HTMLElement).dataset;
-        return !document.querySelector(a.getAttribute('href')!) || (openScore && !document.querySelector(`[data-score="${openScore}"]`));
-      }).length
-    );
-    expect(missing).toBe(0);
+    await expect(page.locator('#skill-list-view')).toBeVisible();
+    await page.click('[data-skill-view="sky"]');
+    await expect(page.locator('#skill-list-view')).toBeHidden();
+    const listed = await page.locator('.skill-dir-name').allTextContents();
+    expect((await page.locator('.sky-star span').allTextContents()).sort()).toEqual(listed.sort());
+    await page.locator('.sky-star', { hasText: 'Flutter' }).focus();
+    await expect(page.locator('#sky-note')).toContainText('NotiBac');
+    await page.click('[data-sky-project="notibac"]');
+    await expect(page.locator('.sky-star', { hasText: 'Dart' })).toBeVisible();
+    await expect(page.locator('.sky-star', { hasText: 'Docker' })).toBeHidden();
+    await page.click('[data-skill-view="list"]');
+    await expect(page.locator('#skill-list-view')).toBeVisible();
   });
 
   test('gallery: stepping stays centred and a certificate zooms', async ({ page }) => {

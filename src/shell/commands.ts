@@ -2,6 +2,9 @@ import { findNearestCommand, parseCommand, splitOutsideQuotes, type ParsedComman
 import { formatEntry, getNodeAt, HOME_DIR, resolvePath, type TerminalPayload, type VfsNode } from './vfs';
 import { accent, blue, bold, dim, green, link, pad, stripAnsi, width } from './ansi';
 import { strings } from './strings';
+import * as decode from './decode';
+import { toHex } from './sha256';
+import { buildDossier, completionCode, folderName, nextUnsolved, POINTS, points, solvedCount, submitFlag, TIERS, unlocked, type CtfState, type Piece } from './ctf';
 
 export interface TerminalContext {
   payload: TerminalPayload;
@@ -20,6 +23,9 @@ export interface TerminalContext {
   openUrl: (url: string) => void;
   goTo: (sectionId: string) => void;
   startHead: () => void;
+  /** The game, once its data has arrived. */
+  ctf: CtfState | null;
+  download: (name: string, bytes: Uint8Array) => void;
 }
 
 export interface CommandResult {
@@ -67,8 +73,28 @@ function readInput(run: Run, file: string | undefined, usage: string): string[] 
   const { node } = findNode(run, file);
   if (!node) return fail(run.t.noFile(run.cmd, file));
   if (node.type === 'dir') return fail(run.t.isDir(run.cmd, file));
+  if (node.binary) return fail(run.t.ctf.binary(file));
   return (node.content ?? '').split('\n');
 }
+
+/** The same input as bytes, for the tools that work on any file. */
+function readBytes(run: Run, file: string | undefined, usage: string): Uint8Array | CommandResult {
+  const node = file === undefined ? null : findNode(run, file).node;
+  if (node?.binary) return decode.fromLatin1(node.content ?? '');
+  const input = readInput(run, file, usage);
+  return Array.isArray(input) ? decode.encode(input.join('\n')) : input;
+}
+
+/** A command that turns its whole input into other text. */
+const textTool =
+  (usage: string, needed: number, change: (text: string, run: Run) => string | null): Command =>
+  (run) => {
+    if (run.args.length < needed) return fail(run.t.missing(run.cmd, usage));
+    const input = readInput(run, run.args[needed], usage);
+    if (!Array.isArray(input)) return input;
+    const out = change(input.join('\n'), run);
+    return out === null ? fail(run.t.ctf.badInput(run.cmd)) : ok(out.split('\n'));
+  };
 
 function walk(node: VfsNode, path: string): Array<{ path: string; node: VfsNode }> {
   const own = { path, node };
@@ -79,11 +105,14 @@ function walk(node: VfsNode, path: string): Array<{ path: string; node: VfsNode 
 const globToRegExp = (glob: string) =>
   new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, 'i');
 
+/** Names starting with a dot stay out of plain listings. */
+const isListed = (n: VfsNode) => !n.name.startsWith('.');
+
 const nodeLabel = (n: VfsNode) =>
   n.type === 'dir' ? blue(`${n.name}/`) : n.perms?.includes('x') ? green(n.name) : n.name;
 
 function treeLines(node: VfsNode, prefix = ''): string[] {
-  const children = Array.from(node.children?.values() ?? []);
+  const children = Array.from(node.children?.values() ?? []).filter(isListed);
   return children.flatMap((child, i) => {
     const last = i === children.length - 1;
     return [`${prefix}${last ? '└── ' : '├── '}${nodeLabel(child)}`, ...treeLines(child, `${prefix}${last ? '    ' : '│   '}`)];
@@ -110,6 +139,16 @@ function certificates(payload: TerminalPayload): Array<{ title: string; detail: 
 const projects = (payload: TerminalPayload) => payload.entries.filter((e) => e.kind === 'project');
 
 const HELP: Array<{ group: keyof Strings['groups']; items: Array<[usage: string, key: keyof Strings['help']]> }> = [
+  {
+    group: 'game',
+    items: [
+      ['ctf [number|list]', 'ctf'],
+      ['flag mb{...}', 'flag'],
+      ['hint', 'hint'],
+      ['dossier', 'dossier'],
+      ['download <file>', 'download'],
+    ],
+  },
   {
     group: 'portfolio',
     items: [
@@ -144,6 +183,19 @@ const HELP: Array<{ group: keyof Strings['groups']; items: Array<[usage: string,
       ['grep <text> [file]', 'grep'],
       ['head, tail -n 5', 'headTail'],
       ['sort, uniq, wc', 'sort'],
+    ],
+  },
+  {
+    group: 'decode',
+    items: [
+      ['base64 [-d] <file>', 'base64'],
+      ['xxd [-r -p] <file>', 'xxd'],
+      ['ascii <file>', 'ascii'],
+      ['rot <n> <file>', 'rot'],
+      ['vigenere <key> <file>', 'vigenere'],
+      ['xor <key> <file>', 'xor'],
+      ["tr 'a-z' 'b-za'", 'tr'],
+      ['rev, strings, sha256sum', 'rev'],
     ],
   },
   {
@@ -194,6 +246,154 @@ function timeline({ ctx, t }: Run): CommandResult {
   return ok(lines, ['git log', 'certs', 'goto journey']);
 }
 
+const bar = (done: number, total: number, size: number) => {
+  const full = Math.round((done / total) * size);
+  return blue('━'.repeat(full)) + dim('─'.repeat(size - full));
+};
+
+function ctf(run: Run): CommandResult {
+  const { ctx, t, args } = run;
+  const game = ctx.ctf;
+  if (!game) return fail(t.ctf.unavailable);
+  const { challenges, solved } = game;
+  const c = t.ctf;
+  const what = args[0]?.toLowerCase();
+  const upNext = nextUnsolved(game, game.current);
+
+  if (what === undefined) {
+    const levels = TIERS.map((tier) => {
+      const all = challenges.filter((x) => x.tier === tier);
+      const done = all.filter((x) => solved[x.id]).length;
+      const name = `${tier}  ${pad(c.levels[tier]!, 15)}`;
+      const count = `${String(done).padStart(2)}/${String(all.length).padEnd(2)}`;
+      return ctx.cols < 60 ? `${name}${count}  ${POINTS[tier]}` : `${name}${bar(done, all.length, 20)}  ${count}  ${dim(`${POINTS[tier]} ${c.each}`)}`;
+    });
+    const isNew = solvedCount(game) === 0;
+    return ok(
+      [
+        ...(isNew ? [c.intro(challenges.length, buildDossier(ctx.payload).length), '', dim(c.notHidden), ''] : []),
+        bold(c.score(solvedCount(game), challenges.length, points(game))),
+        '',
+        ...levels,
+        '',
+        c.usage,
+        ...(isNew ? [c.outside] : []),
+      ],
+      [...(upNext < 0 ? ['ctf proof'] : [`ctf ${upNext + 1}`]), 'ctf list', 'dossier']
+    );
+  }
+
+  if (what === 'list') {
+    const lines = TIERS.flatMap((tier) => [
+      bold(`${c.level} ${tier}: ${c.levels[tier]}`) + dim(`  ${POINTS[tier]} ${c.each}`),
+      ...challenges.flatMap((x, i) =>
+        x.tier === tier
+          ? [`${solved[x.id] ? green('✓') : ' '} ${dim(String(i + 1).padStart(2))}  ${ctx.cols < 60 ? x[ctx.payload.lang].title : pad(x[ctx.payload.lang].title, 28) + dim(c.cats[x.cat] ?? x.cat)}`]
+          : []
+      ),
+      '',
+    ]);
+    return ok(lines, [...(upNext < 0 ? [] : [`ctf ${upNext + 1}`]), 'dossier']);
+  }
+
+  if (what === 'reset') {
+    if (args[1] !== 'yes') return ok([c.resetAsk], ['ctf']);
+    game.solved = {};
+    game.hinted = {};
+    game.current = -1;
+    game.save();
+    return ok([c.resetDone], ['ctf']);
+  }
+
+  if (what === 'proof') {
+    const left = challenges.length - solvedCount(game);
+    if (left > 0) return ok([c.proofLocked(left)], [`ctf ${upNext + 1}`]);
+    const code = completionCode(game);
+    const { email } = ctx.payload.identity;
+    return ok([c.proof(code), link(`mailto:${email}?subject=${encodeURIComponent(`CTF ${code}`)}`, email)], ['dossier', 'goto contact']);
+  }
+
+  const index = /^\d+$/.test(what) ? Number(what) - 1 : what === 'next' ? upNext : challenges.findIndex((x) => x.id === what);
+  const found = challenges[index];
+  if (!found) return { ...fail(c.noChallenge(args[0]!)), next: ['ctf list'] };
+  game.current = index;
+  const dir = folderName(found, index);
+  ctx.setCwd(`${HOME_DIR}/ctf/${dir}`);
+  const words = found[ctx.payload.lang];
+  const files = Object.keys(found.files).filter((n) => !n.startsWith('.'));
+  const first = files[0];
+  return ok(
+    [
+      `${bold(`${index + 1}. ${words.title}`)}  ${dim(`${c.level} ${found.tier}, ${POINTS[found.tier]} ${c.points}, ${c.cats[found.cat] ?? found.cat}`)}`,
+      '',
+      words.brief,
+      '',
+      ...(files.length ? [`${c.files}: ${files.join(', ')}`] : []),
+      dim(c.moved(`~/ctf/${dir}`)),
+      ...(solved[found.id] ? [green(`✓ ${c.alreadySolved}`)] : []),
+    ],
+    ['ls', ...(first ? [`${typeof found.files[first] === 'string' ? 'cat' : 'xxd'} ${first}`, ...(found.tier > 2 ? [`download ${first}`] : [])] : []), 'hint', 'ctf list']
+  );
+}
+
+function hint({ ctx, t, args }: Run): CommandResult {
+  const game = ctx.ctf;
+  if (!game) return fail(t.ctf.unavailable);
+  const c = game.challenges[args[0] ? Number(args[0]) - 1 : game.current];
+  if (!c) return { ...fail(args[0] ? t.ctf.noChallenge(args[0]) : t.ctf.pickFirst), next: ['ctf 1', 'ctf list'] };
+  const { hints } = c[ctx.payload.lang];
+  const shown = (game.hinted[c.id] = Math.min(hints.length, (game.hinted[c.id] ?? 0) + 1));
+  return ok(hints.slice(0, shown).flatMap((h, i) => [dim(t.ctf.hint(i + 1, hints.length)), h]), shown < hints.length ? ['hint', 'ls'] : ['ls', 'ctf list']);
+}
+
+const pieceLines = (p: Piece, t: Strings) => [
+  `${accent(t.ctf.kinds[p.kind])}  ${bold(p.title)}`,
+  p.text,
+  ...(p.url ? [link(p.url, p.kind === 'contact' ? t.ctf.write : t.ctf.see)] : []),
+];
+
+function flag({ ctx, t, raw }: Run): CommandResult {
+  const game = ctx.ctf;
+  if (!game) return fail(t.ctf.unavailable);
+  const typed = raw.replace(/^\S+\s*/, '').replace(/^(["'])(.*)\1$/, '$2');
+  if (!typed) return fail(t.missing('flag', 'flag mb{...}'));
+  const before = solvedCount(game);
+  const hit = submitFlag(game, typed);
+  if (!hit) return { ...fail(t.ctf.wrong), next: ['hint', 'ctf'] };
+  const found = game.challenges[hit.index]!;
+  const { title } = found[ctx.payload.lang];
+  const upNext = nextUnsolved(game, hit.index);
+  const next = upNext < 0 ? ['ctf proof', 'dossier'] : [`ctf ${upNext + 1}`, 'dossier', 'ctf'];
+  if (!hit.isNew) return ok([green(t.ctf.again(title))], next);
+
+  const pieces = buildDossier(ctx.payload);
+  const total = game.challenges.length;
+  const had = unlocked(pieces, before, total).length;
+  const opened = unlocked(pieces, before + 1, total);
+  const levelDone = game.challenges.every((x) => x.tier !== found.tier || game.solved[x.id]);
+  return ok(
+    [
+      green(`✓ ${t.ctf.correct(title, POINTS[found.tier]!)}`),
+      `${bar(before + 1, total, Math.min(40, ctx.cols - 10))} ${before + 1}/${total}`,
+      ...(levelDone ? [bold(t.ctf.levelDone(t.ctf.levels[found.tier]!))] : []),
+      ...opened.slice(had).flatMap((p, i) => ['', dim(t.ctf.unlocked(had + i + 1, pieces.length)), ...pieceLines(p, t)]),
+      ...(upNext < 0 ? ['', bold(t.ctf.allDone)] : []),
+    ],
+    next
+  );
+}
+
+function dossier({ ctx, t }: Run): CommandResult {
+  const game = ctx.ctf;
+  if (!game) return fail(t.ctf.unavailable);
+  const pieces = buildDossier(ctx.payload);
+  const open = unlocked(pieces, solvedCount(game), game.challenges.length);
+  if (!open.length) return ok([t.ctf.emptyDossier], ['ctf 1', 'ctf']);
+  const lines = open.flatMap((p, i) => [...(i ? [''] : []), ...pieceLines(p, t)]);
+  const left = pieces.length - open.length;
+  return ok([...lines, '', dim(left ? t.ctf.remaining(left) : t.ctf.allDone)], [left ? `ctf ${nextUnsolved(game, game.current) + 1}` : 'ctf proof', 'ctf']);
+}
+
 const COMMANDS: Record<string, Command> = {
   help: ({ ctx, t }) => {
     const out = HELP.flatMap(({ group, items }) => [
@@ -201,8 +401,63 @@ const COMMANDS: Record<string, Command> = {
       ...table(items.map(([usage, key]) => [usage, t.help[key]]), ctx.cols),
       '',
     ]);
-    return ok([...out, dim(t.helpFooter)], ['timeline', 'projects', 'certs', './head']);
+    return ok([...out, dim(t.helpFooter)], ['ctf', 'timeline', 'projects', 'certs', './head']);
   },
+
+  ctf,
+  flag,
+  hint,
+  dossier,
+  download: (run) => {
+    const name = run.args[0];
+    const bytes = name === undefined ? fail(run.t.missing('download', 'download <file>')) : readBytes(run, name, 'download <file>');
+    if (!(bytes instanceof Uint8Array)) return bytes;
+    const { node } = findNode(run, name!);
+    run.ctx.download(node!.name, node!.binary ? bytes : decode.encode(`${node!.content}\n`));
+    return ok([run.t.ctf.saved(node!.name)]);
+  },
+
+  base64: (run) => {
+    if (run.flags['d']) {
+      return textTool('base64 -d <file>', 0, (text) => {
+        const bytes = decode.base64Decode(text);
+        return bytes && decode.show(bytes);
+      })(run);
+    }
+    const bytes = readBytes(run, run.args[0], 'base64 <file>');
+    return bytes instanceof Uint8Array ? ok(decode.base64Encode(bytes).match(/.{1,76}/g) ?? []) : bytes;
+  },
+  xxd: (run) => {
+    if (run.flags['r']) {
+      return textTool('xxd -r -p <file>', 0, (text) => {
+        const bytes = decode.parseHex(text);
+        return bytes && decode.show(bytes);
+      })(run);
+    }
+    const bytes = readBytes(run, run.args[0], 'xxd <file>');
+    if (!(bytes instanceof Uint8Array)) return bytes;
+    return ok(run.flags['p'] ? (toHex(bytes).match(/.{1,60}/g) ?? []) : decode.hexDump(bytes));
+  },
+  strings: (run) => {
+    const bytes = readBytes(run, run.args[0], 'strings <file>');
+    return bytes instanceof Uint8Array ? ok(decode.readableRuns(bytes)) : bytes;
+  },
+  sha256sum: (run) => {
+    const bytes = readBytes(run, run.args[0], 'sha256sum <file>');
+    return bytes instanceof Uint8Array ? ok([`${decode.sha256Hex(bytes)}  ${run.args[0] ?? '-'}`]) : bytes;
+  },
+  rev: textTool('rev <file>', 0, (text) => text.split('\n').map((l) => Array.from(l).reverse().join('')).join('\n')),
+  ascii: textTool('ascii <file>', 0, decode.numbersToText),
+  rot: textTool('rot <n> <file>', 1, (text, { args }) => (/^-?\d{1,3}$/.test(args[0]!) ? decode.rotate(text, Number(args[0])) : null)),
+  vigenere: textTool('vigenere <key> <file>', 1, (text, { args }) => decode.vigenereDecode(text, args[0]!)),
+  xor: textTool('xor <key> <file>', 1, (text, { args }) => {
+    const [bytes, key] = [decode.parseHex(text), decode.parseHex(args[0]!.replace(/^0x/i, ''))];
+    return bytes && key && decode.show(decode.xorWith(bytes, key));
+  }),
+  tr: (run) =>
+    run.flags['d']
+      ? textTool("tr -d 'a-z' <file>", 1, (text, { args }) => decode.translate(text, args[0]!, null))(run)
+      : textTool("tr 'a-z' 'b-za' <file>", 2, (text, { args }) => decode.translate(text, args[0]!, args[1]!))(run),
 
   timeline,
 
@@ -370,7 +625,7 @@ const COMMANDS: Record<string, Command> = {
     const { ctx, args, flags, t } = run;
     const { node } = findNode(run, args[0] ?? '.');
     if (!node) return fail(t.noFile('ls', args[0]!));
-    const names = node.type === 'file' ? [node] : Array.from(node.children?.values() ?? []);
+    const names = node.type === 'file' ? [node] : Array.from(node.children?.values() ?? []).filter((n) => flags['a'] || isListed(n));
     if (flags['l']) {
       return ok(names.map((n) => `${dim(n.perms ?? '')}  ${String(n.type === 'dir' ? n.children!.size : n.size).padStart(5)}  ${nodeLabel(n)}`));
     }
@@ -381,7 +636,7 @@ const COMMANDS: Record<string, Command> = {
       labels.slice(i * perRow, (i + 1) * perRow).map((l) => pad(l, colWidth)).join('').trimEnd()
     );
     const files = names.filter((n) => n.type === 'file' && !n.perms?.includes('x'));
-    const next = [...names.filter((n) => n.type === 'dir').map((n) => `cd ${n.name}`), ...files.slice(0, 4).map((n) => `cat ${n.name}`)];
+    const next = [...names.filter((n) => n.type === 'dir').slice(0, 6).map((n) => `cd ${n.name}`), ...files.slice(0, 4).map((n) => `${n.binary ? 'xxd' : 'cat'} ${n.name}`)];
     return ok(rows, args[0] ? undefined : next);
   },
 
@@ -435,6 +690,7 @@ const COMMANDS: Record<string, Command> = {
       if (!node) return fail(t.noFile('grep', target));
       const files = walk(node, target === '.' ? '' : target).filter((f) => f.node.type === 'file');
       for (const f of files) {
+        if (f.node.binary) continue;
         const prefix = node.type === 'dir' || targets.length > 1 ? `${dim(f.path.replace(/^\//, target.startsWith('/') ? '/' : ''))}: ` : '';
         lines.push(...search((f.node.content ?? '').split('\n'), prefix));
       }
@@ -452,7 +708,15 @@ const COMMANDS: Record<string, Command> = {
   },
   uniq: (run) => {
     const input = readInput(run, run.args[0], 'uniq <file>');
-    return Array.isArray(input) ? ok(input.filter((l, i) => l !== input[i - 1])) : input;
+    if (!Array.isArray(input)) return input;
+    const groups: Array<[line: string, count: number]> = [];
+    for (const l of input) {
+      const last = groups.at(-1);
+      if (last?.[0] === l) last[1]++;
+      else groups.push([l, 1]);
+    }
+    const kept = groups.filter(([, n]) => (run.flags['u'] ? n === 1 : run.flags['d'] ? n > 1 : true));
+    return ok(kept.map(([l, n]) => (run.flags['c'] ? `${String(n).padStart(7)} ${l}` : l)));
   },
   wc: (run) => {
     const input = readInput(run, run.args[0], 'wc <file>');
@@ -564,7 +828,7 @@ export function completeInput(line: string, ctx: TerminalContext): { line: strin
     const cut = word.lastIndexOf('/') + 1;
     const dir = getNodeAt(ctx.vfs, resolvePath(ctx.cwd, word.slice(0, cut) || '.'));
     options = Array.from(dir?.children?.values() ?? [])
-      .filter((n) => cmd !== 'cd' || n.type === 'dir')
+      .filter((n) => (cmd !== 'cd' || n.type === 'dir') && (isListed(n) || word.slice(cut).startsWith('.')))
       .map((n) => `${word.slice(0, cut)}${n.name}${n.type === 'dir' ? '/' : ''}`);
   }
 

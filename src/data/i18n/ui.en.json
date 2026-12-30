@@ -63,19 +63,7 @@
       "years": "years in olympiads",
       "editions": "olympiad editions served beyond competing"
     },
-    "languagesLabel": "Spoken languages",
-    "map": {
-      "label": "Map of my work between mathematics, informatics and AI",
-      "corners": [
-        "Mathematics",
-        "Informatics",
-        "AI"
-      ],
-      "prompt": "What are you here for? Drag my head towards it. I'm already looking at the closest thing to find.",
-      "go": "Take me there",
-      "found": "{n} of {total} found.",
-      "done": "You have seen everything. Write to me"
-    }
+    "languagesLabel": "Spoken languages"
   },
   "journey": {
     "lead": "Four years on one scale. Watch the work move from competing to coaching, and from solving problems to building systems.",
@@ -243,5 +231,19 @@
     "prev": "Previous certificate",
     "next": "Next certificate",
     "zoom": "Click to zoom in, click again to zoom out"
+  },
+  "skillSky": {
+    "label": "How to show the skills",
+    "list": "As a list",
+    "sky": "As a night sky",
+    "projects": "Gather the skills of one project",
+    "all": "All skills",
+    "usedIn": "Used in",
+    "hint": "Point at a skill to see what I have used it with, or choose a project above."
+  },
+  "ctf": {
+    "title": "Can you open my dossier?",
+    "text": "There is a capture-the-flag game in the terminal: {n} challenges, from your very first command to cryptography that takes days. Every flag you find opens a real piece about me.",
+    "start": "Start playing"
   }
 }

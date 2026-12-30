@@ -1,0 +1,46 @@
+---
+import type { PortfolioViewModel } from '../lib/viewModel';
+import { SKILL_ICON_PATHS } from '../lib/skillIcons';
+
+interface Props {
+  vm: PortfolioViewModel;
+}
+
+const { vm } = Astro.props;
+const t = vm.ui.skillSky;
+const names = new Map(vm.score.lanes.flatMap((l) => l.items).map((i) => [i.key, i.short]));
+const short = (id: string, title: string) => names.get(id) ?? title.split(/ [—:-] /)[0]!;
+const used = new Set(vm.skillGroups.flatMap((g) => g.items.flatMap((i) => i.projects.map((p) => p.id))));
+const projects = vm.projectsFeatured.filter((p) => used.has(p.id));
+---
+
+<div class="skill-sky-wrap" id="skill-sky-view" hidden>
+  <div class="filter-bar" role="group" aria-label={t.projects}>
+    <button type="button" class="filter-btn is-active" data-sky-project="" aria-pressed="true">{t.all}</button>
+    {projects.map((p) => (
+      <button type="button" class="filter-btn" data-sky-project={p.id} aria-pressed="false">{short(p.id, p.text.title)}</button>
+    ))}
+  </div>
+  <div class="skill-sky" id="skill-sky">
+    <svg aria-hidden="true"></svg>
+    <strong class="sky-sun" id="sky-sun" aria-hidden="true"></strong>
+    {vm.skillGroups.map((g, gi) => (
+      <Fragment>
+        <span class="sky-group" data-sky-label={gi}>{g.label}</span>
+        {g.items.map((item) => (
+          <button
+            type="button"
+            class={`sky-star${item.projects.length >= 2 ? ' is-core' : ''}`}
+            data-sky-group={gi}
+            data-uses={item.projects.map((p) => p.id).join(' ')}
+            data-note={item.projects.length ? `${item.name}. ${t.usedIn} ${item.projects.map((p) => short(p.id, p.title)).join(', ')}.` : `${item.name}.`}
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" set:html={SKILL_ICON_PATHS[item.name] ?? '<circle cx="12" cy="12" r="6"/>'} />
+            <span>{item.name}</span>
+          </button>
+        ))}
+      </Fragment>
+    ))}
+  </div>
+  <p class="sky-note" id="sky-note" aria-live="polite" data-hint={t.hint}>{t.hint}</p>
+</div>

@@ -753,157 +753,11 @@ p:last-child {
 .about-grid {
   display: grid;
   grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-  grid-template-areas: "lead figure" "body figure";
-  grid-template-rows: auto 1fr;
   gap: 2rem clamp(2rem, 5vw, 5rem);
 }
 
-.about-lead {
-  grid-area: lead;
-}
-
 .about-body {
-  grid-area: body;
   max-width: 34rem;
-}
-
-/* The field map: drag the head, find the work */
-.fieldmap {
-  grid-area: figure;
-}
-
-.fieldmap svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  user-select: none;
-  font-family: var(--font-display);
-  font-weight: 700;
-}
-
-.map-area {
-  fill: var(--surface);
-  stroke: var(--ink);
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-
-.map-pull {
-  stroke: var(--primary);
-  stroke-opacity: 0.3;
-  stroke-linecap: round;
-}
-
-.map-corner {
-  fill: var(--ink);
-  font-size: 21px;
-}
-
-.map-place {
-  cursor: pointer;
-  outline: none;
-}
-
-.map-hit {
-  fill: transparent;
-}
-
-.map-dot {
-  fill: var(--surface);
-  stroke: var(--muted);
-  stroke-width: 2.5;
-  transition: fill 0.2s ease, stroke 0.2s ease;
-}
-
-.map-place text {
-  fill: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  font-weight: 600;
-  paint-order: stroke;
-  stroke: var(--surface);
-  stroke-width: 4px;
-  stroke-linejoin: round;
-  transition: opacity 0.25s ease;
-}
-
-.is-live .map-place.is-current text,
-.is-live .map-place:not(.is-found, :hover, :focus-visible) text {
-  opacity: 0;
-}
-
-.map-place:is(.is-found, :hover) .map-dot {
-  fill: var(--primary);
-  stroke: var(--primary);
-}
-
-.map-place.is-current .map-dot {
-  fill: var(--spark);
-  stroke: var(--spark);
-}
-
-.map-place:focus-visible .map-dot {
-  stroke: var(--focus-ring);
-  stroke-width: 6;
-}
-
-.map-head {
-  cursor: grab;
-  touch-action: none;
-}
-
-.map-head:active {
-  cursor: grabbing;
-}
-
-.map-head-ring {
-  fill: var(--bg);
-  stroke: var(--primary);
-  stroke-width: 3;
-}
-
-.is-live:not(.is-used) .map-head-ring {
-  animation: mapInvite 2.4s ease-in-out infinite;
-}
-
-@keyframes mapInvite {
-  50% { stroke-width: 9; stroke-opacity: 0.45; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .is-live:not(.is-used) .map-head-ring {
-    animation: none;
-  }
-}
-
-.map-panel {
-  min-height: 12rem;
-  margin-top: 0.75rem;
-}
-
-.map-panel p {
-  margin: 0 0 0.35rem;
-}
-
-.map-prompt,
-.map-title {
-  font-size: 1.125rem;
-}
-
-.map-prompt {
-  font-weight: 600;
-  text-wrap: pretty;
-}
-
-.map-summary {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.map-progress {
-  color: var(--muted);
 }
 
 .about-lead {
@@ -930,8 +784,6 @@ p:last-child {
 @media (max-width: 860px) {
   .about-grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "lead" "figure" "body";
-    grid-template-rows: none;
   }
 }
 
@@ -1753,6 +1605,200 @@ details[open] > summary::before {
   }
   .skill-dir-name {
     font-size: 1.05rem;
+  }
+}
+
+.skills-dir-grid[hidden],
+.skill-switch[hidden] {
+  display: none;
+}
+
+.skill-switch {
+  margin-bottom: 1.25rem;
+}
+
+/* The skills as constellations */
+.skill-sky {
+  position: relative;
+}
+
+.skill-sky > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sky-joint {
+  stroke: var(--primary);
+  stroke-width: 1.5;
+  opacity: 0.4;
+  transition: opacity 0.3s ease;
+}
+
+.sky-thread {
+  stroke: var(--spark);
+  stroke-width: 1.5;
+  transition: opacity 0.2s ease;
+}
+
+.has-chosen .sky-joint {
+  opacity: 0.12;
+}
+
+.has-project .sky-joint {
+  opacity: 0;
+}
+
+.sky-group {
+  z-index: 1;
+  background: var(--bg);
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-weight: 700;
+  transition: opacity 0.3s ease;
+}
+
+.has-project .sky-group {
+  opacity: 0;
+}
+
+.sky-star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 44px;
+  padding: 0 0.6rem 0 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 1.0625rem/1.15 var(--font-sans);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sky-star svg {
+  flex: none;
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  margin: 0 4px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sky-star.is-core {
+  font-weight: 700;
+}
+
+.sky-star.is-core svg {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+}
+
+.sky-star span,
+.sky-star svg {
+  transition: opacity 0.3s ease;
+}
+
+.has-chosen .sky-star:not(.is-lit) {
+  opacity: 0.55;
+}
+
+.has-chosen .sky-star.is-lit svg {
+  color: var(--spark);
+}
+
+.has-project .sky-star.is-lit {
+  z-index: 1;
+}
+
+.has-project .sky-star:not(.is-lit) {
+  visibility: hidden;
+}
+
+.has-project .sky-star.is-lit svg {
+  background: var(--primary);
+  color: var(--bg);
+}
+
+.sky-sun {
+  position: absolute;
+  top: min(50%, 270px);
+  left: 50%;
+  max-width: min(60%, 22rem);
+  padding: 0.5rem;
+  background: var(--bg);
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Stays in view while the sky is taller than the screen */
+.sky-note {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  min-height: 3.4em;
+  margin: 1.25rem 0 0;
+  padding: 0.75rem 4.5rem 0.75rem 0;
+  background: var(--bg);
+}
+
+/* The way into the capture-the-flag game */
+.ctf-invite {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: end;
+  gap: 1.25rem clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  padding-top: 2rem;
+  border-top: 2px solid var(--ink);
+}
+
+.ctf-invite h3 {
+  grid-row: span 2;
+  align-self: start;
+  margin: 0;
+  font-size: clamp(2rem, 4.5vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.ctf-invite p {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.ctf-invite button {
+  justify-self: start;
+}
+
+@media (max-width: 860px) {
+  .ctf-invite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sky-star {
+    white-space: normal;
+  }
+  .sky-star span {
+    max-width: 7.6rem;
   }
 }
 

@@ -543,8 +543,8 @@ export function initApp(lang: Locale): void {
   if (document.getElementById('head-guide')) {
     void import('./headGuide').then((m) => m.initHeadGuide()).catch(() => {});
   }
-  if (document.getElementById('fieldmap')) {
-    void import('./fieldMap').then((m) => m.initFieldMap()).catch(() => {});
+  if (document.getElementById('skill-sky')) {
+    void import('./skillSky').then((m) => m.initSkillSky()).catch(() => {});
   }
   void import('./badges').then((m) => m.initBadges(lang)).catch(() => {});
   void import('./smartCursor').then((m) => m.initSmartCursorAndPreviews(lang)).catch(() => {});
@@ -555,14 +555,14 @@ export function initApp(lang: Locale): void {
   // The terminal is loaded on first use, and only on pages that contain it
   if (!document.getElementById('terminal-drawer')) return;
   let runtime: Promise<void> | null = null;
-  const openTerminal = async () => {
+  const openTerminal = async (command?: string) => {
     runtime ??= import('../shell/runtime').then((m) => m.initShellRuntime(lang));
     await runtime;
-    window.dispatchEvent(new CustomEvent('portfolio:terminal-toggle'));
+    window.dispatchEvent(command ? new CustomEvent('portfolio:terminal-run', { detail: command }) : new CustomEvent('portfolio:terminal-toggle'));
   };
 
-  document.querySelectorAll('#terminal-toggle, [data-open-terminal]').forEach((btn) => {
-    btn.addEventListener('click', () => void openTerminal());
+  document.querySelectorAll('#terminal-toggle, [data-terminal-run]').forEach((btn) => {
+    btn.addEventListener('click', () => void openTerminal((btn as HTMLElement).dataset.terminalRun));
   });
 
   window.addEventListener('keydown', (e) => {

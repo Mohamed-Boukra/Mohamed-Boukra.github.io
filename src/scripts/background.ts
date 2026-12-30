@@ -182,7 +182,7 @@ export function initBackgroundCanvas(): void {
   const measureBoxes = () => {
     const y = window.scrollY;
     pageBoxes = Array.from(
-      document.querySelectorAll<HTMLElement>('main :is(h1, h2, h3, h4, p, li, dt, dd, button, summary, a, .score, .fieldmap, .flashcard)')
+      document.querySelectorAll<HTMLElement>('main :is(h1, h2, h3, h4, p, li, dt, dd, button, summary, a, .score, .flashcard, .skill-sky)')
     )
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 0 && r.height > 0)

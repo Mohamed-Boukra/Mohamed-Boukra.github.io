@@ -63,19 +63,7 @@
       "years": "ans en olympiades",
       "editions": "éditions d'olympiades servies hors compétition"
     },
-    "languagesLabel": "Langues parlées",
-    "map": {
-      "label": "Carte de mon travail entre mathématiques, informatique et IA",
-      "corners": [
-        "Mathématiques",
-        "Informatique",
-        "IA"
-      ],
-      "prompt": "Qu'est-ce qui vous amène ? Déplacez ma tête dans cette direction. Je regarde déjà la chose à trouver la plus proche.",
-      "go": "Y aller",
-      "found": "{n} sur {total} trouvés.",
-      "done": "Vous avez tout vu. Écrivez-moi"
-    }
+    "languagesLabel": "Langues parlées"
   },
   "journey": {
     "lead": "Quatre ans sur une même échelle. On y voit le travail passer de la compétition à l'encadrement, et des problèmes résolus aux systèmes construits.",
@@ -243,5 +231,19 @@
     "prev": "Attestation précédente",
     "next": "Attestation suivante",
     "zoom": "Cliquez pour agrandir, puis de nouveau pour réduire"
+  },
+  "skillSky": {
+    "label": "Comment afficher les compétences",
+    "list": "En liste",
+    "sky": "En ciel étoilé",
+    "projects": "Rassembler les compétences d'un projet",
+    "all": "Toutes",
+    "usedIn": "Utilisé dans",
+    "hint": "Pointez une compétence pour voir avec quoi je l'ai utilisée, ou choisissez un projet ci-dessus."
+  },
+  "ctf": {
+    "title": "Saurez-vous ouvrir mon dossier ?",
+    "text": "Un jeu de type capture the flag se cache dans le terminal : {n} épreuves, de votre toute première commande à de la cryptographie qui prend des jours. Chaque flag trouvé ouvre une vraie pièce sur moi.",
+    "start": "Commencer à jouer"
   }
 }

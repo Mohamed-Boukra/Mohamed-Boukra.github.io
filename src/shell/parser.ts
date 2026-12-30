@@ -46,6 +46,7 @@ const VALUE_OPTIONS: Record<string, readonly string[]> = {
   tail: ['n'],
   find: ['name'],
   cv: ['lang'],
+  strings: ['n'],
 };
 /** Commands whose single-dash options are whole words (`find -name x`). */
 const WORD_OPTIONS = new Set(['find']);
