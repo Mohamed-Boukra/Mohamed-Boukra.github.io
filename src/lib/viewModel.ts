@@ -183,6 +183,8 @@ export interface GalleryItem {
   org: string;
   year: string;
   role: string;
+  dates: string;
+  summary: string;
   webp: string;
   rawUrl: string;
 }
@@ -203,6 +205,8 @@ export function getGalleryItems(lang: Locale): GalleryItem[] {
           org: e.org,
           year: String(e.editionYear ?? e.start?.slice(0, 4) ?? ''),
           role: ui.roles[e.role ?? 'participant'],
+          dates: formatEntryDate(e, lang),
+          summary: e.text.summary,
           webp: certWebp(src),
           rawUrl: src,
         }))

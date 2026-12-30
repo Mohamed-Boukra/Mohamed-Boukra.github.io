@@ -169,22 +169,44 @@ test.describe('Navigation', () => {
     }
   });
 
-  test('the triangle moves by pointer and by keyboard', async ({ page }) => {
+  test('the field map opens work by dragging, by keyboard, and can be completed', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/en/');
-    const corner = page.locator('[data-corner="0"]');
-    const circle = page.locator('.tri-nine');
-    await corner.scrollIntoViewIfNeeded();
-    const before = await circle.getAttribute('r');
-    await corner.focus();
-    for (let i = 0; i < 26; i++) await page.keyboard.press('ArrowRight');
-    await expect(circle).not.toHaveAttribute('r', before!);
-    const box = (await corner.locator('.tri-knob').boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const map = page.locator('#fieldmap.is-live');
+    await map.scrollIntoViewIfNeeded();
+    const head = (await page.locator('.map-head-ring').boundingBox())!;
+    const goal = (await page.locator('[data-place="bea-kyc"] .map-dot').boundingBox())!;
+    await page.mouse.move(head.x + head.width / 2, head.y + head.height / 2);
     await page.mouse.down();
-    await page.mouse.move(box.x + 120, box.y + 190, { steps: 5 });
+    await page.mouse.move(goal.x + goal.width / 2, goal.y + goal.height / 2, { steps: 6 });
     await page.mouse.up();
-    await expect(page.locator('#triangle-message')).toContainText('Obtuse');
+    await expect(page.locator('[data-map-panel="bea-kyc"]')).toBeVisible();
+    for (const place of await page.locator('[data-place]').all()) {
+      await place.press('Enter');
+      await expect(place).toHaveClass(/is-current/);
+    }
+    await expect(page.locator('[data-map-done]')).toBeVisible();
+    // Every link leads to something that exists
+    const missing = await page.locator('[data-map-panel] a').evaluateAll((links) =>
+      links.filter((a) => {
+        const { openScore } = (a as HTMLElement).dataset;
+        return !document.querySelector(a.getAttribute('href')!) || (openScore && !document.querySelector(`[data-score="${openScore}"]`));
+      }).length
+    );
+    expect(missing).toBe(0);
+  });
+
+  test('gallery: stepping stays centred and a certificate zooms', async ({ page }) => {
+    await page.goto('/en/explore/certificates/');
+    for (let i = 0; i < 10; i++) await page.click('#corridor-step-next');
+    expect(await page.locator('#corridor-viewport').evaluate((el) => el.scrollLeft)).toBe(0);
+    await expect(page.locator('#tunnel-cap-text')).not.toBeEmpty();
+    await page.locator('.tunnel-frame.is-center').press('Enter');
+    const image = page.locator('#corridor-dialog-img');
+    const width = () => image.evaluate((el) => el.clientWidth);
+    const before = await width();
+    await page.click('#corridor-zoom-btn');
+    expect(await width()).toBeGreaterThan(before * 1.8);
   });
 
   test('the timeline lights what was running in the month under the mouse', async ({ page }) => {

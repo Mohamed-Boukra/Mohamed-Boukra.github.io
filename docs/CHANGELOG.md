@@ -3,8 +3,11 @@
 Entries M0 and later describe the retired man-page site and are kept as history.
 
 ## v11 (branch `v11`, not deployed)
-- About: draggable nine-point circle. Timeline: moving across it reads one month at a time. NotiBac: a flash card to turn over.
-- The hero words redraw the whole portrait as facets, characters or a network. Contact and footer in full colour.
+- About: field map. Drag the head between mathematics, informatics and AI to find ten pieces of work, each linked to its place on the site.
+- Large section titles; the background dots gather into a symbol for each section and the logo at Contact.
+- Gallery: dots form the year, details under each certificate, years in the strip, full-window viewer with zoom. The way in is a fan of real certificates.
+- Timeline: moving across it reads one month at a time. NotiBac: a flash card to turn over.
+- The hero words redraw the whole portrait as facets, characters or a network.
 - Terminal `puzzle`: IMO 1959 Problem 1, tried with any number through Euclid's algorithm.
 - Certificates open as images (PDF frames were blank in some browsers); the hero CV panel stays on screen.
 - Journey is one four-year timeline (`Score.astro`, `src/lib/score.ts`) with a list version for phones and screen readers.

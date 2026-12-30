@@ -1,5 +1,3 @@
-type BgMode = 'flow' | 'lattice' | 'path' | 'network' | 'logo' | 'none';
-
 interface Particle {
   x: number;
   y: number;
@@ -15,44 +13,59 @@ const MB_INK_PATH =
 const MB_BLUE_PATH =
   'M728.5 750.2C746.5 740.3 765.4 723.2 778.3 705.2C789.3 689.9 799.0 667.5 803.5 647.0C806.0 635.7 806.6 606.9 804.7 594.4C802.4 580.2 798.7 568.1 792.6 555.4C785.3 540.2 778.4 530.4 766.7 518.3L756.7 508.1L764.3 500.0C772.0 491.8 782.1 477.7 786.6 468.9C810.6 421.4 805.3 360.6 773.3 315.8C762.6 300.8 742.7 282.6 728.0 274.3C725.2 272.8 723.0 271.2 723.0 270.9C723.0 269.9 737.1 272.0 747.6 274.5C791.0 284.9 827.8 316.5 844.0 357.4C845.7 361.8 848.3 370.1 849.8 375.9C852.3 385.7 852.5 388.1 852.5 406.5C852.5 425.2 852.3 427.2 849.6 437.5C842.5 465.3 828.5 488.3 808.1 505.8L801.3 511.7L811.1 520.9C823.6 532.5 832.6 544.5 839.5 558.5C849.2 578.4 853.0 595.0 853.0 617.6C853.0 639.1 848.8 657.5 839.7 675.9C822.7 709.9 793.1 735.4 756.8 746.9C746.8 750.1 732.2 753.0 726.6 753.0C723.6 753.0 723.6 752.9 728.5 750.2Z';
 
-function sampleMbLogoPoints(): Array<{ nx: number; ny: number; blue: boolean }> {
-  const size = 140;
+interface GlyphPoint {
+  nx: number;
+  ny: number;
+  blue: boolean;
+}
+
+/** Points inside a symbol, as fractions of its height, centred on 0. In random order, so any share of them covers it. */
+function sampleGlyph(glyph: string, wanted: number): GlyphPoint[] {
+  const size = 200;
   const off = document.createElement('canvas');
-  off.width = size;
+  off.width = size * 3;
   off.height = size;
-  const octx = off.getContext('2d');
-  if (!octx || typeof Path2D === 'undefined') return [];
-
-  const scale = size / 700;
-  const tx = -162 * scale;
-  const ty = -162 * scale;
-
-  octx.save();
-  octx.translate(tx, ty);
-  octx.scale(scale, scale);
-  octx.fillStyle = '#000000';
-  octx.fill(new Path2D(MB_INK_PATH), 'evenodd');
-  octx.fillStyle = '#0000ff';
-  octx.fill(new Path2D(MB_BLUE_PATH), 'evenodd');
-  octx.restore();
-
-  const img = octx.getImageData(0, 0, size, size).data;
-  const pts: Array<{ nx: number; ny: number; blue: boolean }> = [];
-  for (let y = 0; y < size; y += 2) {
-    for (let x = 0; x < size; x += 2) {
-      const idx = (y * size + x) * 4;
-      const a = img[idx + 3] ?? 0;
-      if (a > 128) {
-        const b = img[idx + 2] ?? 0;
-        pts.push({
-          nx: x / size - 0.5,
-          ny: y / size - 0.5,
-          blue: b > 128,
-        });
-      }
+  const c = off.getContext('2d', { willReadFrequently: true });
+  if (!c) return [];
+  if (glyph === 'logo') {
+    const k = size / 500;
+    c.setTransform(k, 0, 0, k, size * 1.5 - 512 * k, size / 2 - 512 * k);
+    c.fillStyle = '#000000';
+    c.fill(new Path2D(MB_INK_PATH), 'evenodd');
+    c.fillStyle = '#0000ff';
+    c.fill(new Path2D(MB_BLUE_PATH), 'evenodd');
+    c.resetTransform();
+  } else {
+    let px = 190;
+    c.textAlign = 'center';
+    c.textBaseline = 'alphabetic';
+    c.font = `700 ${px}px "Bricolage Grotesque Variable", system-ui, sans-serif`;
+    const box = c.measureText(glyph);
+    const tall = box.actualBoundingBoxAscent + box.actualBoundingBoxDescent;
+    px *= Math.min((size * 0.96) / tall, (size * 2.9) / box.width, 1.6);
+    c.font = `700 ${px}px "Bricolage Grotesque Variable", system-ui, sans-serif`;
+    const fit = c.measureText(glyph);
+    c.fillText(glyph, size * 1.5, size / 2 + (fit.actualBoundingBoxAscent - fit.actualBoundingBoxDescent) / 2);
+  }
+  const { data } = c.getImageData(0, 0, size * 3, size);
+  let filled = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i]! > 128) filled++;
+  // One evenly spaced point per dot, every other row shifted
+  const step = Math.sqrt(filled / wanted) * 0.97;
+  const points: GlyphPoint[] = [];
+  for (let row = 0; row * step < size; row++) {
+    for (let col = 0; (col + 0.5) * step < size * 3; col++) {
+      const x = Math.min(size * 3 - 1, (col + (row % 2) / 2) * step);
+      const y = row * step;
+      const i = (Math.floor(y) * size * 3 + Math.floor(x)) * 4;
+      if (data[i + 3]! > 128) points.push({ nx: (x - size * 1.5) / size, ny: y / size - 0.5, blue: data[i + 2]! > 128 });
     }
   }
-  return pts;
+  for (let i = points.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [points[i], points[j]] = [points[j]!, points[i]!];
+  }
+  return points;
 }
 
 export function initBackgroundCanvas(): void {
@@ -81,8 +94,6 @@ export function initBackgroundCanvas(): void {
     });
   }
 
-  const logoPoints = sampleMbLogoPoints();
-  let mode: BgMode = 'flow';
   let mouseX = -9999;
   let mouseY = -9999;
   let rafId = 0;
@@ -90,13 +101,13 @@ export function initBackgroundCanvas(): void {
 
   let colorPrimary = '#4D45E2';
   let colorMuted = '#525A7A';
-  let colorSpark = '#FF5A4E';
+  let colorInk = '#141833';
 
   const syncColors = () => {
     const styles = getComputedStyle(document.documentElement);
     colorPrimary = styles.getPropertyValue('--primary').trim() || '#4D45E2';
     colorMuted = styles.getPropertyValue('--muted').trim() || '#525A7A';
-    colorSpark = styles.getPropertyValue('--spark').trim() || '#FF5A4E';
+    colorInk = styles.getPropertyValue('--ink').trim() || '#141833';
   };
   syncColors();
   window.addEventListener('portfolio:theme-change', syncColors);
@@ -115,6 +126,7 @@ export function initBackgroundCanvas(): void {
   window.addEventListener(
     'pointermove',
     (e) => {
+      if (e.pointerType !== 'mouse') return; // a tap would leave a hole in the dots
       mouseX = e.clientX;
       mouseY = e.clientY;
     },
@@ -125,64 +137,31 @@ export function initBackgroundCanvas(): void {
     mouseY = -9999;
   });
 
-  // The section across the middle of the viewport sets the mode
-  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-bg-mode]'));
-  const updateMode = () => {
-    const mid = window.innerHeight / 2;
-    const active = sections.find((s) => {
-      const r = s.getBoundingClientRect();
-      return r.top <= mid && r.bottom > mid;
-    });
-    mode = (active?.dataset.bgMode as BgMode | undefined) ?? mode;
+  // Each section opens with an empty box; while it is on screen, most dots gather there into its symbol
+  const holders = Array.from(document.querySelectorAll<HTMLElement>('[data-glyph]'));
+  const samples = new Map<string, GlyphPoint[]>();
+  const glyphCount = Math.round(count * 0.62);
+  let gathered: { points: GlyphPoint[]; cx: number; cy: number; scale: number; logo: boolean } | null = null;
+  const findGlyph = () => {
+    gathered = null;
+    let best = 0;
+    for (const el of holders) {
+      const r = el.getBoundingClientRect();
+      const visible = Math.min(r.bottom, height) - Math.max(r.top, 0);
+      if (r.height < 20 || visible / r.height < 0.35 || visible <= best) continue;
+      best = visible;
+      const glyph = el.dataset.glyph!;
+      if (!samples.has(glyph)) samples.set(glyph, sampleGlyph(glyph, glyphCount));
+      const points = samples.get(glyph)!;
+      const widest = points.reduce((m, p) => Math.max(m, Math.abs(p.nx) * 2), 0.1);
+      gathered = { logo: glyph === 'logo', points, cx: r.left + r.width / 2, cy: r.top + r.height / 2, scale: Math.min(r.height, r.width / widest) };
+    }
   };
-  updateMode();
-  window.addEventListener('scroll', updateMode, { passive: true });
-
-  const getTarget = (p: Particle, idx: number): { tx: number; ty: number; blue?: boolean } | null => {
-    const emptyX = width < 900 ? width * 0.5 : width * 0.72;
-
-    if (mode === 'lattice') {
-      const cols = Math.max(10, Math.round(Math.sqrt((count * width) / Math.max(height, 1))));
-      const rows = Math.ceil(count / cols);
-      const col = idx % cols;
-      const row = Math.floor(idx / cols);
-      return {
-        tx: ((col + 0.5) / cols) * width,
-        ty: ((row + 0.5) / rows) * height,
-      };
-    }
-
-    if (mode === 'path') {
-      const t = idx / count;
-      const tx = width * (0.12 + 0.76 * t);
-      const ty = height * (0.5 + 0.28 * Math.sin(t * Math.PI * 3 + time * 0.35));
-      return { tx, ty };
-    }
-
-    if (mode === 'network') {
-      const cluster = idx % 8;
-      const cx = (width < 900 ? width * 0.5 : width * 0.68) + Math.cos(cluster * 1.1) * (width * 0.2);
-      const cy = height * 0.5 + Math.sin(cluster * 1.5) * (height * 0.26);
-      const angle = p.seed * 6 + time * 0.25;
-      const rad = 32 + (idx % 6) * 18;
-      return {
-        tx: cx + Math.cos(angle) * rad,
-        ty: cy + Math.sin(angle) * rad,
-      };
-    }
-
-    if (mode === 'logo' && logoPoints.length > 0) {
-      const sample = logoPoints[idx % logoPoints.length]!;
-      const scale = Math.min(width, height) * 0.66;
-      return {
-        tx: emptyX + sample.nx * scale,
-        ty: height * 0.5 + sample.ny * scale,
-        blue: sample.blue,
-      };
-    }
-
-    return null;
-  };
+  // The symbols are drawn in the display font, so wait for it
+  void document.fonts?.ready.then(() => {
+    samples.clear();
+    findGlyph();
+  });
 
   // Boxes of everything readable, in page coordinates, so dots never sit behind text.
   // Measured only when the layout changes; scrolling just shifts them.
@@ -203,7 +182,7 @@ export function initBackgroundCanvas(): void {
   const measureBoxes = () => {
     const y = window.scrollY;
     pageBoxes = Array.from(
-      document.querySelectorAll<HTMLElement>('main :is(h1, h2, h3, h4, p, li, dt, dd, button, summary, a, .score, .triangle, .flashcard)')
+      document.querySelectorAll<HTMLElement>('main :is(h1, h2, h3, h4, p, li, dt, dd, button, summary, a, .score, .fieldmap, .flashcard)')
     )
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width > 0 && r.height > 0)
@@ -219,95 +198,68 @@ export function initBackgroundCanvas(): void {
 
   const drawFrame = (animate: boolean) => {
     ctx.clearRect(0, 0, width, height);
-    if (mode === 'none') return;
     if (animate) time += 0.016;
+    findGlyph();
 
     for (let i = 0; i < count; i++) {
       const p = particles[i]!;
-      let isBlueLogo = false;
+      const spot = gathered && i < glyphCount && gathered.points.length ? gathered.points[i % gathered.points.length]! : null;
+
+      if (spot && gathered) {
+        const tx = gathered.cx + spot.nx * gathered.scale;
+        const ty = gathered.cy + spot.ny * gathered.scale;
+        if (animate) {
+          const pull = 0.012 + (i % 7) * 0.004; // uneven, so the symbol assembles instead of sliding in
+          p.vx = (p.vx + (tx - p.x) * pull) * 0.84;
+          p.vy = (p.vy + (ty - p.y) * pull) * 0.84;
+        } else {
+          p.x = tx;
+          p.y = ty;
+        }
+      } else if (animate) {
+        const angle =
+          Math.sin(p.x * 0.0028 + time * 0.4) * Math.PI + Math.cos(p.y * 0.0028 - time * 0.3) * 1.25;
+        p.vx = (p.vx + Math.cos(angle) * 0.04) * 0.95;
+        p.vy = (p.vy + Math.sin(angle) * 0.04) * 0.95;
+      }
 
       if (animate) {
-        const target = getTarget(p, i);
-        if (target) {
-          p.vx += (target.tx - p.x) * 0.014;
-          p.vy += (target.ty - p.y) * 0.014;
-          p.vx *= 0.85;
-          p.vy *= 0.85;
-          isBlueLogo = Boolean(target.blue);
-        } else {
-          // Smooth flow field
-          const angle =
-            Math.sin(p.x * 0.0028 + time * 0.4) * Math.PI +
-            Math.cos(p.y * 0.0028 - time * 0.3) * 1.25;
-          p.vx += Math.cos(angle) * 0.04;
-          p.vy += Math.sin(angle) * 0.04;
-          p.vx *= 0.95;
-          p.vy *= 0.95;
-        }
-
-        // Clearer, still gentle cursor deformation
         const dx = p.x - mouseX;
         const dy = p.y - mouseY;
-        const distSq = dx * dx + dy * dy;
-        const radius = 165;
-        if (distSq > 1 && distSq < radius * radius) {
-          const dist = Math.sqrt(distSq);
-          const force = (radius - dist) / radius;
-          p.vx += (dx / dist) * force * 1.45;
-          p.vy += (dy / dist) * force * 1.45;
+        const dist = Math.hypot(dx, dy);
+        const radius = spot ? 90 : 165;
+        if (dist > 1 && dist < radius) {
+          const force = ((radius - dist) / radius) * (spot ? 2.6 : 1.45);
+          p.vx += (dx / dist) * force;
+          p.vy += (dy / dist) * force;
         }
-
         p.x += p.vx;
         p.y += p.vy;
-
-        if (!target) {
-          if (p.x < 0) p.x += width;
-          if (p.x > width) p.x -= width;
-          if (p.y < 0) p.y += height;
-          if (p.y > height) p.y -= height;
+        if (!spot) {
+          p.x = (p.x + width) % width;
+          p.y = (p.y + height) % height;
         }
       }
 
-      // Fade particles to near zero behind text blocks
-      const behindText = isBehindText(p.x, p.y);
-      const baseAlpha = mode === 'logo' ? 0.11 : p.accent ? 0.36 : 0.24;
-      if (behindText) continue;
-      ctx.globalAlpha = baseAlpha;
-      ctx.fillStyle = isBlueLogo || p.accent ? colorPrimary : colorMuted;
-      if (p.accent && mode === 'path' && i % 14 === 0) {
-        ctx.fillStyle = colorSpark;
-        ctx.globalAlpha = 0.45;
-      }
+      if (isBehindText(p.x, p.y)) continue;
+      ctx.globalAlpha = spot ? 0.9 : p.accent ? 0.36 : 0.24;
+      ctx.fillStyle = spot ? (gathered!.logo && !spot.blue ? colorInk : colorPrimary) : p.accent ? colorPrimary : colorMuted;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.accent ? 2.1 : 1.5, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, spot ? 1.9 : p.accent ? 2.1 : 1.5, 0, Math.PI * 2);
       ctx.fill();
     }
-
-    // Connecting lines in network and path modes (skip lines over text blocks)
-    if (mode === 'network' || mode === 'path') {
-      ctx.strokeStyle = colorPrimary;
-      ctx.lineWidth = 0.85;
-      ctx.globalAlpha = mode === 'network' ? 0.22 : 0.14;
-      const step = Math.max(1, Math.floor(count / 180));
-      ctx.beginPath();
-      for (let i = 0; i < count - step; i += step) {
-        const a = particles[i]!;
-        const b = particles[i + step]!;
-        if (isBehindText(a.x, a.y) || isBehindText(b.x, b.y)) continue;
-        const d = (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
-        if (d < 9000) {
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-        }
-      }
-      ctx.stroke();
-    }
-
     ctx.globalAlpha = 1;
   };
 
   if (reducedMotion) {
-    drawFrame(false);
+    // Nothing moves by itself; symbols are simply there when their section is
+    const still = () => drawFrame(false);
+    still();
+    window.addEventListener('scroll', still, { passive: true });
+    window.addEventListener('resize', still, { passive: true });
+    window.addEventListener('portfolio:theme-change', still);
+    window.addEventListener('portfolio:glyph', still);
+    void document.fonts?.ready.then(still);
     return;
   }
 

@@ -64,19 +64,17 @@
       "editions": "éditions d'olympiades servies hors compétition"
     },
     "languagesLabel": "Langues parlées",
-    "figure": {
-      "label": "Triangle ABC et son cercle des neuf points. Les sommets peuvent être déplacés.",
-      "corner": "Déplacer le sommet",
-      "midpoints": "milieux des côtés",
-      "feet": "pieds des hauteurs",
-      "halves": "à mi-chemin de chaque sommet à H",
-      "shapes": {
-        "plain": "Déplacez un sommet. Neuf points, un seul cercle, à chaque fois. Saurez-vous réunir O, G et H ?",
-        "isosceles": "Isocèle : la droite passant par O, G et H devient l'axe de symétrie.",
-        "right": "Angle droit : H est posé sur le sommet.",
-        "obtuse": "Obtus : H est sorti du triangle. Le cercle tient bon.",
-        "equilateral": "Trouvé. Équilatéral : O, G et H ne font plus qu'un."
-      }
+    "map": {
+      "label": "Carte de mon travail entre mathématiques, informatique et IA",
+      "corners": [
+        "Mathématiques",
+        "Informatique",
+        "IA"
+      ],
+      "prompt": "Qu'est-ce qui vous amène ? Déplacez ma tête dans cette direction. Je regarde déjà la chose à trouver la plus proche.",
+      "go": "Y aller",
+      "found": "{n} sur {total} trouvés.",
+      "done": "Vous avez tout vu. Écrivez-moi"
     }
   },
   "journey": {
@@ -243,6 +241,7 @@
   },
   "gallery": {
     "prev": "Attestation précédente",
-    "next": "Attestation suivante"
+    "next": "Attestation suivante",
+    "zoom": "Cliquez pour agrandir, puis de nouveau pour réduire"
   }
 }

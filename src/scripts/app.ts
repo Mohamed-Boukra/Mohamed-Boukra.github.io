@@ -543,8 +543,8 @@ export function initApp(lang: Locale): void {
   if (document.getElementById('head-guide')) {
     void import('./headGuide').then((m) => m.initHeadGuide()).catch(() => {});
   }
-  if (document.getElementById('triangle')) {
-    void import('./triangle').then((m) => m.initTriangle()).catch(() => {});
+  if (document.getElementById('fieldmap')) {
+    void import('./fieldMap').then((m) => m.initFieldMap()).catch(() => {});
   }
   void import('./badges').then((m) => m.initBadges(lang)).catch(() => {});
   void import('./smartCursor').then((m) => m.initSmartCursorAndPreviews(lang)).catch(() => {});

@@ -2,7 +2,7 @@
 import Header from './Header.astro';
 import CvSheet from './CvSheet.astro';
 import Score from './Score.astro';
-import Triangle from './Triangle.astro';
+import FieldMap from './FieldMap.astro';
 import {
   formatEntryDate,
   getProjectTeamSize,
@@ -36,7 +36,7 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
 
 <main id="main-content">
   <!-- 1. HERO -->
-  <section class="hero" id="hero" data-bg-mode="flow">
+  <section class="hero" id="hero">
     <div class="container grid-12 hero-grid">
       <div class="col-7 hero-copy">
         <h1 class="hero-title" data-hero-title>
@@ -83,7 +83,7 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
   </section>
 
   <!-- 2. ABOUT -->
-  <section class="section" id="about" data-bg-mode="flow">
+  <section class="section" id="about">
     <div class="container">
       <h2 class="visually-hidden">{ui.sections.about}</h2>
       <div class="about-grid">
@@ -97,7 +97,7 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
             ))}
           </p>
         </div>
-        <Triangle ui={ui} />
+        <FieldMap vm={vm} />
       </div>
       <dl class="figures" data-reveal>
         {[
@@ -113,32 +113,29 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
   </section>
 
   <!-- 3. JOURNEY -->
-  <section class="section score-section" id="journey" data-bg-mode="none">
+  <section class="section score-section" id="journey">
     <div class="container">
       <div class="section-head" data-reveal>
         <h2>{ui.sections.journey}</h2>
         <p class="section-lead">{ui.journey.lead}</p>
+        <div class="section-glyph" data-glyph="→" aria-hidden="true"></div>
       </div>
       <Score score={vm.score} ui={ui} />
     </div>
   </section>
 
   <!-- 4. COMPETITIONS & CERTIFICATES -->
-  <section class="section" id="competitions" data-bg-mode="flow">
+  <section class="section" id="competitions">
     <div class="container">
-      <div class="section-head section-head-split" data-reveal>
+      <div class="section-head" data-reveal>
         <h2>{ui.sections.competitions}</h2>
-        <a
-          class="explore-card explore-certs-entrance"
-          href={`/${lang}/explore/certificates/`}
-          data-explore-entrance
-        >
-          <span class="mini-cert-stack" aria-hidden="true">
-            <img src="/certs-webp/ofm-2026-observer.webp" alt="" loading="lazy" />
+        <a class="cert-fan explore-certs-entrance" href={`/${lang}/explore/certificates/`} data-explore-entrance>
+          <span class="cert-fan-stack" aria-hidden="true">
             <img src="/certs-webp/almo-2025-coach.webp" alt="" loading="lazy" />
             <img src="/certs-webp/igo-2023.webp" alt="" loading="lazy" />
+            <img src="/certs-webp/ofm-2026-observer.webp" alt="" loading="lazy" />
           </span>
-          <span class="explore-card-label">{ui.labels.exploreCertificates} →</span>
+          <span class="cert-fan-label">{ui.labels.exploreCertificates} →</span>
         </a>
       </div>
 
@@ -189,10 +186,11 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
   </section>
 
   <!-- 5. PROJECTS & COMMUNITY -->
-  <section class="section" id="projects" data-bg-mode="network">
+  <section class="section" id="projects">
     <div class="container">
       <div class="section-head" data-reveal>
         <h2>{ui.sections.projects}</h2>
+        <div class="section-glyph" data-glyph="{ }" aria-hidden="true"></div>
       </div>
 
       <div class="projects">
@@ -291,10 +289,11 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
   </section>
 
   <!-- 6. EDUCATION -->
-  <section class="section" id="education" data-bg-mode="lattice">
+  <section class="section" id="education">
     <div class="container">
       <div class="section-head" data-reveal>
         <h2>{ui.sections.education}</h2>
+        <div class="section-glyph" data-glyph="π" aria-hidden="true"></div>
       </div>
       <div class="edu-list">
         {vm.education.map((edu) => (
@@ -312,11 +311,12 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
   </section>
 
   <!-- 7. SKILLS -->
-  <section class="section skills-directory-section" id="skills" data-bg-mode="none">
+  <section class="section skills-directory-section" id="skills">
     <div class="container">
       <div class="section-head" data-reveal>
         <h2>{ui.sections.skills}</h2>
         <p class="section-lead">{ui.labels.skillsLegend}</p>
+        <div class="section-glyph" data-glyph="&gt;_" aria-hidden="true"></div>
       </div>
 
       <div class="skills-dir-grid">
@@ -356,11 +356,12 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
   </section>
 
   <!-- 8. CONTACT -->
-  <section class="section colour-band" id="contact" data-bg-mode="none">
+  <section class="section" id="contact">
     <div class="container">
       <div class="section-head" data-reveal>
         <h2>{ui.contact.headline}</h2>
         <p class="section-lead">{ui.contact.subline}</p>
+        <div class="section-glyph" data-glyph="logo" aria-hidden="true"></div>
       </div>
 
       <div class="contact-mail" data-reveal>
@@ -474,7 +475,7 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
   </section>
 </main>
 
-<footer class="site-footer colour-band">
+<footer class="site-footer">
   <div class="container">
     <span>{identity.name} · {identity.location[lang]}</span>
   </div>

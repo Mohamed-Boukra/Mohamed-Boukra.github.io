@@ -547,11 +547,6 @@ p:last-child {
 }
 
 /* Sections */
-section[id],
-article[id],
-li[id] {
-}
-
 .section {
   padding-block: clamp(4rem, 7vw, 6.5rem);
   border-bottom: 1px solid var(--border);
@@ -561,8 +556,55 @@ li[id] {
   border-bottom: 0;
 }
 
+/* Every section opens with a large title and an empty box where the background dots form its symbol */
 .section-head {
-  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  align-content: center;
+  column-gap: 2rem;
+  min-height: clamp(14rem, 24vw, 19rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.section-head > :not(.section-glyph) {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.section-head h2 {
+  align-self: end;
+  font-size: clamp(2.75rem, 7.4vw, 6.25rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.section-head .section-lead {
+  margin-top: 1.25rem;
+  max-width: 44rem;
+}
+
+.section-glyph {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  min-height: clamp(12rem, 20vw, 16rem);
+}
+
+@media (max-width: 860px) {
+  .section-head {
+    display: block;
+    min-height: 0;
+  }
+  .section-glyph {
+    display: none;
+  }
+  #contact .section-glyph {
+    display: block;
+    min-height: 11rem;
+    margin-top: 1.5rem;
+  }
 }
 
 .section-lead {
@@ -725,184 +767,143 @@ li[id] {
   max-width: 34rem;
 }
 
-/* The nine-point circle: drag a corner and it still passes through all nine points */
-.triangle {
+/* The field map: drag the head, find the work */
+.fieldmap {
   grid-area: figure;
-  margin: 0;
 }
 
-.triangle svg {
+.fieldmap svg {
   display: block;
   width: 100%;
   height: auto;
+  user-select: none;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 15px;
-  user-select: none;
 }
 
-.tri-circum,
-.tri-altitude {
-  fill: none;
-  stroke: var(--border-strong);
-  stroke-width: 1.25;
-}
-
-.tri-euler {
-  stroke: var(--muted);
-  stroke-width: 1.25;
-  stroke-dasharray: 4 4;
-}
-
-.tri-sides {
-  fill: var(--primary);
-  fill-opacity: 0.07;
+.map-area {
+  fill: var(--surface);
   stroke: var(--ink);
   stroke-width: 2.5;
   stroke-linejoin: round;
 }
 
-.tri-nine {
-  fill: none;
+.map-pull {
   stroke: var(--primary);
-  stroke-width: 3.5;
+  stroke-opacity: 0.3;
+  stroke-linecap: round;
 }
 
-.tri-centre {
-  fill: var(--muted);
+.map-corner {
+  fill: var(--ink);
+  font-size: 21px;
 }
 
-.tri-point,
-.tri-key {
+.map-place {
+  cursor: pointer;
+  outline: none;
+}
+
+.map-hit {
+  fill: transparent;
+}
+
+.map-dot {
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-width: 2.5;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.map-place text {
+  fill: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  transition: opacity 0.25s ease;
+}
+
+.is-live .map-place.is-current text,
+.is-live .map-place:not(.is-found, :hover, :focus-visible) text {
+  opacity: 0;
+}
+
+.map-place:is(.is-found, :hover) .map-dot {
   fill: var(--primary);
-  stroke: var(--bg);
-  stroke-width: 2;
-  transition: opacity 0.2s ease;
+  stroke: var(--primary);
 }
 
-.tri-point.is-foot {
-  fill: var(--chart-info);
+.map-place.is-current .map-dot {
+  fill: var(--spark);
+  stroke: var(--spark);
 }
 
-.tri-point.is-half {
+.map-place:focus-visible .map-dot {
+  stroke: var(--focus-ring);
+  stroke-width: 6;
+}
+
+.map-head {
+  cursor: grab;
+  touch-action: none;
+}
+
+.map-head:active {
+  cursor: grabbing;
+}
+
+.map-head-ring {
   fill: var(--bg);
   stroke: var(--primary);
   stroke-width: 3;
 }
 
-.tri-corner {
-  cursor: grab;
-  touch-action: none;
-  outline: none;
+.is-live:not(.is-used) .map-head-ring {
+  animation: mapInvite 2.4s ease-in-out infinite;
 }
 
-.tri-corner:active {
-  cursor: grabbing;
+@keyframes mapInvite {
+  50% { stroke-width: 9; stroke-opacity: 0.45; }
 }
 
-.tri-corner text {
-  fill: var(--bg);
-  font-size: 13px;
-  pointer-events: none;
+@media (prefers-reduced-motion: reduce) {
+  .is-live:not(.is-used) .map-head-ring {
+    animation: none;
+  }
 }
 
-.tri-hit {
-  fill: transparent;
+.map-panel {
+  min-height: 12rem;
+  margin-top: 0.75rem;
 }
 
-.tri-knob {
-  fill: var(--ink);
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform 0.15s ease;
+.map-panel p {
+  margin: 0 0 0.35rem;
 }
 
-.tri-corner:is(:hover, :focus-visible) .tri-knob {
-  transform: scale(1.3);
+.map-prompt,
+.map-title {
+  font-size: 1.125rem;
 }
 
-.tri-corner:focus-visible .tri-knob {
-  stroke: var(--focus-ring);
-  stroke-width: 4;
-}
-
-.triangle[data-highlight="mid"] .tri-point:not(.is-mid),
-.triangle[data-highlight="foot"] .tri-point:not(.is-foot),
-.triangle[data-highlight="half"] .tri-point:not(.is-half) {
-  opacity: 0.15;
-}
-
-.triangle[data-shape="equilateral"] .tri-nine {
-  stroke: var(--spark);
-  stroke-width: 6;
-}
-
-.tri-message {
-  min-height: 3.2em;
-  margin: 0.5rem 0 0.75rem;
+.map-prompt {
   font-weight: 600;
   text-wrap: pretty;
 }
 
-.tri-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.map-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.map-progress {
   color: var(--muted);
-}
-
-.tri-key {
-  display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-right: 0.5rem;
-  border-radius: 50%;
-  background: var(--primary);
-}
-
-.tri-key.is-foot {
-  background: var(--chart-info);
-}
-
-.tri-key.is-half {
-  background: transparent;
-  border: 3px solid var(--primary);
-}
-
-.is-waiting :is(.tri-nine, .tri-point, .tri-altitude, .tri-euler, .tri-centre, .tri-circum) {
-  opacity: 0;
-}
-
-.is-drawing :is(.tri-circum, .tri-altitude, .tri-euler, .tri-centre) {
-  animation: triFade 0.6s ease 1.5s backwards;
-}
-
-.is-drawing .tri-point.is-mid {
-  animation: triFade 0.35s ease 0.2s backwards;
-}
-
-.is-drawing .tri-point.is-foot {
-  animation: triFade 0.35s ease 0.5s backwards;
-}
-
-.is-drawing .tri-point.is-half {
-  animation: triFade 0.35s ease 0.8s backwards;
-}
-
-.is-drawing .tri-nine {
-  animation: triDraw 1s ease-in-out 1s backwards;
-}
-
-@keyframes triFade {
-  from { opacity: 0; }
-}
-
-@keyframes triDraw {
-  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
-  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
 }
 
 .about-lead {
@@ -935,9 +936,75 @@ li[id] {
 }
 
 /* The score: every role and event on one time scale */
-.score-section {
-  background: var(--bg);
+/* Real certificates, fanned out: the way into the gallery */
+.cert-fan {
+  grid-column: 2 !important;
+  grid-row: 1 / span 3;
+  justify-self: stretch !important;
+  align-self: center;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
 }
+
+.cert-fan-stack {
+  position: relative;
+  display: block;
+  height: 13.5rem;
+}
+
+.cert-fan img {
+  position: absolute;
+  top: 1.5rem;
+  left: 50%;
+  width: 13.5rem;
+  padding: 0.3rem;
+  background: #FFFFFF;
+  box-shadow: var(--shadow-md);
+  transform: translateX(-50%) rotate(var(--turn, 0deg));
+  transform-origin: 50% 130%;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cert-fan img:nth-child(1) {
+  --turn: -11deg;
+}
+
+.cert-fan img:nth-child(2) {
+  --turn: 11deg;
+}
+
+.cert-fan:is(:hover, :focus-visible) img:nth-child(1) {
+  --turn: -19deg;
+}
+
+.cert-fan:is(:hover, :focus-visible) img:nth-child(2) {
+  --turn: 19deg;
+}
+
+.cert-fan-label {
+  display: inline-block;
+  padding-block: 0.6rem;
+  border-bottom: 2px solid var(--primary);
+}
+
+@media (max-width: 860px) {
+  .cert-fan {
+    display: block;
+    width: 18rem;
+    max-width: 100%;
+    margin: 1.25rem auto 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cert-fan img:last-child,
+  .tunnel-frame.is-center img {
+    view-transition-name: certificate;
+  }
+}
+
 
 .score-legend {
   list-style: none;
@@ -1271,77 +1338,6 @@ details[open] > summary::before {
 }
 
 /* Competitions ledger */
-/* Explore visual entrances */
-.section-head-split {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
-.explore-card {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0.65rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  text-decoration: none;
-  color: var(--ink);
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.explore-card:hover,
-.explore-card:focus-visible {
-  border-color: var(--primary);
-  transform: translateY(-2px);
-}
-
-.explore-card-label {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 0.9375rem;
-}
-
-.mini-cert-stack {
-  position: relative;
-  width: 4.4rem;
-  height: 3.1rem;
-  display: inline-block;
-}
-
-.mini-cert-stack img {
-  position: absolute;
-  inset: 0;
-  width: 3.2rem;
-  height: 2.3rem;
-  object-fit: cover;
-  background: #ffffff;
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.mini-cert-stack img:nth-child(1) { transform: translate(0, 4px) rotate(-6deg); z-index: 1; }
-.mini-cert-stack img:nth-child(2) { transform: translate(8px, 2px) rotate(2deg); z-index: 2; }
-.mini-cert-stack img:nth-child(3) { transform: translate(16px, 0) rotate(7deg); z-index: 3; }
-
-.explore-certs-entrance:hover .mini-cert-stack img:nth-child(1),
-.explore-certs-entrance:focus-visible .mini-cert-stack img:nth-child(1) {
-  transform: translate(-6px, 4px) rotate(-14deg);
-}
-
-.explore-certs-entrance:hover .mini-cert-stack img:nth-child(2),
-.explore-certs-entrance:focus-visible .mini-cert-stack img:nth-child(2) {
-  transform: translate(10px, -4px) rotate(0deg);
-}
-
-.explore-certs-entrance:hover .mini-cert-stack img:nth-child(3),
-.explore-certs-entrance:focus-visible .mini-cert-stack img:nth-child(3) {
-  transform: translate(24px, 4px) rotate(14deg);
-}
-
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1761,41 +1757,8 @@ details[open] > summary::before {
 }
 
 /* Contact */
-/* The page ends in full colour; badges on it stay paper white in both themes */
-.colour-band {
-  --bg: #4D45E2;
-  --surface: #5C55E8;
-  --ink: #FFFFFF;
-  --muted: #E9E8FF;
-  --primary: #FFFFFF;
-  --primary-ink: #4D45E2;
-  --focus-ring: #FFFFFF;
-  --border: rgba(255, 255, 255, 0.28);
-  --border-strong: rgba(255, 255, 255, 0.5);
-  position: relative;
-  background: var(--bg);
-  color: var(--ink);
-}
-
 #contact {
   border-bottom: 0;
-}
-
-#contact h2 {
-  font-size: clamp(2.5rem, 7vw, 6rem);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-.olympiad-badge {
-  --surface: #FFFFFF;
-  --ink: #141833;
-  --muted: #525A7A;
-  --primary: #4D45E2;
-  --border: rgba(20, 24, 51, 0.12);
-  --border-strong: rgba(20, 24, 51, 0.24);
-  color: var(--ink);
 }
 
 .contact-mail {
@@ -2097,6 +2060,19 @@ dialog.cert-dialog::backdrop {
   align-items: center;
 }
 
+@media (max-width: 768px) {
+  .cert-dialog-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    padding: 0.75rem 0.9rem;
+    line-height: 1.35;
+  }
+  .cert-dialog-actions {
+    flex-wrap: nowrap;
+  }
+}
+
 /* Terminal: sheet over the lower part of the page, full screen on phones */
 .terminal-drawer {
   position: fixed;
@@ -2356,22 +2332,10 @@ dialog.cert-dialog::backdrop {
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1rem 0.85rem;
-  background: var(--bg);
 }
 
 .tunnel-viewport[hidden] {
   display: none;
-}
-
-.tunnel-perspective-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  stroke: var(--border-strong);
-  stroke-width: 1;
-  opacity: 0.55;
 }
 
 .tunnel-stage {
@@ -2603,16 +2567,110 @@ dialog.cert-dialog::backdrop {
   max-height: 58vh;
 }
 
+/* The year is drawn by the background dots; the text is for visitors without scripts */
 .tunnel-bg-year {
   position: static;
   transform: none;
-  font-size: clamp(3rem, 11vh, 6.5rem);
+  width: min(90%, 30rem);
+  height: clamp(4.5rem, 15vh, 9rem);
   opacity: 1;
+  text-align: center;
+  font-size: clamp(4rem, 14vh, 8.5rem);
 }
 
-.tunnel-bg-year.is-changing {
-  opacity: 0;
-  transform: translateY(0.5rem);
+@media (max-width: 768px) {
+  .tunnel-bg-year {
+    width: calc(100% - 8.5rem);
+  }
+}
+
+.js-ready .tunnel-bg-year span {
+  visibility: hidden;
+}
+
+/* Fades the picture, not the frame, so certificates behind never show through */
+.tunnel-frame img {
+  opacity: var(--fade, 1);
+}
+
+.tunnel-frame.is-center::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent calc(var(--light, -40%) - 22%), rgba(255, 255, 255, 0.34) var(--light, -40%), transparent calc(var(--light, -40%) + 22%));
+  pointer-events: none;
+}
+
+#tunnel-cap-text {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 44rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tunnel-thumb-year {
+  flex: none;
+  align-self: center;
+  padding: 0 0.2rem 0 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.tunnel-thumb-year:first-child {
+  padding-left: 0;
+}
+
+.tunnel-thumb {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.tunnel-thumb:is(:hover, .is-active) {
+  opacity: 1;
+  transform: translateY(-3px);
+}
+
+/* Full-window viewer: one click brings the certificate close enough to read */
+dialog.cert-dialog.is-viewer {
+  width: 96vw;
+  max-width: none;
+  height: 94dvh;
+  max-height: none;
+}
+
+dialog.is-viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.is-viewer .cert-dialog-body {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow: auto;
+}
+
+.cert-zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.cert-zoom .cert-dialog-media {
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+
+.cert-zoom[aria-pressed="true"] {
+  width: 210%;
+  height: 210%;
+  cursor: zoom-out;
 }
 
 .tunnel-center-group .tunnel-stage {
@@ -3014,7 +3072,7 @@ html:not(.js-ready) .cv-sheet-panel {
 
 @media (max-width: 768px) {
   #bg-canvas {
-    opacity: 0.32;
+    opacity: 0.55;
   }
   .hero {
     padding-block: 1.5rem 2.5rem;

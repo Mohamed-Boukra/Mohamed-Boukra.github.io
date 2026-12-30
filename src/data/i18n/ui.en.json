@@ -64,19 +64,17 @@
       "editions": "olympiad editions served beyond competing"
     },
     "languagesLabel": "Spoken languages",
-    "figure": {
-      "label": "Triangle ABC with its nine-point circle. The corners can be moved.",
-      "corner": "Move corner",
-      "midpoints": "middles of the sides",
-      "feet": "feet of the heights",
-      "halves": "halfway from each corner to H",
-      "shapes": {
-        "plain": "Drag a corner. Nine points, one circle, every time. Can you make O, G and H meet?",
-        "isosceles": "Isosceles: the line through O, G and H is now the axis of symmetry.",
-        "right": "Right angle: H is sitting on the corner.",
-        "obtuse": "Obtuse: H has left the triangle. The circle holds.",
-        "equilateral": "You found it. Equilateral: O, G and H are one point."
-      }
+    "map": {
+      "label": "Map of my work between mathematics, informatics and AI",
+      "corners": [
+        "Mathematics",
+        "Informatics",
+        "AI"
+      ],
+      "prompt": "What are you here for? Drag my head towards it. I'm already looking at the closest thing to find.",
+      "go": "Take me there",
+      "found": "{n} of {total} found.",
+      "done": "You have seen everything. Write to me"
     }
   },
   "journey": {
@@ -243,6 +241,7 @@
   },
   "gallery": {
     "prev": "Previous certificate",
-    "next": "Next certificate"
+    "next": "Next certificate",
+    "zoom": "Click to zoom in, click again to zoom out"
   }
 }

@@ -1,0 +1,64 @@
+---
+import type { PortfolioViewModel } from '../lib/viewModel';
+import { formatEntryDate } from '../lib/viewModel';
+import { CORNERS, MAP, place, PLACES, START } from '../lib/fieldMap';
+
+interface Props {
+  vm: PortfolioViewModel;
+}
+
+const { vm } = Astro.props;
+const t = vm.ui.about.map;
+const scoreItems = new Map(vm.score.lanes.flatMap((l) => l.items).map((i) => [i.key, i]));
+const start = place(START);
+
+const places = PLACES.flatMap((p) => {
+  const item = scoreItems.get(p.key);
+  const entry = item?.entry ?? vm.projectsFeatured.find((e) => e.id === p.key);
+  if (!entry) return [];
+  const at = place(p.at);
+  return [{
+    ...p,
+    ...at,
+    short: (item?.short ?? entry.text.title).split(',')[0]!,
+    title: item?.phase ? `${entry.org}: ${item.phase}` : entry.text.title,
+    dates: item?.dates ?? formatEntryDate(entry, vm.lang),
+    summary: entry.text.summary,
+  }];
+});
+---
+
+<div class="fieldmap" id="fieldmap" data-found={t.found}>
+  <svg viewBox={`0 0 ${MAP.width} ${MAP.height}`} role="group" aria-label={t.label}>
+    <polygon class="map-area" points={CORNERS.map((c) => `${c.x},${c.y}`).join(' ')} />
+    {CORNERS.map((c, i) => <line class="map-pull" data-pull={i} x1={start.x} y1={start.y} x2={c.x} y2={c.y} />)}
+    {CORNERS.map((c, i) => (
+      <text class="map-corner" data-corner={i} x={i === 1 ? 4 : i === 2 ? MAP.width - 4 : c.x} y={i === 0 ? 24 : 414} text-anchor={i === 0 ? 'middle' : i === 1 ? 'start' : 'end'}>{t.corners[i]}</text>
+    ))}
+    {places.map((p) => (
+      <g class="map-place" data-place={p.key} data-x={p.x.toFixed(1)} data-y={p.y.toFixed(1)} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`} role="button" tabindex="0" aria-label={p.short}>
+        <circle class="map-hit" r="22" />
+        <circle class="map-dot" r="7" />
+        <text y="24" text-anchor="middle">{p.short}</text>
+      </g>
+    ))}
+    <g class="map-head" id="map-head" transform={`translate(${start.x} ${start.y})`} aria-hidden="true">
+      <circle class="map-head-ring" r="27" />
+      <svg x="-25" y="-25" width="50" height="50" viewBox="0 0 320 320" id="map-head-view">
+        <image href="/images/head-sprite.webp" width="2880" height="1600" />
+      </svg>
+    </g>
+  </svg>
+
+  <div class="map-panel" aria-live="polite">
+    <p class="map-prompt" data-map-prompt>{t.prompt}</p>
+    {places.map((p) => (
+      <div data-map-panel={p.key} hidden>
+        <p class="map-title"><strong>{p.title}</strong>{p.dates && <span class="muted"> {p.dates}</span>}</p>
+        <p class="map-summary">{p.summary}</p>
+        <a class="cert-link" href={p.href} data-open-score={p.score}>{t.go}<span class="visually-hidden">: {p.short}</span></a>
+      </div>
+    ))}
+    <p class="map-progress"><span data-map-count></span> <a class="cert-link" href="#contact" data-map-done hidden>{t.done}</a></p>
+  </div>
+</div>
