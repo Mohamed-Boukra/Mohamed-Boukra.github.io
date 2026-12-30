@@ -168,4 +168,52 @@ test.describe('Navigation', () => {
       await expect(mobileNav).toBeHidden();
     }
   });
+
+  test('the triangle moves by pointer and by keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/en/');
+    const corner = page.locator('[data-corner="0"]');
+    const circle = page.locator('.tri-nine');
+    await corner.scrollIntoViewIfNeeded();
+    const before = await circle.getAttribute('r');
+    await corner.focus();
+    for (let i = 0; i < 26; i++) await page.keyboard.press('ArrowRight');
+    await expect(circle).not.toHaveAttribute('r', before!);
+    const box = (await corner.locator('.tri-knob').boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 120, box.y + 190, { steps: 5 });
+    await page.mouse.up();
+    await expect(page.locator('#triangle-message')).toContainText('Obtuse');
+  });
+
+  test('the timeline lights what was running in the month under the mouse', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/en/');
+    await page.locator('#score').scrollIntoViewIfNeeded();
+    const grid = (await page.locator('.score-grid').boundingBox())!;
+    await page.mouse.move(grid.x + (grid.width * 27.5) / 48, grid.y + 60);
+    await expect(page.locator('#score-cursor')).toHaveText('April 2025');
+    await expect(page.locator('[data-score="naoi-2025"]')).toHaveClass(/is-during/);
+    await expect(page.locator('[data-score="igo-2023"]')).not.toHaveClass(/is-during/);
+  });
+
+  test('phone: tapping a word redraws the portrait, tapping again brings it back', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto('/en/');
+    const word = page.locator('[data-lens-mode="info"]');
+    const clip = () => page.locator('#portrait-fallback').evaluate((el) => el.style.clipPath);
+    await word.tap();
+    await expect.poll(clip).toContain('100%');
+    await word.tap();
+    await expect.poll(clip).toBe('');
+    await context.close();
+  });
+
+  test('a certificate opens as an image', async ({ page }) => {
+    await page.goto('/en/');
+    await page.locator('#comp-igo-2023 [data-cert-src]').click();
+    await expect.poll(() => page.locator('.cert-dialog-media').evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(300);
+  });
 });

@@ -2,6 +2,7 @@
 import Header from './Header.astro';
 import CvSheet from './CvSheet.astro';
 import Score from './Score.astro';
+import Triangle from './Triangle.astro';
 import {
   formatEntryDate,
   getProjectTeamSize,
@@ -96,6 +97,7 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
             ))}
           </p>
         </div>
+        <Triangle ui={ui} />
       </div>
       <dl class="figures" data-reveal>
         {[
@@ -198,7 +200,7 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
           const teamSize = getProjectTeamSize(proj.id);
           const date = formatEntryDate(proj, lang);
           const meta = [
-            proj.org,
+            proj.org === 'Personal' ? '' : proj.org,
             date,
             teamSize === 1 ? ui.labels.solo : teamSize ? `${ui.labels.teamOf} ${teamSize}` : '',
           ].filter(Boolean);
@@ -217,6 +219,15 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
                       {ui.projects.pipeline.map((stage) => <li><span>{stage}</span></li>)}
                     </ol>
                     <figcaption>{ui.projects.pipelineCaption}</figcaption>
+                  </figure>
+                )}
+                {proj.id === 'notibac' && (
+                  <figure class="flashcard">
+                    <button type="button" data-flashcard aria-pressed="false">
+                      <span class="flashcard-face">{ui.projects.card.front}</span>
+                      <span class="flashcard-face is-back">{ui.projects.card.back}</span>
+                    </button>
+                    <figcaption>{ui.projects.card.caption}</figcaption>
                   </figure>
                 )}
                 {figures[proj.id] && (
@@ -345,7 +356,7 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
   </section>
 
   <!-- 8. CONTACT -->
-  <section class="section" id="contact" data-bg-mode="logo">
+  <section class="section colour-band" id="contact" data-bg-mode="none">
     <div class="container">
       <div class="section-head" data-reveal>
         <h2>{ui.contact.headline}</h2>
@@ -463,7 +474,7 @@ const shellPayload = safeJson(buildTerminalPayload(vm));
   </section>
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer colour-band">
   <div class="container">
     <span>{identity.name} · {identity.location[lang]}</span>
   </div>

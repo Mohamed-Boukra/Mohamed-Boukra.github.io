@@ -121,6 +121,7 @@ const HELP: Array<{ group: keyof Strings['groups']; items: Array<[usage: string,
       ['goto <section>', 'goto'],
       ['git log', 'git'],
       ['./exam-scheduler', 'examScheduler'],
+      ['puzzle', 'puzzle'],
       ['./head', 'head'],
       ['sudo hire mohamed', 'hire'],
       ['cv [en|fr]', 'cv'],
@@ -262,6 +263,26 @@ const COMMANDS: Record<string, Command> = {
     return ok([t.going(sections[id])]);
   },
 
+  puzzle: ({ t, args, ctx }) => {
+    const p = t.puzzle;
+    const what = args[0]?.toLowerCase();
+    if (!what) return ok([bold(p.source), '', p.statement, '', dim(p.how)], ['puzzle 12', 'puzzle hint', 'puzzle proof']);
+    if (['hint', 'indice'].includes(what)) return ok([p.hint], ['puzzle 12', 'puzzle proof']);
+    if (['proof', 'preuve', 'solution', 'answer'].includes(what)) return ok(p.proof, ['puzzle 2026', 'goto competitions']);
+    if (!/^\d{1,30}$/.test(what)) return fail(p.how);
+
+    const n = BigInt(what);
+    let [a, b] = [21n * n + 4n, 14n * n + 3n];
+    const lines = [bold(`n = ${n}:  ${a} / ${b}`), ''];
+    while (b > 0n) {
+      const rest = a % b;
+      lines.push(`  ${a} = ${a / b} × ${b} + ${rest === 1n ? accent('1') : rest}`);
+      [a, b] = [b, rest];
+    }
+    lines.push('', p.result(String(a)));
+    const other = String(1 + ((Number(n % 997n) * 31 + 7) % 999));
+    return ok(lines, [`puzzle ${other}`, 'puzzle proof', ...(ctx.cols > 60 ? ['puzzle hint'] : [])]);
+  },
   neofetch: ({ ctx, t }) => {
     const { identity, stats, entries } = ctx.payload;
     const role = entries.find((e) => e.id === 'amo-external-relations');

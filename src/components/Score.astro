@@ -37,6 +37,7 @@ const byYear = Array.from(
     <div class="score-grid" aria-hidden="true">
       {score.years.map((y) => <i style={`left:${pct(y.at)}`} />)}
       <b style={`left:${pct(score.now)}`}><span>{ui.journey.now}</span></b>
+      <em id="score-cursor" data-months={score.years.length * 12} data-first-year={score.years[0]?.label} hidden><span></span></em>
     </div>
     {score.lanes.map((lane) => (
       <div class="score-lane">
@@ -51,6 +52,8 @@ const byYear = Array.from(
                 class:list={['score-item', `is-${i.shape}`, `is-${i.field}`, { 'is-open': i.open, 'is-flipped': flip }]}
                 style={`--at:${pct(i.start)};--len:${pct(i.end - i.start)};--row:${i.row}`}
                 data-score={i.key}
+                data-from={i.start.toFixed(4)}
+                data-to={i.end.toFixed(4)}
                 aria-pressed={i === initial ? 'true' : 'false'}
                 aria-controls="score-detail"
                 title={i.dates}

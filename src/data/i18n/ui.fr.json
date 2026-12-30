@@ -63,7 +63,21 @@
       "years": "ans en olympiades",
       "editions": "éditions d'olympiades servies hors compétition"
     },
-    "languagesLabel": "Langues parlées"
+    "languagesLabel": "Langues parlées",
+    "figure": {
+      "label": "Triangle ABC et son cercle des neuf points. Les sommets peuvent être déplacés.",
+      "corner": "Déplacer le sommet",
+      "midpoints": "milieux des côtés",
+      "feet": "pieds des hauteurs",
+      "halves": "à mi-chemin de chaque sommet à H",
+      "shapes": {
+        "plain": "Déplacez un sommet. Neuf points, un seul cercle, à chaque fois. Saurez-vous réunir O, G et H ?",
+        "isosceles": "Isocèle : la droite passant par O, G et H devient l'axe de symétrie.",
+        "right": "Angle droit : H est posé sur le sommet.",
+        "obtuse": "Obtus : H est sorti du triangle. Le cercle tient bon.",
+        "equilateral": "Trouvé. Équilatéral : O, G et H ne font plus qu'un."
+      }
+    }
   },
   "journey": {
     "lead": "Quatre ans sur une même échelle. On y voit le travail passer de la compétition à l'encadrement, et des problèmes résolus aux systèmes construits.",
@@ -220,7 +234,12 @@
         "value": "0",
         "label": "violation de contrainte stricte"
       }
-    ]
+    ],
+    "card": {
+      "front": "5 juillet 1962",
+      "back": "Indépendance de l'Algérie",
+      "caption": "Exemple de carte d'histoire. Retournez-la."
+    }
   },
   "gallery": {
     "prev": "Attestation précédente",

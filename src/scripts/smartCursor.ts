@@ -44,6 +44,8 @@ export function initSmartCursorAndPreviews(lang: Locale): void {
       },
       { passive: true }
     );
+    window.addEventListener('pointerdown', () => (pill.hidden = true), { passive: true });
+    window.addEventListener('scroll', () => (pill.hidden = true), { passive: true });
   }
 
   // Hover & focus certificate previews (desktop only; phones tap to open lightbox)
@@ -56,6 +58,7 @@ export function initSmartCursorAndPreviews(lang: Locale): void {
   img.alt = '';
   preview.appendChild(img);
   document.body.appendChild(preview);
+  window.addEventListener('scroll', () => (preview.hidden = true), { passive: true });
 
   const toPreviewWebp = (src: string) =>
     src.replace(/^\/certs\//, '/certs-webp/').replace(/\.(pdf|png|jpe?g)$/i, '.webp');

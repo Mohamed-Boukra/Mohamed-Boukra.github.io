@@ -63,7 +63,21 @@
       "years": "years in olympiads",
       "editions": "olympiad editions served beyond competing"
     },
-    "languagesLabel": "Spoken languages"
+    "languagesLabel": "Spoken languages",
+    "figure": {
+      "label": "Triangle ABC with its nine-point circle. The corners can be moved.",
+      "corner": "Move corner",
+      "midpoints": "middles of the sides",
+      "feet": "feet of the heights",
+      "halves": "halfway from each corner to H",
+      "shapes": {
+        "plain": "Drag a corner. Nine points, one circle, every time. Can you make O, G and H meet?",
+        "isosceles": "Isosceles: the line through O, G and H is now the axis of symmetry.",
+        "right": "Right angle: H is sitting on the corner.",
+        "obtuse": "Obtuse: H has left the triangle. The circle holds.",
+        "equilateral": "You found it. Equilateral: O, G and H are one point."
+      }
+    }
   },
   "journey": {
     "lead": "Four years on one scale. Watch the work move from competing to coaching, and from solving problems to building systems.",
@@ -220,7 +234,12 @@
         "value": "0",
         "label": "hard-constraint violations"
       }
-    ]
+    ],
+    "card": {
+      "front": "5 July 1962",
+      "back": "Independence of Algeria",
+      "caption": "Example of a history card. Turn it over."
+    }
   },
   "gallery": {
     "prev": "Previous certificate",

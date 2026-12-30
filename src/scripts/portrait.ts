@@ -63,8 +63,8 @@ export function initPortraitStage(): void {
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Offscreen pixel buffer sampled from the actual photo for 2D lens effects
-  const sampleW = 120;
-  const sampleH = 108;
+  const sampleW = 240;
+  const sampleH = 214;
   const sampleCanvas = document.createElement('canvas');
   sampleCanvas.width = sampleW;
   sampleCanvas.height = sampleH;
@@ -80,11 +80,13 @@ export function initPortraitStage(): void {
   if (img.complete) extractPixels();
   else img.addEventListener('load', extractPixels, { once: true });
 
+  const drawings = new Map<OrbitMode, HTMLCanvasElement>();
   let w = 1;
   let h = 1;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   const resize = () => {
+    drawings.clear();
     const r = stage.getBoundingClientRect();
     w = Math.max(1, r.width);
     h = Math.max(1, r.height);
@@ -101,15 +103,14 @@ export function initPortraitStage(): void {
   window.addEventListener('resize', resize, { passive: true });
 
   let activeLens: OrbitMode | null = null;
-  let lensX = w * 0.5;
-  let lensY = h * 0.48;
-  let pointerInside = false;
+  let touched = false;
 
   // Interactive words in hero intro
   const wordBtns = document.querySelectorAll<HTMLButtonElement>('[data-lens-mode]');
   wordBtns.forEach((btn) => {
     const mode = btn.getAttribute('data-lens-mode') as OrbitMode;
     const activate = () => {
+      touched = true;
       activeLens = mode;
       wordBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
     };
@@ -119,11 +120,14 @@ export function initPortraitStage(): void {
         btn.classList.remove('is-active');
       }
     };
-    btn.addEventListener('pointerenter', activate);
-    btn.addEventListener('pointerleave', deactivate);
-    btn.addEventListener('focus', activate);
+    // Mouse: while hovering. Keyboard: while focused. Touch: each tap switches it on or off.
+    btn.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && activate());
+    btn.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && deactivate());
+    btn.addEventListener('focus', () => btn.matches(':focus-visible') && activate());
     btn.addEventListener('blur', deactivate);
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      touched = true;
+      if ((e as PointerEvent).pointerType === 'mouse') return activate();
       activeLens = activeLens === mode ? null : mode;
       wordBtns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-lens-mode') === activeLens));
     });
@@ -141,13 +145,6 @@ export function initPortraitStage(): void {
         const ry = Math.max(-4.5, Math.min(4.5, nx));
         stage.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
       }
-      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-        pointerInside = true;
-        lensX = e.clientX - r.left;
-        lensY = e.clientY - r.top;
-      } else {
-        pointerInside = false;
-      }
     },
     { passive: true }
   );
@@ -155,14 +152,13 @@ export function initPortraitStage(): void {
   let colorPrimary = '#4D45E2';
   let colorSpark = '#FF5A4E';
   let colorMuted = '#525A7A';
-  let colorBg = '#EEF1F7';
 
   const syncColors = () => {
     const s = getComputedStyle(document.documentElement);
     colorPrimary = s.getPropertyValue('--primary').trim() || '#4D45E2';
     colorSpark = s.getPropertyValue('--spark').trim() || '#FF5A4E';
     colorMuted = s.getPropertyValue('--muted').trim() || '#525A7A';
-    colorBg = s.getPropertyValue('--bg').trim() || '#EEF1F7';
+    drawings.clear();
   };
   syncColors();
   window.addEventListener('portfolio:theme-change', syncColors);
@@ -216,134 +212,185 @@ export function initPortraitStage(): void {
     ctx.restore();
   };
 
-  const drawLens = () => {
-    lctx.clearRect(0, 0, w, h);
-    if (!activeLens || !photoPixels) return;
+  // The whole portrait redrawn in the material of each field, painted once per size and theme
+  const drawingOf = (mode: OrbitMode): HTMLCanvasElement | null => {
+    const ready = drawings.get(mode);
+    if (ready) return ready;
+    if (!photoPixels) return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    const c = canvas.getContext('2d');
+    if (!c) return null;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const lx = pointerInside ? lensX : w * 0.5;
-    const ly = pointerInside ? lensY : h * 0.44;
-    const rad = Math.min(w, h) * 0.22;
-
-    // Compute object-fit: contain box of img inside stage
+    // object-fit: contain, aligned to the bottom, as in the stylesheet
     const aspect = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 640 / 572;
-    let drawW = w;
-    let drawH = w / aspect;
-    if (drawH > h) {
-      drawH = h;
-      drawW = h * aspect;
-    }
+    const drawW = Math.min(w, h * aspect);
+    const drawH = drawW / aspect;
     const offX = (w - drawW) / 2;
     const offY = h - drawH;
-
-    lctx.save();
-    lctx.beginPath();
-    lctx.arc(lx, ly, rad, 0, Math.PI * 2);
-    lctx.clip();
-
-    lctx.fillStyle = colorBg;
-    lctx.fillRect(lx - rad, ly - rad, rad * 2, rad * 2);
-
-    const step = activeLens === 'math' ? 12 : activeLens === 'info' ? 8 : 6;
-    const minX = Math.max(offX, lx - rad);
-    const maxX = Math.min(offX + drawW, lx + rad);
-    const minY = Math.max(offY, ly - rad);
-    const maxY = Math.min(offY + drawH, ly + rad);
-
-    const sampleAt = (px: number, py: number) => {
-      const u = Math.max(0, Math.min(sampleW - 1, Math.floor(((px - offX) / drawW) * sampleW)));
-      const v = Math.max(0, Math.min(sampleH - 1, Math.floor(((py - offY) / drawH) * sampleH)));
-      const idx = (v * sampleW + u) * 4;
-      return {
-        r: photoPixels![idx] ?? 0,
-        g: photoPixels![idx + 1] ?? 0,
-        b: photoPixels![idx + 2] ?? 0,
-        a: photoPixels![idx + 3] ?? 0,
-      };
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const sample = (x: number, y: number) => {
+      const u = Math.floor(((x - offX) / drawW) * sampleW);
+      const v = Math.floor(((y - offY) / drawH) * sampleH);
+      if (u < 0 || v < 0 || u >= sampleW || v >= sampleH) return null;
+      const i = (v * sampleW + u) * 4;
+      const [r, g, b, alpha] = [photoPixels![i]!, photoPixels![i + 1]!, photoPixels![i + 2]!, photoPixels![i + 3]!];
+      return alpha < 60 ? null : { r, g, b, light: (0.299 * r + 0.587 * g + 0.114 * b) / 255 };
     };
 
-    if (activeLens === 'math') {
-      // 2D triangle mesh computed from the photo
-      for (let y = minY; y < maxY; y += step) {
-        for (let x = minX; x < maxX; x += step) {
-          const c = sampleAt(x + step * 0.5, y + step * 0.5);
-          if (c.a < 40) continue;
-          lctx.fillStyle = `rgba(${c.r},${c.g},${c.b},0.85)`;
-          lctx.strokeStyle = colorPrimary;
-          lctx.lineWidth = 0.65;
-          lctx.beginPath();
-          lctx.moveTo(x, y);
-          lctx.lineTo(x + step, y);
-          lctx.lineTo(x, y + step);
-          lctx.closePath();
-          lctx.fill();
-          lctx.stroke();
-
-          lctx.beginPath();
-          lctx.moveTo(x + step, y);
-          lctx.lineTo(x + step, y + step);
-          lctx.lineTo(x, y + step);
-          lctx.closePath();
-          lctx.fill();
-          lctx.stroke();
+    if (mode === 'math') {
+      // Facets on a triangular grid
+      const side = w / 26;
+      const rowH = (side * Math.sqrt(3)) / 2;
+      for (let row = 0; row * rowH < h; row++) {
+        for (let col = -1; col * (side / 2) < w; col++) {
+          const up = (row + col) % 2 === 0;
+          const x = col * (side / 2);
+          const y = row * rowH;
+          const p = sample(x + side / 2, y + rowH * (up ? 0.66 : 0.33));
+          if (!p) continue;
+          c.beginPath();
+          c.moveTo(x, up ? y + rowH : y);
+          c.lineTo(x + side, up ? y + rowH : y);
+          c.lineTo(x + side / 2, up ? y : y + rowH);
+          c.closePath();
+          c.fillStyle = `rgb(${p.r},${p.g},${p.b})`;
+          c.strokeStyle = colorPrimary;
+          c.lineWidth = 0.5;
+          c.fill();
+          c.stroke();
         }
       }
-    } else if (activeLens === 'info') {
-      // Live ASCII characters computed from the photo
-      lctx.font = 'bold 8px ui-monospace, Consolas, monospace';
-      lctx.textAlign = 'center';
-      lctx.textBaseline = 'middle';
-      for (let y = minY; y < maxY; y += step) {
-        for (let x = minX; x < maxX; x += step) {
-          const c = sampleAt(x, y);
-          if (c.a < 40) continue;
-          const lum = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
-          const ch = ASCII_CHARS[Math.min(ASCII_CHARS.length - 1, Math.floor((1 - lum) * (ASCII_CHARS.length - 1)))] ?? '.';
-          lctx.fillStyle = `rgb(${c.r},${c.g},${c.b})`;
-          lctx.fillText(ch, x, y);
+    } else if (mode === 'info') {
+      // Characters: dense where there is contrast with the page
+      const cell = w / 78;
+      c.font = `700 ${(cell * 1.7).toFixed(1)}px "Ubuntu Mono", ui-monospace, monospace`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      for (let y = 0; y < h; y += cell * 1.5) {
+        for (let x = 0; x < w; x += cell) {
+          const p = sample(x, y);
+          if (!p) continue;
+          const contrast = Math.max(0, Math.min(1, (p.light - 0.08) * 1.35));
+          const ink = dark ? 0.35 + contrast * 0.65 : 1 - contrast * 0.7;
+          const tone = (v: number) => Math.min(255, Math.round(dark ? v * 1.1 + 55 : v * 0.62));
+          c.fillStyle = `rgb(${tone(p.r)},${tone(p.g)},${tone(p.b)})`;
+          c.fillText(ASCII_CHARS[Math.max(1, Math.round(ink * (ASCII_CHARS.length - 1)))]!, x, y);
         }
       }
     } else {
-      // AI points sampled from the photo
-      for (let y = minY; y < maxY; y += step) {
-        for (let x = minX; x < maxX; x += step) {
-          const c = sampleAt(x, y);
-          if (c.a < 40) continue;
-          lctx.fillStyle = `rgb(${c.r},${c.g},${c.b})`;
-          lctx.beginPath();
-          lctx.arc(x, y, 2.2, 0, Math.PI * 2);
-          lctx.fill();
+      // A network: loosely placed nodes joined to their neighbours
+      const gap = w / 34;
+      const wobble = (n: number) => (Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1) - 0.5;
+      const nodes = new Map<string, { x: number; y: number; p: NonNullable<ReturnType<typeof sample>> }>();
+      for (let row = 0; row * gap < h; row++) {
+        for (let col = 0; col * gap < w; col++) {
+          const x = (col + 0.5 + wobble(row * 71 + col) * 0.8) * gap;
+          const y = (row + 0.5 + wobble(row * 31 + col * 17) * 0.8) * gap;
+          const p = sample(x, y);
+          if (p) nodes.set(`${col},${row}`, { x, y, p });
         }
       }
+      c.strokeStyle = colorPrimary;
+      c.lineWidth = 0.8;
+      c.globalAlpha = 0.5;
+      c.beginPath();
+      nodes.forEach((node, key) => {
+        const [col = 0, row = 0] = key.split(',').map(Number);
+        for (const next of [`${col + 1},${row}`, `${col},${row + 1}`, `${col + 1},${row + 1}`]) {
+          const other = nodes.get(next);
+          if (!other) continue;
+          c.moveTo(node.x, node.y);
+          c.lineTo(other.x, other.y);
+        }
+      });
+      c.stroke();
+      c.globalAlpha = 1;
+      nodes.forEach(({ x, y, p }) => {
+        c.fillStyle = `rgb(${p.r},${p.g},${p.b})`;
+        c.beginPath();
+        c.arc(x, y, gap * (dark ? 0.24 + p.light * 0.22 : 0.46 - p.light * 0.2), 0, Math.PI * 2);
+        c.fill();
+      });
     }
+    drawings.set(mode, canvas);
+    return canvas;
+  };
 
-    lctx.restore();
-
-    // Lens rim
+  // A line sweeps across: drawing on its left, photo on its right
+  let shown: OrbitMode | null = null;
+  let sweep = 0;
+  const drawLens = (dt: number) => {
+    lctx.clearRect(0, 0, w, h);
+    const covering = activeLens !== null && (shown === activeLens || shown === null);
+    if (covering) shown = activeLens;
+    sweep = Math.max(0, Math.min(1, sweep + (covering ? dt : -dt) * 2.2));
+    if (sweep === 0) shown = null;
+    const drawing = shown && drawingOf(shown);
+    if (!drawing) {
+      img.style.clipPath = '';
+      return;
+    }
+    const eased = sweep * sweep * (3 - 2 * sweep);
+    const x = eased * w;
+    img.style.clipPath = `inset(0 0 0 ${(eased * 100).toFixed(2)}%)`;
     lctx.save();
-    lctx.strokeStyle = colorPrimary;
-    lctx.lineWidth = 1.5;
     lctx.beginPath();
-    lctx.arc(lx, ly, rad, 0, Math.PI * 2);
-    lctx.stroke();
+    lctx.rect(0, 0, x, h);
+    lctx.clip();
+    lctx.drawImage(drawing, 0, 0, w, h);
     lctx.restore();
+    if (sweep < 1) {
+      lctx.fillStyle = colorSpark;
+      lctx.fillRect(x - 1, 0, 2, h);
+    }
   };
 
   let t = 0;
   let rafId = 0;
 
-  const render = () => {
+  const render = (dt = 0) => {
     bctx.clearRect(0, 0, w, h);
     fctx.clearRect(0, 0, w, h);
     for (const o of ORBITS) {
       drawOrbitHalf(bctx, o, t, false);
       drawOrbitHalf(fctx, o, t, true);
     }
-    drawLens();
+    drawLens(dt);
   };
 
   if (reducedMotion) {
     render();
+    // No sweep: the change is immediate
+    wordBtns.forEach((btn) => {
+      for (const type of ['pointerenter', 'pointerleave', 'focus', 'blur', 'click']) {
+        btn.addEventListener(type, () => {
+          render(1);
+          render(1);
+        });
+      }
+    });
     return;
+  }
+
+  // Once per visit the portrait shows what the underlined words do
+  let introduced = true;
+  try {
+    introduced = sessionStorage.getItem('portraitShown') === '1';
+    sessionStorage.setItem('portraitShown', '1');
+  } catch {
+    // no storage: skip the introduction
+  }
+  if (!introduced) {
+    window.setTimeout(() => {
+      if (touched) return;
+      activeLens = 'math';
+      window.setTimeout(() => {
+        if (!touched) activeLens = null;
+      }, 1300);
+    }, 1600);
   }
 
   let last = performance.now();
@@ -355,7 +402,7 @@ export function initPortraitStage(): void {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     t += dt;
-    render();
+    render(dt);
     rafId = requestAnimationFrame(loop);
   };
 

@@ -3,6 +3,10 @@
 Entries M0 and later describe the retired man-page site and are kept as history.
 
 ## v11 (branch `v11`, not deployed)
+- About: draggable nine-point circle. Timeline: moving across it reads one month at a time. NotiBac: a flash card to turn over.
+- The hero words redraw the whole portrait as facets, characters or a network. Contact and footer in full colour.
+- Terminal `puzzle`: IMO 1959 Problem 1, tried with any number through Euclid's algorithm.
+- Certificates open as images (PDF frames were blank in some browsers); the hero CV panel stays on screen.
 - Journey is one four-year timeline (`Score.astro`, `src/lib/score.ts`) with a list version for phones and screen readers.
 - Competitions grouped by event; the gallery holds all 12 certificates; projects show how they work.
 - Terminal rewritten: line editing, completion, suggestions, French output, phone keys. Commands that returned invented output were removed.

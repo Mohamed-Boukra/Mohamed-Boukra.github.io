@@ -177,6 +177,37 @@ function initScore(): void {
   items.forEach((btn) => {
     btn.addEventListener('click', () => select(btn));
   });
+  // Moving across the chart reads one month at a time: what was running then stays lit
+  const chart = document.getElementById('score');
+  const grid = chart?.querySelector<HTMLElement>('.score-grid');
+  const cursor = document.getElementById('score-cursor');
+  if (chart && grid && cursor) {
+    const months = Number(cursor.dataset.months);
+    const format = new Intl.DateTimeFormat(document.documentElement.lang, { month: 'long', year: 'numeric' });
+    const lanes = grid.parentElement!;
+    const nowAt = Math.max(...items.map((i) => Number(i.dataset.to)));
+    const stop = () => {
+      cursor.hidden = true;
+      chart.classList.remove('is-reading');
+    };
+    lanes.addEventListener('pointermove', (e) => {
+      const r = grid.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      if (e.pointerType !== 'mouse' || x < 0 || x > nowAt) return stop();
+      const month = Math.min(months - 1, Math.floor(x * months));
+      cursor.hidden = false;
+      cursor.style.left = `${x * 100}%`;
+      cursor.classList.toggle('is-late', x > 0.8);
+      cursor.firstElementChild!.textContent = format.format(new Date(Number(cursor.dataset.firstYear), month, 15));
+      chart.classList.add('is-reading');
+      items.forEach((i) => {
+        const during = Number(i.dataset.from) < (month + 1) / months - 1e-4 && Number(i.dataset.to) > month / months + 1e-4;
+        i.classList.toggle('is-during', during);
+      });
+    });
+    lanes.addEventListener('pointerleave', stop);
+  }
+
   // Small screens get the list instead of the chart, already open
   const list = document.getElementById('score-list') as HTMLDetailsElement | null;
   if (list && window.matchMedia('(max-width: 1000px)').matches) list.open = true;
@@ -251,19 +282,12 @@ function initCertLightbox(): void {
       openLink.href = src;
       bodyEl.innerHTML = '';
 
-      if (src.toLowerCase().endsWith('.pdf')) {
-        const frame = document.createElement('iframe');
-        frame.className = 'cert-dialog-media';
-        frame.src = src;
-        frame.title = title;
-        bodyEl.appendChild(frame);
-      } else {
-        const img = document.createElement('img');
-        img.className = 'cert-dialog-media';
-        img.src = src.replace(/^\/certs\//, '/certs-webp/').replace(/\.(png|jpe?g)$/i, '.webp');
-        img.alt = title;
-        bodyEl.appendChild(img);
-      }
+      // Always the image: many browsers cannot show a PDF inside a page. The original is one click away.
+      const img = document.createElement('img');
+      img.className = 'cert-dialog-media';
+      img.src = src.replace(/^\/certs\//, '/certs-webp/').replace(/\.(pdf|png|jpe?g)$/i, '.webp');
+      img.alt = title;
+      bodyEl.appendChild(img);
 
       dialog.showModal();
     });
@@ -452,6 +476,10 @@ function initCvSheets(): void {
         entry.wrap.classList.add('is-open');
         entry.trigger.setAttribute('aria-expanded', 'true');
         entry.panel.hidden = false;
+        // Open upwards when the panel would run off the bottom of the screen
+        entry.wrap.classList.remove('opens-up');
+        const below = window.innerHeight - entry.trigger.getBoundingClientRect().bottom;
+        entry.wrap.classList.toggle('opens-up', !isPhone && below < entry.panel.offsetHeight + 16);
         if (entry.backdrop) entry.backdrop.hidden = false;
       }
     });
@@ -504,6 +532,9 @@ export function initApp(lang: Locale): void {
   initActiveNavHighlight();
   initCertLightbox();
   initCopyEmail();
+  document.querySelectorAll('[data-flashcard]').forEach((card) => {
+    card.addEventListener('click', () => card.setAttribute('aria-pressed', String(card.getAttribute('aria-pressed') !== 'true')));
+  });
   initExploreScrollMemory();
 
   // Background canvas + hero 2D portrait + lazy 3D Head Guide + Contact hanging badges + smart cursor/previews
@@ -511,6 +542,9 @@ export function initApp(lang: Locale): void {
   void import('./portrait').then((m) => m.initPortraitStage()).catch(() => {});
   if (document.getElementById('head-guide')) {
     void import('./headGuide').then((m) => m.initHeadGuide()).catch(() => {});
+  }
+  if (document.getElementById('triangle')) {
+    void import('./triangle').then((m) => m.initTriangle()).catch(() => {});
   }
   void import('./badges').then((m) => m.initBadges(lang)).catch(() => {});
   void import('./smartCursor').then((m) => m.initSmartCursorAndPreviews(lang)).catch(() => {});

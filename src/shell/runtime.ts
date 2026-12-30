@@ -11,7 +11,7 @@ import { strings } from './strings';
 import { buildVirtualFs, HOME_DIR, type TerminalPayload } from './vfs';
 
 const HISTORY_KEY = 'terminalHistory';
-const FIRST_STEPS = ['help', 'timeline', 'projects', 'certs', './head', 'goto journey'];
+const FIRST_STEPS = ['help', 'timeline', 'projects', 'certs', 'puzzle', './head'];
 
 function loadHistory(): string[] {
   try {

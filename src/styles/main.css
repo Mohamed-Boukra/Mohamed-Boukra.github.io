@@ -710,8 +710,199 @@ li[id] {
 /* About */
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  grid-template-areas: "lead figure" "body figure";
+  grid-template-rows: auto 1fr;
   gap: 2rem clamp(2rem, 5vw, 5rem);
+}
+
+.about-lead {
+  grid-area: lead;
+}
+
+.about-body {
+  grid-area: body;
+  max-width: 34rem;
+}
+
+/* The nine-point circle: drag a corner and it still passes through all nine points */
+.triangle {
+  grid-area: figure;
+  margin: 0;
+}
+
+.triangle svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  user-select: none;
+}
+
+.tri-circum,
+.tri-altitude {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.tri-euler {
+  stroke: var(--muted);
+  stroke-width: 1.25;
+  stroke-dasharray: 4 4;
+}
+
+.tri-sides {
+  fill: var(--primary);
+  fill-opacity: 0.07;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.tri-nine {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 3.5;
+}
+
+.tri-centre {
+  fill: var(--muted);
+}
+
+.tri-point,
+.tri-key {
+  fill: var(--primary);
+  stroke: var(--bg);
+  stroke-width: 2;
+  transition: opacity 0.2s ease;
+}
+
+.tri-point.is-foot {
+  fill: var(--chart-info);
+}
+
+.tri-point.is-half {
+  fill: var(--bg);
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+
+.tri-corner {
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+.tri-corner:active {
+  cursor: grabbing;
+}
+
+.tri-corner text {
+  fill: var(--bg);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.tri-hit {
+  fill: transparent;
+}
+
+.tri-knob {
+  fill: var(--ink);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.15s ease;
+}
+
+.tri-corner:is(:hover, :focus-visible) .tri-knob {
+  transform: scale(1.3);
+}
+
+.tri-corner:focus-visible .tri-knob {
+  stroke: var(--focus-ring);
+  stroke-width: 4;
+}
+
+.triangle[data-highlight="mid"] .tri-point:not(.is-mid),
+.triangle[data-highlight="foot"] .tri-point:not(.is-foot),
+.triangle[data-highlight="half"] .tri-point:not(.is-half) {
+  opacity: 0.15;
+}
+
+.triangle[data-shape="equilateral"] .tri-nine {
+  stroke: var(--spark);
+  stroke-width: 6;
+}
+
+.tri-message {
+  min-height: 3.2em;
+  margin: 0.5rem 0 0.75rem;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.tri-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+.tri-key {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.tri-key.is-foot {
+  background: var(--chart-info);
+}
+
+.tri-key.is-half {
+  background: transparent;
+  border: 3px solid var(--primary);
+}
+
+.is-waiting :is(.tri-nine, .tri-point, .tri-altitude, .tri-euler, .tri-centre, .tri-circum) {
+  opacity: 0;
+}
+
+.is-drawing :is(.tri-circum, .tri-altitude, .tri-euler, .tri-centre) {
+  animation: triFade 0.6s ease 1.5s backwards;
+}
+
+.is-drawing .tri-point.is-mid {
+  animation: triFade 0.35s ease 0.2s backwards;
+}
+
+.is-drawing .tri-point.is-foot {
+  animation: triFade 0.35s ease 0.5s backwards;
+}
+
+.is-drawing .tri-point.is-half {
+  animation: triFade 0.35s ease 0.8s backwards;
+}
+
+.is-drawing .tri-nine {
+  animation: triDraw 1s ease-in-out 1s backwards;
+}
+
+@keyframes triFade {
+  from { opacity: 0; }
+}
+
+@keyframes triDraw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
 }
 
 .about-lead {
@@ -737,7 +928,9 @@ li[id] {
 
 @media (max-width: 860px) {
   .about-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "lead" "figure" "body";
+    grid-template-rows: none;
   }
 }
 
@@ -1039,6 +1232,42 @@ details[open] > summary::before {
   html:not(.js-ready) .score-lanes {
     display: none;
   }
+}
+
+/* Reading the chart month by month */
+.score-grid em {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 0;
+  border-left: 2px solid var(--spark);
+  pointer-events: none;
+}
+
+.score-grid em span {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 0.6rem;
+  padding: 0.2rem 0.6rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.score-grid em.is-late span {
+  right: 0.6rem;
+  left: auto;
+}
+
+.score-item {
+  transition: opacity 0.15s ease;
+}
+
+.score.is-reading .score-item:not(.is-during) {
+  opacity: 0.22;
 }
 
 /* Competitions ledger */
@@ -1380,6 +1609,59 @@ details[open] > summary::before {
   }
 }
 
+.flashcard {
+  margin: 1.75rem 0;
+}
+
+.flashcard button {
+  position: relative;
+  display: block;
+  width: min(100%, 20rem);
+  height: 8.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  perspective: 900px;
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  backface-visibility: hidden;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flashcard-face.is-back,
+.flashcard [aria-pressed="true"] .flashcard-face {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face.is-back {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.flashcard [aria-pressed="true"] .flashcard-face.is-back {
+  transform: rotateY(360deg);
+}
+
+.flashcard figcaption {
+  margin-top: 0.9rem;
+  color: var(--muted);
+}
+
 /* Education */
 .edu-item {
   display: grid;
@@ -1479,6 +1761,43 @@ details[open] > summary::before {
 }
 
 /* Contact */
+/* The page ends in full colour; badges on it stay paper white in both themes */
+.colour-band {
+  --bg: #4D45E2;
+  --surface: #5C55E8;
+  --ink: #FFFFFF;
+  --muted: #E9E8FF;
+  --primary: #FFFFFF;
+  --primary-ink: #4D45E2;
+  --focus-ring: #FFFFFF;
+  --border: rgba(255, 255, 255, 0.28);
+  --border-strong: rgba(255, 255, 255, 0.5);
+  position: relative;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+#contact {
+  border-bottom: 0;
+}
+
+#contact h2 {
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.olympiad-badge {
+  --surface: #FFFFFF;
+  --ink: #141833;
+  --muted: #525A7A;
+  --primary: #4D45E2;
+  --border: rgba(20, 24, 51, 0.12);
+  --border-strong: rgba(20, 24, 51, 0.24);
+  color: var(--ink);
+}
+
 .contact-mail {
   display: flex;
   flex-wrap: wrap;
@@ -1765,9 +2084,9 @@ dialog.cert-dialog::backdrop {
 }
 
 .cert-dialog-media {
+  display: block;
   width: 100%;
-  min-height: 60vh;
-  border: 0;
+  max-height: calc(90vh - 7rem);
   object-fit: contain;
 }
 
@@ -2536,6 +2855,13 @@ dialog.cert-dialog::backdrop {
   animation: cvUnfold 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@media (min-width: 769px) {
+  .opens-up .cv-sheet-panel {
+    top: auto;
+    bottom: calc(100% + 0.55rem);
+  }
+}
+
 .cv-variant-hero .cv-sheet-panel {
   right: auto;
   left: 0;
@@ -2555,7 +2881,7 @@ dialog.cert-dialog::backdrop {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.7rem;
+  margin: -0.5rem 0 0.2rem;
   font-size: 0.875rem;
 }
 
@@ -2572,6 +2898,7 @@ dialog.cert-dialog::backdrop {
 }
 
 .cv-mini-sheet {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -2595,7 +2922,7 @@ dialog.cert-dialog::backdrop {
 }
 
 .cv-mini-preview-wrap {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   border: 1px solid var(--border);
   background: #ffffff;
@@ -2606,6 +2933,7 @@ dialog.cert-dialog::backdrop {
   height: 100%;
   object-fit: cover;
   display: block;
+  object-position: top;
 }
 
 .cv-mini-meta {
@@ -2625,6 +2953,9 @@ dialog.cert-dialog::backdrop {
 }
 
 .cv-mini-status {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
   font-weight: 700;
   color: var(--primary);
   font-size: 0.9rem;

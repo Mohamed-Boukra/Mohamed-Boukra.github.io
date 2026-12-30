@@ -96,7 +96,8 @@ describe('commands', () => {
   });
 
   it.each(['en', 'fr'] as const)('fits a 38-column phone screen in %s', (lang) => {
-    for (const cmd of ['help', 'timeline', 'projects', 'certs', 'neofetch', 'git log', 'project bea-kyc', 'ls']) {
+    expect(text('puzzle 12').join(' ')).toContain('171 = 2 × 85 + 1');
+    for (const cmd of ['help', 'puzzle', 'puzzle 7', 'puzzle proof', 'timeline', 'projects', 'certs', 'neofetch', 'git log', 'project bea-kyc', 'ls']) {
       for (const line of executeCommand(cmd, makeContext(lang, 38)).lines) {
         for (const part of wrap(line, 38)) {
           const longestWord = Math.max(...stripAnsi(part).trim().split(/ +/).map(width));
